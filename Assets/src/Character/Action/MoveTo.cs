@@ -1,0 +1,79 @@
+﻿namespace Mars.Character.Action
+{
+    using Pathfind;
+    using Mars.Character.Component;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Text;
+    using UnityEngine;
+    class MoveTo : AAction
+    {
+        protected Character Character;
+        protected int EndX;
+        protected int EndY;
+        protected List<Vector2> Path;
+        protected Callback DoOnComplete;
+        protected bool WaitOne = true;
+
+        public MoveTo(Character character, int endX, int endY, Callback doOnComplete) : base ((int)character.transform.position.x, (int)character.transform.position.y)
+        {
+            EndX = endX;
+            EndY = endY;
+
+            DoOnComplete = doOnComplete;
+
+            Character = character;
+        }
+
+        public override bool Run()
+        {
+            Vector2? dest = null;
+
+            if (Path == null && !WaitOne)
+            {
+                AStar pathfinder = new AStar((int)Character.transform.position.x, (int)Character.transform.position.y, EndX, EndY);
+
+                Path = pathfinder.Path;
+            }
+
+            if (WaitOne)
+            {
+                WaitOne = false;
+                return false;
+            }
+
+            if (Path == null)
+            {
+                Debug.Log("Null path");
+
+                return false;
+            }
+
+            if (Path.Count > 0)
+            {
+                dest = Path.First();
+            } else
+            {
+                if (DoOnComplete != null)
+                {
+                    DoOnComplete();
+                }
+
+                return true;
+            }
+
+            if (dest != null)
+            {
+                Vector2 destx = (Vector2)dest;
+
+                if(Character.CharacterController.MoveTo((int)destx.x, (int)destx.y))
+                {
+                    Path.RemoveAt(0);
+                }
+            }
+
+            return false;
+        }
+    }
+}
