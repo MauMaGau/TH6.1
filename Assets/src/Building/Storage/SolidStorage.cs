@@ -1,11 +1,8 @@
-﻿namespace Mars.Building.Test
+﻿using Mars.World;
+using System.Collections.Generic;
+
+namespace Mars.Building.Storage
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using UnityEngine;
-    using World;
     public class SolidStorage : Storage
     {
         public static new string DisplayText = "Solid Storage";
@@ -34,6 +31,16 @@
             {
                 return;
             }
+        }
+
+        public override Dictionary<string, string> GetInfo()
+        {
+            return new Dictionary<string, string>
+            {
+                {"Type", DisplayText},
+                {"Storage",  ((ResourceType)Resource.Type).ToString()},
+                {"Amount",  Resource.Amount.ToString()}
+            };
         }
     }
 }

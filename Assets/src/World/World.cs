@@ -45,7 +45,7 @@
         public List<Circuit> Circuits;
         public int CircuitCount;
 
-        public List<Storage> Storages;
+        public List<Mars.Building.Storage.Storage> Storages;
 
         public byte[] MovementBlockingTypes;
         public byte[] AirBlockingTypes;
@@ -101,7 +101,7 @@
             LoadedChunks = new Dictionary<Vector2, Chunk>();
             Fields = new Dictionary<Vector2[], Field>();
             Circuits = new List<Circuit>();
-            Storages = new List<Storage>();
+            Storages = new List<Mars.Building.Storage.Storage>();
             ActiveChunks = new Chunk[3, 3];
 
             for (int x = 0; x < 3; x++)
@@ -326,12 +326,12 @@
             return nearestItem;
         }
 
-        public Storage NearestStorage(int x, int y)
+        public Mars.Building.Storage.Storage NearestStorage(int x, int y)
         {
             return Storages.OrderBy(s => ((s.PosX - x) + (s.PosY - y))).FirstOrDefault();
         }
 
-        public Storage NearestStorage(int x, int y, ResourceType type)
+        public Mars.Building.Storage.Storage NearestStorage(int x, int y, ResourceType type, bool allowEmpty = true)
         {
             if (Storages.Count < 1)
             {
@@ -340,7 +340,7 @@
             }
 
             return Storages.OrderBy(s => ((s.PosX - x) + (s.PosY - y)))
-                .Where(s => s.Resource.Type == (byte)type || s.Resource.Amount == 0)
+                .Where(s => s.Resource.Type == (byte)type || (allowEmpty || (!allowEmpty && s.Resource.Amount == 0)))
                 .FirstOrDefault();
         }
 
@@ -885,6 +885,8 @@
             BuildingSpriteSheets[40] = "Sprites/PowerGenerator";
             BuildingSpriteSheets[50] = "Sprites/Light";
             BuildingSpriteSheets[60] = "Sprites/Mine/Regolith";
+            BuildingSpriteSheets[70] = "Sprites/Storage/SolidStorage";
+            BuildingSpriteSheets[80] = "Sprites/Processor/SoilOven";
         }
 
         protected void SetSecondarySpriteSheets()

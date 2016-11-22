@@ -1,9 +1,6 @@
-﻿namespace Mars.Building.Test
+﻿namespace Mars.Building.Mine
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
+    using Mars.Building.Storage;
     using UnityEngine;
     using World;
     public abstract class Mine : Building

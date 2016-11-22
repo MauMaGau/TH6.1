@@ -65,6 +65,14 @@
 
         public abstract void SetTileValues();
 
+        public virtual Dictionary<string, string> GetInfo()
+        {
+            return new Dictionary<string, string>
+            {
+                { "Type", DisplayText},
+            };
+        }
+
         public virtual void Awake()
         {
 

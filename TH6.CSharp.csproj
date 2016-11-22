@@ -71,6 +71,8 @@
     <Compile Include="Assets\src\Building\Mine\Mine.cs" />
     <Compile Include="Assets\src\Building\Mine\Regolith.cs" />
     <Compile Include="Assets\src\Building\MultiBuildingPlacement.cs" />
+    <Compile Include="Assets\src\Building\Processor\Processor.cs" />
+    <Compile Include="Assets\src\Building\Processor\SoilOven.cs" />
     <Compile Include="Assets\src\Building\SecondaryBuilding.cs" />
     <Compile Include="Assets\src\Building\SerializableBuilding.cs" />
     <Compile Include="Assets\src\Building\Storage\SolidStorage.cs" />
@@ -91,10 +93,10 @@
     <Compile Include="Assets\src\BuildingActions\Test\AirGen\Reset.cs" />
     <Compile Include="Assets\src\Camera\Build\Control.cs" />
     <Compile Include="Assets\src\Character\Action\AAction.cs" />
-    <Compile Include="Assets\src\Character\Action\Survey.cs" />
     <Compile Include="Assets\src\Character\Action\Build.cs" />
     <Compile Include="Assets\src\Character\Action\MoveTo.cs" />
     <Compile Include="Assets\src\Character\Action\PickUpItem.cs" />
+    <Compile Include="Assets\src\Character\Action\Survey.cs" />
     <Compile Include="Assets\src\Character\Behaviour\Behaviour.cs" />
     <Compile Include="Assets\src\Character\Behaviour\SeekAir.cs" />
     <Compile Include="Assets\src\Character\Character.cs" />
@@ -120,6 +122,8 @@
     <Compile Include="Assets\src\Subscriber\Observer.cs" />
     <Compile Include="Assets\src\Time\Tick.cs" />
     <Compile Include="Assets\src\UI\AbstractPanel.cs" />
+    <Compile Include="Assets\src\UI\Build\BuildFolderButton.cs" />
+    <Compile Include="Assets\src\UI\Build\BuildingInfoPanel.cs" />
     <Compile Include="Assets\src\UI\Build\BuildPanel.cs" />
     <Compile Include="Assets\src\UI\Build\BuildingButton.cs" />
     <Compile Include="Assets\src\UI\Character\Vital.cs" />

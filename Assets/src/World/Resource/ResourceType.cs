@@ -12,7 +12,8 @@
         chromium = 71,
         lithium = 81,
         copper = 91,
-        zinc = 101
+        zinc = 101,
+        oxygen = 110,
     }
 }
     
