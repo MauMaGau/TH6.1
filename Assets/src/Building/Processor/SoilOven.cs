@@ -1,5 +1,6 @@
 ﻿namespace Mars.Building.Processor
 {
+    using Action;
     using System;
     using System.Collections.Generic;
     using World;
@@ -13,6 +14,17 @@
         {
             ResourceToProcess = ResourceType.regolith;
             ResourceToCreate = ResourceType.oxygen;
+        }
+
+        public override void Start()
+        {
+            BuildingActionTypes = new List<Type>()
+            {
+                typeof(Disable),
+                typeof(Enable),
+            };
+
+            base.Start();
         }
 
         public override void Built()

@@ -68,6 +68,9 @@
     <Compile Include="Assets\src\Building\Building.cs" />
     <Compile Include="Assets\src\Building\BuildingPlacement.cs" />
     <Compile Include="Assets\src\Building\Components\Circuitry.cs" />
+    <Compile Include="Assets\src\Building\Consumer\Consumer.cs" />
+    <Compile Include="Assets\src\Building\LifeSupport\AirAlarm.cs" />
+    <Compile Include="Assets\src\Building\LifeSupport\AirGen.cs" />
     <Compile Include="Assets\src\Building\Mine\Mine.cs" />
     <Compile Include="Assets\src\Building\Mine\Regolith.cs" />
     <Compile Include="Assets\src\Building\MultiBuildingPlacement.cs" />
@@ -77,8 +80,6 @@
     <Compile Include="Assets\src\Building\SerializableBuilding.cs" />
     <Compile Include="Assets\src\Building\Storage\SolidStorage.cs" />
     <Compile Include="Assets\src\Building\Storage\Storage.cs" />
-    <Compile Include="Assets\src\Building\Test\AirAlarm.cs" />
-    <Compile Include="Assets\src\Building\Test\AirGen.cs" />
     <Compile Include="Assets\src\Building\Test\Character.cs" />
     <Compile Include="Assets\src\Building\Test\Cube.cs" />
     <Compile Include="Assets\src\Building\Test\Door.cs" />
@@ -88,9 +89,9 @@
     <Compile Include="Assets\src\Building\Test\ThickWall.cs" />
     <Compile Include="Assets\src\Building\Test\Wall.cs" />
     <Compile Include="Assets\src\BuildingActions\BuildingAction.cs" />
-    <Compile Include="Assets\src\BuildingActions\Test\AirGen\Disable.cs" />
-    <Compile Include="Assets\src\BuildingActions\Test\AirGen\Enable.cs" />
-    <Compile Include="Assets\src\BuildingActions\Test\AirGen\Reset.cs" />
+    <Compile Include="Assets\src\BuildingActions\Disable.cs" />
+    <Compile Include="Assets\src\BuildingActions\Enable.cs" />
+    <Compile Include="Assets\src\BuildingActions\Reset.cs" />
     <Compile Include="Assets\src\Camera\Build\Control.cs" />
     <Compile Include="Assets\src\Character\Action\AAction.cs" />
     <Compile Include="Assets\src\Character\Action\Build.cs" />
@@ -123,9 +124,9 @@
     <Compile Include="Assets\src\Time\Tick.cs" />
     <Compile Include="Assets\src\UI\AbstractPanel.cs" />
     <Compile Include="Assets\src\UI\Build\BuildFolderButton.cs" />
-    <Compile Include="Assets\src\UI\Build\BuildingInfoPanel.cs" />
     <Compile Include="Assets\src\UI\Build\BuildPanel.cs" />
     <Compile Include="Assets\src\UI\Build\BuildingButton.cs" />
+    <Compile Include="Assets\src\UI\Build\BuildingInfoPanel.cs" />
     <Compile Include="Assets\src\UI\Character\Vital.cs" />
     <Compile Include="Assets\src\UI\Character\VitalPanel.cs" />
     <Compile Include="Assets\src\UI\Placeholder.cs" />

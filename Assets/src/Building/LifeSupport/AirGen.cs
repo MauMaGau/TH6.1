@@ -1,13 +1,14 @@
-﻿namespace Mars.Building.Test
+﻿namespace Mars.Building.LifeSupport
 {
     using Mars.World;
     using Mars.Subscriber;
+    using Mars.Building.Consumer;
     using UnityEngine;
-    using System.Collections;
     using System.Collections.Generic;
     using System;
+    using Action;
 
-    public class AirGen : Building, IFieldObserver
+    public class AirGen : Consumer, IFieldObserver
     {
         public static new string DisplayText = "AirGen";
         public int AirValue = 1;
@@ -20,6 +21,7 @@
 
         public AirGen(int x, int y) : base(x, y){
             Circuitry = new Components.Circuitry(this, 1, 0);
+            ResourceToConsume = ResourceType.oxygen;
         }
 
         public override void SetTileValues()
@@ -66,11 +68,11 @@
                 CheckForFieldInNextTick = true;
             } else
             {
-                if (!Alarm && !Field.Contained)
+                if (!Alarm && (!Field.Contained || !HasResource))
                 {
                     AlarmStart();
                 }
-                else if (Alarm && Field.Contained)
+                else if (Alarm && Field.Contained && HasResource)
                 {
                     AlarmStop();
                 }

@@ -1,16 +1,15 @@
 ﻿namespace Mars.Building
 {
     using Mars.World;
-    using Mars.Subscriber;
     using UnityEngine;
     using System;
     using System.Collections.Generic;
     using System.Runtime.Serialization.Formatters.Binary;
     using System.IO;
-    using Test;
     using UnityEngine.UI;
     using Components;
     using Character.Action;
+    using Action;
     public abstract class Building
     {
         public string ID;
@@ -211,6 +210,8 @@
             dialog.name = "BuildingDialog";
 
             dialog.transform.SetParent(GameObject.Find("Canvas").transform);
+            dialog.transform.localScale = new Vector3(1, 1, 1);
+            dialog.transform.localPosition = new Vector2(0, 0);
 
 
             foreach (Type buildingActionType in BuildingActionTypes)

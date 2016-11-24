@@ -331,7 +331,7 @@
             return Storages.OrderBy(s => ((s.PosX - x) + (s.PosY - y))).FirstOrDefault();
         }
 
-        public Mars.Building.Storage.Storage NearestStorage(int x, int y, ResourceType type, bool allowEmpty = true)
+        public Mars.Building.Storage.Storage NearestStorage(int x, int y, ResourceType type)
         {
             if (Storages.Count < 1)
             {
@@ -339,8 +339,8 @@
                 return null;
             }
 
-            return Storages.OrderBy(s => ((s.PosX - x) + (s.PosY - y)))
-                .Where(s => s.Resource.Type == (byte)type || (allowEmpty || (!allowEmpty && s.Resource.Amount == 0)))
+            return Storages.OrderBy(s => (s.PosX - x) + (s.PosY - y))
+                .Where(s => (s.Resource.Type == (byte)type || s.Resource.Amount == 0))
                 .FirstOrDefault();
         }
 

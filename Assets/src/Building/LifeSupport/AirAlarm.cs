@@ -1,11 +1,11 @@
-﻿namespace Mars.Building.Test
+﻿namespace Mars.Building.LifeSupport
 {
     using Mars.Subscriber;
     using Mars.World;
     using UnityEngine;
-    using System.Collections;
     using System;
     using System.Collections.Generic;
+    using Action;
     public class AirAlarm : Building, IFieldObserver
     {
         public static new string DisplayText = "Air Alarm";

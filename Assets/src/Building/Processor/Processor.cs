@@ -8,8 +8,11 @@
         public static new string DisplayText = "AbstractProcessor";
         public static new bool IsMultiPlaceable { get { return false; } }
 
-        protected int Speed = 60;
-        protected float LastProcessTime;
+        protected bool Processing;
+        protected int ProcessSpeed = 60;
+        protected int SearchSpeed = 10;
+        protected float ProcessStartTime;
+        protected float LastSearchTime;
         protected ResourceType ResourceToProcess;
         protected ResourceType ResourceToCreate;
         protected int StoredAmount;
@@ -30,26 +33,41 @@
                 return;
             }
 
-            if (Time.time > LastProcessTime + Speed)
+            if (Processing)
             {
-                LastProcessTime = Time.time;
-
-                Storage nearestStorage = World.NearestStorage(PosX, PosY, ResourceToProcess, true);
-
-                if (nearestStorage != null)
+                if (Time.time > ProcessStartTime + ProcessSpeed)
                 {
-                    nearestStorage.ChangeResourceAmount(-1);
+                    Processing = false;
 
-                    nearestStorage = World.NearestStorage(PosX, PosY, ResourceToCreate, false);
+                    Storage nearestStorage = World.NearestStorage(PosX, PosY, ResourceToCreate);
 
                     if (nearestStorage != null)
                     {
                         nearestStorage.SetResource(ResourceToCreate);
                         nearestStorage.ChangeResourceAmount(1);
-                    } else
+                    }
+                    else
                     {
                         StoredAmount += 1;
                     }
+                }
+
+                return;
+            }
+
+            if (Time.time > LastSearchTime + SearchSpeed)
+            {
+                LastSearchTime = Time.time;
+
+                Storage nearestStorage = World.NearestStorage(PosX, PosY, ResourceToProcess);
+
+                if (nearestStorage != null && nearestStorage.Resource.Amount > 0)
+                {
+                    Processing = true;
+
+                    ProcessStartTime = Time.time;
+
+                    nearestStorage.ChangeResourceAmount(-1);
                 }
             }
         }

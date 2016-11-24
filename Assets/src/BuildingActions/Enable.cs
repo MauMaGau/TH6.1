@@ -1,17 +1,18 @@
-﻿namespace Mars.Building.Test
+﻿namespace Mars.Building.Action
 {
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
+    using UnityEngine;
     using UnityEngine.UI;
-    class Disable : BuildingAction
+    class Enable : BuildingAction
     {
-        public Disable(Building building, Button button) : base(building, button)
+        public Enable(Building building, Button button) : base(building, button)
         {
-            DisplayText = "Disable";
+            DisplayText = "Enable";
 
-            if (building.UserDisabled)
+            if (!building.UserDisabled)
             {
                 Button.gameObject.SetActive(false);
             }
@@ -19,7 +20,7 @@
 
         public override void OnClick()
         {
-            Building.Disable();
+            Building.Enable();
 
             base.OnClick();
         }
@@ -31,7 +32,7 @@
                 return;
             }
 
-            if (Building.UserDisabled)
+            if (!Building.UserDisabled)
             {
                 Button.gameObject.SetActive(false);
             }

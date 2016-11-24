@@ -42,7 +42,6 @@
 
             if (Input.GetButtonDown("Mouse1"))
             {
-
                 if (UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
                 {
                     // Ignore UI hits

@@ -1,4 +1,4 @@
-﻿namespace Mars.Building.Test
+﻿namespace Mars.Building.Action
 {
     using System;
     using System.Collections.Generic;

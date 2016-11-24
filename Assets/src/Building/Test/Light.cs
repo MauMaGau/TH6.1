@@ -1,11 +1,8 @@
 ﻿namespace Mars.Building.Test
 {
+    using Action;
     using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using UnityEngine;
-    using World.Power;
     class Light : Building
     {
         public static new string DisplayText = "Light";
