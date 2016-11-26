@@ -159,7 +159,7 @@
             {
                 if (airField.Value.Members.Contains(new Vector2(x, y)))
                 {
-                    if (airField.Value.AirValue > 0)
+                    if (airField.Value.OxygenValue > 0)
                     {
                         return true;
                     }

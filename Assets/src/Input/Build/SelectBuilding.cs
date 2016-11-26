@@ -13,11 +13,20 @@
 
         protected GameObject BuildingInfoPanelGO;
         protected BuildingInfoPanel BuildingInfoPanel;
+        protected FieldInfoPanel FieldInfoPanel;
 
         protected World World;
         protected Building Building;
         protected Character Character;
         protected bool DialogOpen;
+        protected bool FieldInfoOpen;
+
+        public void SetFieldInfoActive(bool active)
+        {
+            FieldInfoOpen = active;
+
+            FieldInfoPanel.SetActive(active);
+        }
 
         // Use this for initialization
         void Start()
@@ -31,6 +40,8 @@
             BuildingInfoPanelGO.transform.localPosition = new Vector2(0, 0);
             BuildingInfoPanelGO.SetActive(false);
             BuildingInfoPanel = BuildingInfoPanelGO.GetComponent<BuildingInfoPanel>();
+
+            CreateFieldInfoPanel();
         }
 
         // Update is called once per frame
@@ -39,6 +50,7 @@
             RaycastHit2D hit = Physics2D.Raycast(Camera.main.ScreenToWorldPoint(Input.mousePosition), Vector2.zero, Mathf.Infinity);
 
             UpdateInfoPanel(hit.point, true);
+            UpdateFieldPanel(hit.point);
 
             if (Input.GetButtonDown("Mouse1"))
             {
@@ -94,7 +106,7 @@
             }
         }
 
-        void CloseDialog()
+        protected void CloseDialog()
         {
             if (Building != null)
             {
@@ -127,6 +139,29 @@
             BuildingInfoPanelGO.transform.position = new Vector2(pos.x, pos.y - 3);
 
             BuildingInfoPanelGO.SetActive(active);
+        }
+
+        protected void UpdateFieldPanel(Vector2 pos)
+        {
+            if (!FieldInfoOpen)
+            {
+                return;
+            }
+
+            Field field = World.GetField((int)pos.x, (int)pos.y);
+
+            FieldInfoPanel.SetInfo(field);
+        }
+
+        protected void CreateFieldInfoPanel()
+        {
+            GameObject fieldInfoPanelPrefab = Resources.Load("Prefabs/UI/Field/FieldInfo") as GameObject;
+            GameObject fieldInfoPanelGO = GameObject.Instantiate(fieldInfoPanelPrefab, new Vector3(), Quaternion.identity) as GameObject;
+            fieldInfoPanelGO.transform.SetParent(GameObject.Find("Canvas").transform);
+            fieldInfoPanelGO.transform.localScale = new Vector3(1, 1, 1);
+            fieldInfoPanelGO.transform.localPosition = new Vector2(0, 0);
+            fieldInfoPanelGO.SetActive(false);
+            FieldInfoPanel = fieldInfoPanelGO.GetComponent<FieldInfoPanel>();
         }
     }
 }

@@ -62,12 +62,12 @@
                 GetFieldOnNextTick = true;
             }
 
-            if (Alarm && Field != null && Field.AirValue > 0)
+            if (Alarm && Field != null && Field.OxygenValue > 0)
             {
                 EndAlarm();
             }
 
-            if (!Alarm && (Field == null || Field.AirValue < 1))
+            if (!Alarm && (Field == null || Field.OxygenValue < 1))
             {
                 StartAlarm();
             }

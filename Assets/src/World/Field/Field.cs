@@ -10,7 +10,9 @@
 
     public class Field : IFieldPublisher, IWallObserver
     {
-        public int AirValue;
+        public byte OxygenValue; // 0 - 100%
+        public byte PressureValue;
+        public byte TemperatureValue; // 128 = 0, increments of 1 byte = 0.5 c
 
         public List<Vector2> Boundary;
         public List<Vector2> Members;

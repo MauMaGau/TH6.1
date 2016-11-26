@@ -129,6 +129,8 @@
     <Compile Include="Assets\src\UI\Build\BuildingInfoPanel.cs" />
     <Compile Include="Assets\src\UI\Character\Vital.cs" />
     <Compile Include="Assets\src\UI\Character\VitalPanel.cs" />
+    <Compile Include="Assets\src\UI\Field\FieldInfoPanel.cs" />
+    <Compile Include="Assets\src\UI\Field\FieldPanel.cs" />
     <Compile Include="Assets\src\UI\Placeholder.cs" />
     <Compile Include="Assets\src\UI\Survey\SurveyPanel.cs" />
     <Compile Include="Assets\src\World\Chunk.cs" />

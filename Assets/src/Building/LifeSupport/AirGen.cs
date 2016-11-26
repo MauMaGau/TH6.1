@@ -77,7 +77,7 @@
                     AlarmStop();
                 }
 
-                Field.AirValue++;
+                Field.OxygenValue++;
             }
         }
 

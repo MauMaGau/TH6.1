@@ -222,6 +222,8 @@
                 BuildingAction buildingAction = obj as BuildingAction;
 
                 action.transform.SetParent(dialog.transform);
+                action.transform.localScale = new Vector3(1, 1, 1);
+                action.transform.localPosition = new Vector2(0, 0);
                 action.transform.Find("Text").GetComponent<Text>().text = buildingAction.DisplayText;
 
                 action.GetComponent<Button>().onClick.AddListener(buildingAction.OnClick);
