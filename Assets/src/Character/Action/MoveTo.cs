@@ -9,7 +9,6 @@
     using UnityEngine;
     class MoveTo : AAction
     {
-        protected Character Character;
         protected int EndX;
         protected int EndY;
         protected List<Vector2> Path;

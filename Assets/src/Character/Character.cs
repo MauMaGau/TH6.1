@@ -12,6 +12,7 @@
     using DialogActions;
     using Item.Wearable;
     using UI.Character;
+    using Item;
     public class Character : MonoBehaviour
     {
         public int MoveSpeed;
@@ -22,7 +23,7 @@
         protected List<CharacterAction> CharacterActionDialogs;
         protected List<Action.AAction> Actions = new List<Action.AAction>();
         protected List<AWearable> Wearables = new List<AWearable>();
-        //protected Behaviour.Behaviour Behaviour;
+        protected AItem CarriedItem;
 
         public float BreathingRate = 0.001f;
         protected bool CanBreath = true;
@@ -76,7 +77,7 @@
 
         public int ActionsPending()
         {
-            return Actions.Count();
+            return Actions.Count;
         }
 
         public void CancelAction(AAction action)
@@ -89,6 +90,27 @@
             Wearables.Add(wearable);
 
             wearable.Don(this);
+        }
+
+        public void CarryItem(AItem item)
+        {
+            if (CarriedItem != null)
+            {
+                DropItem();
+            }
+
+            CarriedItem = item;
+        }
+
+        public void DropItem()
+        {
+            // TODO - create item on ground
+            CarriedItem = null;
+        }
+
+        public void DestroyCarriedItem()
+        {
+            CarriedItem = null;
         }
 
         public void GiveAir()

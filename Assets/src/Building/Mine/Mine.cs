@@ -1,19 +1,21 @@
 ﻿namespace Mars.Building.Mine
 {
+    using Character.Action;
     using Mars.Building.Storage;
+    using System.Collections.Generic;
     using UnityEngine;
     using World;
     public abstract class Mine : Building
     {
         public static new string DisplayText = "AbstractMine";
         public static new bool IsMultiPlaceable { get { return false; } }
+        public Resource ResourceToMine;
+        public byte StoredAmount;
 
         protected int Layer = 0;
-        protected int Speed = 60;
+        protected int Speed = 10;
         protected float LastDigTime;
         protected bool CanMine = false;
-        protected Resource ResourceToMine;
-        protected int StoredAmount;
 
         public Mine(int x, int y) : base(x, y)
         {
@@ -46,26 +48,37 @@
 
             if (Time.time > LastDigTime + Speed)
             {
-                LastDigTime = Time.time;
+                Complete();
+            }
+        }
 
-                if (ResourceToMine.Amount > 0)
+        protected void Complete()
+        {
+            LastDigTime = Time.time;
+
+            if (ResourceToMine.Amount > 0)
+            {
+                ResourceToMine.Amount -= 1;
+                StoredAmount += 1;
+
+                Storage nearestStorage = World.NearestStorage(PosX, PosY, (ResourceType)ResourceToMine.Type);
+
+                if (nearestStorage != null)
                 {
-                    ResourceToMine.Amount -= 1;
+                    AAction job = new CarryResourceFromMineToStorage(this, nearestStorage, PosX, PosY);
 
-                    Storage nearestStorage = World.NearestStorage(PosX, PosY, (ResourceType)ResourceToMine.Type);
-
-                    if (nearestStorage != null)
-                    {
-                        nearestStorage.SetResource((ResourceType)ResourceToMine.Type);
-                        nearestStorage.ChangeResourceAmount(1);
-                    }
-                    else
-                    {
-                        StoredAmount += 1;
-                        Debug.Log("Self storing");
-                    }
+                    World.JobQueue.AddJob(job);
                 }
             }
+        }
+
+        public override Dictionary<string, string> GetInfo()
+        {
+            return new Dictionary<string, string>
+            {
+                {"Type", DisplayText},
+                {"Stored",  StoredAmount.ToString()}
+            };
         }
     }
 }

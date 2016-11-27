@@ -26,8 +26,6 @@
         public void ChangeResourceAmount(int change)
         {
             Resource.Amount += (byte)change;
-            Debug.Log(Resource.Amount);
-
         }
     }
 }

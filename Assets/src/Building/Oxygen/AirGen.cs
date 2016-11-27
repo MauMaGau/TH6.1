@@ -1,4 +1,4 @@
-﻿namespace Mars.Building.LifeSupport
+﻿namespace Mars.Building.Oxygen
 {
     using Mars.World;
     using Mars.Subscriber;

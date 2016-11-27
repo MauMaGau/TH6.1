@@ -346,10 +346,6 @@
 
         public Vector2? NearestWalkableNeighbour(int x, int y, int currentX, int currentY)
         {
-            //if (CanWalk(x, y))
-            //{
-            //    return new Vector2(x, y);
-            //}
             Vector2? nearest = null;
             float minDistance = 10000;
 
@@ -367,7 +363,12 @@
                     }
                 }
             }
-            
+
+            if (nearest == null)
+            {
+                Debug.Log("Cannot find nearest walkable neighbour");
+            }
+
             return nearest;
         }
 

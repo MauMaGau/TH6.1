@@ -1,11 +1,7 @@
-﻿namespace Mars.Building.Mine
+﻿namespace Mars.Building.Oxygen
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-    using UnityEngine;
-    using World;
+    using Mine;
+
     public class Regolith : Mine
     {
         public static new string DisplayText = "Regolith Mine";
@@ -14,7 +10,7 @@
         public Regolith(int x, int y) : base(x, y)
         {
             Layer = 0;
-            Speed = 60;
+            Speed = 20;
         }
 
         public override void SetTileValues()

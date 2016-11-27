@@ -18,7 +18,18 @@
         public bool Vertical;
         public SerializableBuilding SerializableBuilding;
         //public BuildingPlacement Placement;
-        public static string DisplayText = "Unnamed";
+        public static string displayText = "Unnamed";
+        public string DisplayText
+        {
+            get
+            {
+                return DisplayText;
+            }
+            set
+            {
+                DisplayText = value;
+            }
+        }
         public static bool IsMultiPlaceable { get { return false; } }
         public byte[,] ValueMap; // this is also the index of the spritesheep in world.BuildingSpriteSheets
         public byte[,] SpriteValueMap;

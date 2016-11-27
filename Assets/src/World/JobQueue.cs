@@ -12,7 +12,7 @@
     {
 
         public List<AAction> Jobs = new List<AAction>();
-        public List<AAction> AssignedJobs = new List<AAction>();
+        public List<AAction> AssignedJobs = new List<AAction>(); // TODO: Ensure this isnt an ever-growing list
 
 
         public void Update()
@@ -23,13 +23,16 @@
             {
                 Character character = FindBestCharacterForJob((int)job.PosX, (int)job.PosY);
 
-                job.Character = character;
+                if (character != null)
+                {
+                    job.Character = character;
 
-                character.AddAction(job);
+                    character.AddAction(job);
 
-                AssignedJobs.Add(job);
+                    AssignedJobs.Add(job);
 
-                jobsToRemove.Add(job);
+                    jobsToRemove.Add(job);
+                }
             }
 
             foreach (AAction job in jobsToRemove)
@@ -69,15 +72,15 @@
             {
                 Character character = characterGO.GetComponent<Character>();
 
-                if (builder == null)
-                {
-                    // Always populate the return value (assuming we have at least one character
-                    builder = character;
-                }
-
                 int distance = (int)Mathf.Sqrt(Mathf.Pow(characterGO.transform.position.x - x, 2) + Mathf.Pow(characterGO.transform.position.y - y, 2));
 
                 int availability = character.ActionsPending();
+
+                if (availability > 0)
+                {
+                    // Experimental - characters can only have one job assiged at a time
+                    continue;
+                }
 
                 if (distance + availability < minAvailability + minDistance)
                 {
@@ -88,7 +91,7 @@
                     builder = character;
                 }
             }
-
+            
             return builder;
         }
     }

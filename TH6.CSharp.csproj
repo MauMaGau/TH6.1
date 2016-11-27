@@ -65,12 +65,13 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\src\BuildingActions\SetStorageType.cs" />
     <Compile Include="Assets\src\Building\Building.cs" />
     <Compile Include="Assets\src\Building\BuildingPlacement.cs" />
     <Compile Include="Assets\src\Building\Components\Circuitry.cs" />
     <Compile Include="Assets\src\Building\Consumer\Consumer.cs" />
-    <Compile Include="Assets\src\Building\LifeSupport\AirAlarm.cs" />
-    <Compile Include="Assets\src\Building\LifeSupport\AirGen.cs" />
+    <Compile Include="Assets\src\Building\Oxygen\AirAlarm.cs" />
+    <Compile Include="Assets\src\Building\Oxygen\AirGen.cs" />
     <Compile Include="Assets\src\Building\Mine\Mine.cs" />
     <Compile Include="Assets\src\Building\Mine\Regolith.cs" />
     <Compile Include="Assets\src\Building\MultiBuildingPlacement.cs" />
@@ -97,6 +98,7 @@
     <Compile Include="Assets\src\Character\Action\Build.cs" />
     <Compile Include="Assets\src\Character\Action\MoveTo.cs" />
     <Compile Include="Assets\src\Character\Action\PickUpItem.cs" />
+    <Compile Include="Assets\src\Character\Action\CarryResourceFromMineToStorage.cs" />
     <Compile Include="Assets\src\Character\Action\Survey.cs" />
     <Compile Include="Assets\src\Character\Behaviour\Behaviour.cs" />
     <Compile Include="Assets\src\Character\Behaviour\SeekAir.cs" />
@@ -111,6 +113,8 @@
     <Compile Include="Assets\src\Input\Build\Survey.cs" />
     <Compile Include="Assets\src\Input\Global\Escape.cs" />
     <Compile Include="Assets\src\Items\AItem.cs" />
+    <Compile Include="Assets\src\Items\Resource\GaseousResource.cs" />
+    <Compile Include="Assets\src\Items\Resource\Resource.cs" />
     <Compile Include="Assets\src\Items\Wearable\AWearble.cs" />
     <Compile Include="Assets\src\Items\Wearable\Airtank.cs" />
     <Compile Include="Assets\src\Pathfind\AStar.cs" />
@@ -149,5 +153,6 @@
     <Compile Include="Assets\src\World\Tile.cs" />
     <Compile Include="Assets\src\World\World.cs" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildExtensionsPath)\SyntaxTree\UnityVS\2015\UnityVS.CSharp.targets" />
 </Project>
