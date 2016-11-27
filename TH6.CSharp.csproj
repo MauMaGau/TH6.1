@@ -102,6 +102,7 @@
     <Compile Include="Assets\src\Character\Action\Survey.cs" />
     <Compile Include="Assets\src\Character\Behaviour\Behaviour.cs" />
     <Compile Include="Assets\src\Character\Behaviour\SeekAir.cs" />
+    <Compile Include="Assets\src\Character\Action\CarryResourceFromStorageToProcessor.cs" />
     <Compile Include="Assets\src\Character\Character.cs" />
     <Compile Include="Assets\src\Character\Components\CharacterController.cs" />
     <Compile Include="Assets\src\Character\DialogActions\CharacterAction.cs" />

@@ -23,11 +23,11 @@
         {
             get
             {
-                return DisplayText;
+                return displayText;
             }
             set
             {
-                DisplayText = value;
+                displayText = value;
             }
         }
         public static bool IsMultiPlaceable { get { return false; } }

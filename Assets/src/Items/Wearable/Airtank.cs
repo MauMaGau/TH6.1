@@ -16,6 +16,7 @@
         {
             Value = 2;
             SpriteValue = 1;
+            SpriteSheet = "Sprites/Items/Airtank";
         }
 
         public override void Update()

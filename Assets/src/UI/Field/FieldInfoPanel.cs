@@ -35,7 +35,6 @@
 
         protected void Awake()
         {
-            Debug.Log("start");
             OxygenAmount = transform.Find("OxygenAmount").GetComponent<Text>();
             PressureAmount = transform.Find("PressureAmount").GetComponent<Text>();
             TemperatureAmount = transform.Find("TemperatureAmount").GetComponent<Text>();

@@ -13,7 +13,7 @@
 
         public SoilOven(int x, int y) : base(x, y)
         {
-            ResourceToProcess = ResourceType.regolith;
+            ResourceToProcess.Type = (byte)ResourceType.regolith;
             ResourceToCreate = ResourceType.oxygen;
         }
 

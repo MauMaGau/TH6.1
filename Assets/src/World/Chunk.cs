@@ -267,6 +267,8 @@
                 {
                     Tiles[x, y].Value = 1;
                     Tiles[x, y].Resources = new Resource[3];
+                    Tiles[x, y].Resources[0].Type = (byte)ResourceGenerator.TopLayer(x, y);
+                    Tiles[x, y].Resources[0].Amount = 255;
                 }
             }
         }

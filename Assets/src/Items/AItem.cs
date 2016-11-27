@@ -11,7 +11,7 @@
     {
         public byte Value;
         public byte SpriteValue;
-
+        public string SpriteSheet;
         public int PosX;
         public int PosY;
 

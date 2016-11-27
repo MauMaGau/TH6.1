@@ -1,5 +1,6 @@
 ﻿namespace Mars.Building.Processor
 {
+    using Character.Action;
     using Mars.Building.Storage;
     using UnityEngine;
     using World;
@@ -13,7 +14,7 @@
         protected int SearchSpeed = 10;
         protected float ProcessStartTime;
         protected float LastSearchTime;
-        protected ResourceType ResourceToProcess;
+        protected Resource ResourceToProcess = new Resource();
         protected ResourceType ResourceToCreate;
         protected int StoredAmount;
 
@@ -39,16 +40,18 @@
                 {
                     Processing = false;
 
+                    StoredAmount += 1;
+
                     Storage nearestStorage = World.NearestStorage(PosX, PosY, ResourceToCreate);
 
                     if (nearestStorage != null)
                     {
-                        nearestStorage.SetResource(ResourceToCreate);
-                        nearestStorage.ChangeResourceAmount(1);
-                    }
-                    else
-                    {
-                        StoredAmount += 1;
+                        AAction job = new CarryResourceFromStorageToProcessor(nearestStorage, this, PosX, PosY);
+
+                        World.JobQueue.AddJob(job);
+
+                        //nearestStorage.SetResource(ResourceToCreate);
+                        //nearestStorage.ChangeResourceAmount(1);
                     }
                 }
 
@@ -59,7 +62,7 @@
             {
                 LastSearchTime = Time.time;
 
-                Storage nearestStorage = World.NearestStorage(PosX, PosY, ResourceToProcess);
+                Storage nearestStorage = World.NearestStorage(PosX, PosY, (ResourceType)ResourceToProcess.Type);
 
                 if (nearestStorage != null && nearestStorage.Resource.Amount > 0)
                 {
@@ -67,9 +70,15 @@
 
                     ProcessStartTime = Time.time;
 
-                    nearestStorage.ChangeResourceAmount(-1);
+                    //nearestStorage.ChangeResourceAmount(-1);
+                    ResourceToProcess.Amount -= 1;
                 }
             }
+        }
+
+        public void AddRequiredResource(byte amount)
+        {
+            ResourceToProcess.Amount += 1;
         }
     }
 }

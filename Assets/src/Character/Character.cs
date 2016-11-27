@@ -24,6 +24,7 @@
         protected List<Action.AAction> Actions = new List<Action.AAction>();
         protected List<AWearable> Wearables = new List<AWearable>();
         protected AItem CarriedItem;
+        protected GameObject CarriedItemGO;
 
         public float BreathingRate = 0.001f;
         protected bool CanBreath = true;
@@ -34,6 +35,8 @@
             CharacterController = new Component.CharacterController(this);
 
             VitalPanel = new VitalPanel(this);
+
+            CarriedItemGO = transform.Find("CarriedItem").gameObject;
 
             CharacterActionTypes = new List<Type>()
             {
@@ -100,17 +103,27 @@
             }
 
             CarriedItem = item;
+
+            Sprite sprite = Resources.LoadAll<Sprite>(item.SpriteSheet)[0];
+
+            CarriedItemGO.GetComponent<SpriteRenderer>().sprite = sprite;
+
+            CarriedItemGO.SetActive(true);
         }
 
         public void DropItem()
         {
             // TODO - create item on ground
             CarriedItem = null;
+
+            CarriedItemGO.SetActive(false);
         }
 
         public void DestroyCarriedItem()
         {
             CarriedItem = null;
+
+            CarriedItemGO.SetActive(false);
         }
 
         public void GiveAir()
