@@ -34,6 +34,15 @@
                 return;
             }
 
+            if (!Processing && ResourceToProcess.Amount > 0)
+            {
+                Processing = true;
+
+                ProcessStartTime = Time.time;
+
+                ResourceToProcess.Amount -= 1;
+            }
+
             if (Processing)
             {
                 if (Time.time > ProcessStartTime + ProcessSpeed)
@@ -46,12 +55,8 @@
 
                     if (nearestStorage != null)
                     {
-                        AAction job = new CarryResourceFromStorageToProcessor(nearestStorage, this, PosX, PosY);
-
-                        World.JobQueue.AddJob(job);
-
-                        //nearestStorage.SetResource(ResourceToCreate);
-                        //nearestStorage.ChangeResourceAmount(1);
+                        nearestStorage.SetResource(ResourceToCreate);
+                        nearestStorage.ChangeResourceAmount(1);
                     }
                 }
 
@@ -66,12 +71,12 @@
 
                 if (nearestStorage != null && nearestStorage.Resource.Amount > 0)
                 {
-                    Processing = true;
+                    AAction job = new CarryResourceFromStorageToProcessor(nearestStorage, this, PosX, PosY);
 
-                    ProcessStartTime = Time.time;
+                    World.JobQueue.AddJob(job);
 
                     //nearestStorage.ChangeResourceAmount(-1);
-                    ResourceToProcess.Amount -= 1;
+                    //ResourceToProcess.Amount -= 1;
                 }
             }
         }

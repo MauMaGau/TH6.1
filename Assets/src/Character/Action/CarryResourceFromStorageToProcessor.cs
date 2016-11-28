@@ -57,7 +57,7 @@
             IsPickingUp = true;
         }
 
-        public void GiveResourceItemToStorage()
+        public void GiveResourceItemToProcessor()
         {
             Processor.AddRequiredResource(ResourceItem.ResourceCarried.Amount);
             Character.DestroyCarriedItem();
@@ -78,7 +78,7 @@
                 
                 Character.CarryItem(ResourceItem);
 
-                Vector2? endN = World.NearestWalkableNeighbour(Storage.PosX, Storage.PosY, (int)Character.transform.position.x, (int)Character.transform.position.y);
+                Vector2? endN = World.NearestWalkableNeighbour(Processor.PosX, Processor.PosY, (int)Character.transform.position.x, (int)Character.transform.position.y);
 
                 if (endN == null)
                 {
@@ -87,7 +87,7 @@
 
                 Vector2 end = endN.GetValueOrDefault();
 
-                CarryJob = new MoveTo(Character, (int)end.x, (int)end.y, new Callback(GiveResourceItemToStorage));
+                CarryJob = new MoveTo(Character, (int)end.x, (int)end.y, new Callback(GiveResourceItemToProcessor));
 
                 Character.AddAction(CarryJob);
 
