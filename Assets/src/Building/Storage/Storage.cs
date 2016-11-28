@@ -1,5 +1,8 @@
 ﻿namespace Mars.Building.Storage
 {
+    using Action;
+    using System;
+    using System.Collections.Generic;
     using UnityEngine;
     using World;
     public abstract class Storage : Building
@@ -10,6 +13,18 @@
         public Resource Resource;
 
         public Storage(int x, int y) : base(x, y) {}
+
+        public override void Start()
+        {
+            BuildingActionTypes = new List<Type>()
+            {
+                typeof(Disable),
+                typeof(Enable),
+                typeof(SetStorageType)
+            };
+
+            base.Start();
+        }
 
         public override void Built()
         {
