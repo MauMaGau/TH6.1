@@ -312,7 +312,7 @@
                     {
                         if (item.Value.GetType() == itemType)
                         {
-                            float distance = Mathf.Sqrt(Mathf.Pow(x - item.Key.x, 2) + Mathf.Pow(y - item.Key.y, 2));
+                            float distance = SpacialUtility.CheapDistance(x, y, item.Key.x, item.Key.y);
 
                             if (distance < minDistance)
                             {
@@ -328,18 +328,18 @@
 
         public Mars.Building.Storage.Storage NearestStorage(int x, int y)
         {
-            return Storages.OrderBy(s => ((s.PosX - x) + (s.PosY - y))).FirstOrDefault();
+            return Storages.OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY)).FirstOrDefault();
         }
 
         public Mars.Building.Storage.Storage NearestStorage(int x, int y, ResourceType type)
         {
             if (Storages.Count < 1)
             {
-                Debug.Log("No storages");
                 return null;
             }
 
-            return Storages.OrderBy(s => (s.PosX - x) + (s.PosY - y))
+            return Storages
+                .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY))
                 .Where(s => (s.Resource.Type == (byte)type || s.Resource.Amount == 0))
                 .FirstOrDefault();
         }
@@ -353,7 +353,7 @@
             {
                 if (CanWalk((int)neighbour.x, (int)neighbour.y))
                 {
-                    float distance = Mathf.Sqrt(Mathf.Pow(neighbour.x - currentX, 2) + Mathf.Pow(neighbour.y - currentY, 2));
+                    float distance = SpacialUtility.CheapDistance(neighbour.x, neighbour.y, currentX, currentY);
 
                     if (distance < minDistance)
                     {

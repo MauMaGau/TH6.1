@@ -130,6 +130,7 @@
      <Compile Include="Assets\src\World\Resource\Resource.cs" />
      <Compile Include="Assets\src\World\Resource\ResourceGenerator.cs" />
      <Compile Include="Assets\src\World\Resource\ResourceType.cs" />
+     <Compile Include="Assets\src\World\SpacialUtility.cs" />
      <Compile Include="Assets\src\World\Startup.cs" />
      <Compile Include="Assets\src\World\Tile.cs" />
      <Compile Include="Assets\src\World\World.cs" />
