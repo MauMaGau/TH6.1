@@ -267,7 +267,7 @@
                 {
                     Tiles[x, y].Value = 1;
                     Tiles[x, y].Resources = new Resource[3];
-                    Tiles[x, y].Resources[0].Type = (byte)ResourceGenerator.TopLayer(x, y);
+                    Tiles[x, y].Resources[0].Type = (ResourceType)ResourceGenerator.TopLayer(x, y);
                     Tiles[x, y].Resources[0].Amount = 255;
                 }
             }
@@ -431,9 +431,9 @@
             return Tiles[x, y].SecondaryValue;
         }
 
-        public Resource? GetTileResourceValue(int x, int y, int layer)
+        public Resource GetTileResourceValue(int x, int y, int layer)
         {
-            return (Resource)Tiles[x, y].Resources[layer];
+            return Tiles[x, y].Resources[layer];
         }
 
         public void SetTileValue(int x, int y, byte value)
@@ -452,18 +452,16 @@
             RedrawTerrainOnNextTick = true;
         }
 
-        public void SetTileResource(int x, int y, int layer, Resource? resourceN)
+        public void SetTileResource(int x, int y, int layer, Resource resource)
         {
-            Resource resource = new Resource();
-
-            if (resourceN == null)
+            if (resource == null)
             {
-                resource = new Resource();
+                resource = new Resource(0);
 
                 switch (layer)
                 {
                     case (0):
-                        resource.Type = (byte)ResourceGenerator.TopLayer(x, y);
+                        resource.Type = ResourceGenerator.TopLayer(x, y);
 
                         resource.Amount = 255;
 
@@ -471,7 +469,7 @@
 
                         break;
                     case (1):
-                        resource.Type = (byte)ResourceGenerator.MiddleLayer(x, y);
+                        resource.Type = ResourceGenerator.MiddleLayer(x, y);
 
                         resource.Amount = 255;
 
@@ -479,7 +477,7 @@
 
                         break;
                     case (2):
-                        resource.Type = (byte)ResourceGenerator.BottomLayer(x, y);
+                        resource.Type = ResourceGenerator.BottomLayer(x, y);
 
                         resource.Amount = 255;
 
@@ -487,10 +485,6 @@
 
                         break;
                 }
-            }
-            else
-            {
-                resource = resourceN.GetValueOrDefault();
             }
 
             Tiles[x, y].Resources[layer] = resource;

@@ -3,9 +3,20 @@
     using System;
 
     [Serializable]
-    public struct Resource
+    public class Resource
     {
-        public byte Type;
+        public ResourceType Type;
         public byte Amount;
+
+        public Resource(ResourceType type, byte amount)
+        {
+            Type = type;
+            Amount = amount;
+        }
+
+        public Resource(ResourceType type)
+        {
+            Type = type;
+        }
     }
 }

@@ -21,7 +21,11 @@
 
         public AirGen(int x, int y) : base(x, y){
             Circuitry = new Components.Circuitry(this, 1, 0);
-            ResourceToConsume = ResourceType.oxygen;
+            WantResourceTypes.Add(ResourceType.oxygen);
+
+            Resource oxygen = new Resource(ResourceType.oxygen, 1);
+
+            ResourcesConsumedPerProcess.Add(oxygen);
         }
 
         public override void SetTileValues()
@@ -33,6 +37,15 @@
             SpriteValueMap = new byte[1, 1] {
                 {1}
             };
+        }
+
+        public override Dictionary<string, string> GetInfo()
+        {
+            base.GetInfo();
+
+            Info.Add("Type", DisplayText);
+
+            return Info;
         }
 
         public override void Start()
@@ -77,7 +90,10 @@
                     AlarmStop();
                 }
 
-                Field.OxygenValue++;
+                if (HasResource)
+                {
+                    Field.OxygenValue++;
+                }
             }
         }
 

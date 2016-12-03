@@ -1,8 +1,10 @@
-﻿using Mars.World;
-using System.Collections.Generic;
-
-namespace Mars.Building.Storage
+﻿namespace Mars.Building.Storage
 {
+    using Mars.World;
+    using System.Collections.Generic;
+    using Action;
+    using System;
+
     public class SolidStorage : Storage
     {
         public static new string DisplayText = "Solid Storage";
@@ -10,6 +12,14 @@ namespace Mars.Building.Storage
 
         public SolidStorage(int x, int y) : base(x, y)
         {
+            WantResourceTypes.Add(ResourceType.regolith);
+
+            BuildingActionTypes = new List<Type>()
+            {
+                typeof(Disable),
+                typeof(Enable),
+                //typeof(SetStorageType)
+            };
         }
 
         public override void SetTileValues()
@@ -35,12 +45,11 @@ namespace Mars.Building.Storage
 
         public override Dictionary<string, string> GetInfo()
         {
-            return new Dictionary<string, string>
-            {
-                {"Type", DisplayText},
-                {"Storage",  ((ResourceType)Resource.Type).ToString()},
-                {"Amount",  Resource.Amount.ToString()}
-            };
+            base.GetInfo();
+
+            Info.Add("Type", DisplayText);
+            
+            return Info;
         }
     }
 }

@@ -2,23 +2,21 @@
 {
     using Character.Action;
     using Mars.Building.Storage;
+    using System.Collections.Generic;
     using UnityEngine;
     using World;
-    public abstract class Processor : Building
+    public abstract class Processor : Storage
     {
         public static new string DisplayText = "AbstractProcessor";
         public static new bool IsMultiPlaceable { get { return false; } }
 
-        protected bool Processing;
-        protected int ProcessSpeed = 60;
-        protected int SearchSpeed = 10;
+        protected int ProcessSpeed = 10;
         protected float ProcessStartTime;
-        protected float LastSearchTime;
-        protected Resource ResourceToProcess = new Resource();
-        protected ResourceType ResourceToCreate;
-        protected int StoredAmount;
+        protected List<Resource> ResourcesRequiredPerProcess = new List<Resource>();
+        protected List<Resource> ResourcesCreatedPerProcess = new List<Resource>();
 
-        public Processor(int x, int y) : base(x, y) { }
+        public Processor(int x, int y) : base(x, y) {
+        }
 
         public override void Built()
         {
@@ -34,56 +32,145 @@
                 return;
             }
 
-            if (!Processing && ResourceToProcess.Amount > 0)
+            if (Time.time > ProcessStartTime + ProcessSpeed)
             {
-                Processing = true;
-
-                ProcessStartTime = Time.time;
-
-                ResourceToProcess.Amount -= 1;
+                Process();
             }
 
-            if (Processing)
+        }
+
+        protected bool Process()
+        {
+            ProcessStartTime = Time.time;
+
+            bool canProcess = true;
+
+            foreach (Resource required in ResourcesRequiredPerProcess)
             {
-                if (Time.time > ProcessStartTime + ProcessSpeed)
+                if (HaveResourceType(required.Type) >= required.Amount)
                 {
-                    Processing = false;
+                    continue;
+                }
 
-                    StoredAmount += 1;
+                if (CanTakeFromNeighbours(required))
+                {
+                    continue;
+                }
 
-                    Storage nearestStorage = World.NearestStorage(PosX, PosY, ResourceToCreate);
+                AskForResources();
 
-                    if (nearestStorage != null)
+                canProcess = false;
+            }
+
+            if (canProcess)
+            {
+                foreach (Resource required in ResourcesRequiredPerProcess)
+                {
+                    if (HaveResourceType(required.Type) > 0)
                     {
-                        nearestStorage.SetResource(ResourceToCreate);
-                        nearestStorage.ChangeResourceAmount(1);
+                        required.Amount -= TakeResource(required).Amount;
+                    }
+
+                    if (required.Amount > 0)
+                    {
+                        TakeFromNeighbours(required);
                     }
                 }
 
-                return;
-            }
-
-            if (Time.time > LastSearchTime + SearchSpeed)
-            {
-                LastSearchTime = Time.time;
-
-                Storage nearestStorage = World.NearestStorage(PosX, PosY, (ResourceType)ResourceToProcess.Type);
-
-                if (nearestStorage != null && nearestStorage.Resource.Amount > 0)
+                foreach (Resource created in ResourcesCreatedPerProcess)
                 {
-                    AAction job = new CarryResourceFromStorageToProcessor(nearestStorage, this, PosX, PosY);
-
-                    World.JobQueue.AddJob(job);
-
-                    //nearestStorage.ChangeResourceAmount(-1);
-                    //ResourceToProcess.Amount -= 1;
+                    AddResource(new Resource(created.Type, created.Amount));
                 }
             }
+
+            return true;
         }
 
-        public void AddRequiredResource(byte amount)
+        protected bool AskForResources()
         {
-            ResourceToProcess.Amount += 1;
+            foreach (ResourceType want in WantResourceTypes)
+            {
+                Storage nearestStorage = World.NearestStorageHaving(PosX, PosY, want);
+
+                if (nearestStorage == null)
+                {
+                    return false;
+                }
+
+                if (SpacialUtility.IsNeighbour(PosX, PosY, nearestStorage.PosX, nearestStorage.PosY))
+                {
+                    Resource toTake = new Resource(want);
+                    toTake.Type = want;
+                    foreach (Resource required in ResourcesRequiredPerProcess)
+                    {
+                        if (required.Type == want)
+                        {
+                            toTake.Amount = required.Amount;
+                        }
+                    }
+
+                    Resource taken = nearestStorage.TakeResource(toTake);
+
+                    AddResource(taken);
+
+                    if (taken.Amount < toTake.Amount)
+                    {
+                        return false;
+                    }
+                }
+                else
+                {
+                    foreach (Resource required in ResourcesRequiredPerProcess)
+                    {
+                        if (required.Type == want)
+                        {
+                            AAction job = new CarryResourceFromStorageToStorage(required, nearestStorage, this, PosX, PosY);
+
+                            World.JobQueue.AddJob(job);
+                        }
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        protected bool DeductResourcesFromHave()
+        {
+            List<Resource> resourcesToDeduct = new List<Resource>();
+
+            foreach (Resource required in ResourcesRequiredPerProcess)
+            {
+                bool enoughResource = false;
+
+                foreach (Resource have in HaveResources)
+                {
+                    if (have.Type == required.Type && have.Amount >= required.Amount)
+                    {
+                        enoughResource = true;
+
+                        resourcesToDeduct.Add(have);
+                    }
+                }
+
+                if (!enoughResource)
+                {
+                    return false;
+                }
+            }
+
+            foreach (Resource deduct in resourcesToDeduct)
+            {
+                foreach (Resource have in HaveResources)
+                {
+                    if (have.Type == deduct.Type)
+                    {
+                        have.Amount -= deduct.Amount;
+                    }
+                }
+            }
+
+            return true;
         }
     }
 }

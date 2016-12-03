@@ -328,19 +328,38 @@
 
         public Mars.Building.Storage.Storage NearestStorage(int x, int y)
         {
-            return Storages.OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY)).FirstOrDefault();
+            return Storages
+                .Where(s => (s.PosX != x && s.PosY != y))
+                .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY)).FirstOrDefault();
         }
 
-        public Mars.Building.Storage.Storage NearestStorage(int x, int y, ResourceType type)
+        public Mars.Building.Storage.Storage NearestStorageHaving(int x, int y, ResourceType type, byte amount = 1)
         {
             if (Storages.Count < 1)
             {
+                Debug.Log("No storages in the world");
                 return null;
             }
 
             return Storages
                 .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY))
-                .Where(s => (s.Resource.Type == (byte)type || s.Resource.Amount == 0))
+                .Where(s => (s.PosX != x && s.PosY != y))
+                .Where(s => (s.HaveResourceType(type) >= amount))
+                .FirstOrDefault();
+        }
+
+        public Mars.Building.Storage.Storage NearestStorageWanting(int x, int y, ResourceType type, byte amount = 1)
+        {
+            if (Storages.Count < 1)
+            {
+                Debug.Log("No storages in the world");
+                return null;
+            }
+
+            return Storages
+                .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY))
+                .Where(s => !(s.PosX == x && s.PosY == y))
+                .Where(s => (s.WantResourceType(type)))
                 .FirstOrDefault();
         }
 
@@ -556,7 +575,7 @@
             return value;
         }
 
-        public Resource? GetTileResource(int x, int y, int layer)
+        public Resource GetTileResource(int x, int y, int layer)
         {
             Chunk chunk = GetChunkFromWorldPos(x, y);
 
@@ -622,7 +641,7 @@
             return chunk;
         }
 
-        public void SetTileResource(int x, int y, int layer, Resource? resource)
+        public void SetTileResource(int x, int y, int layer, Resource resource)
         {
             Chunk chunk = GetChunkFromWorldPos(x, y);
             chunk.SetTileResource(WorldPosToChunkPos(x), WorldPosToChunkPos(y), layer, resource);

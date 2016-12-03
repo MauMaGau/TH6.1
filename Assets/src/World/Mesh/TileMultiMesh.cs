@@ -154,15 +154,15 @@
                             break;
                         case "resourceTop":
                             spriteSheetIndex = 1;
-                            value = TileMap[x, y].Resources[0].Type;
+                            value = (byte)TileMap[x, y].Resources[0].Type;
                             break;
                         case "resourceMiddle":
                             spriteSheetIndex = 1;
-                            value = TileMap[x, y].Resources[1].Type;
+                            value = (byte)TileMap[x, y].Resources[1].Type;
                             break;
                         case "resourceBottom":
                             spriteSheetIndex = 1;
-                            value = TileMap[x, y].Resources[2].Type;
+                            value = (byte)TileMap[x, y].Resources[2].Type;
                             break;
                         default:
                             Debug.LogError("Incorrect layer name");

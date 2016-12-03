@@ -165,7 +165,7 @@
 
         protected void UpdateInfoPanel(Vector2 pos, bool active)
         {
-            InfoPanelTextType.text = ((ResourceType)World.GetTileResource((int)pos.x, (int)pos.y, Layer).GetValueOrDefault().Type).ToString();
+            InfoPanelTextType.text = (World.GetTileResource((int)pos.x, (int)pos.y, Layer).Type).ToString();
 
             InfoPanel.transform.position = new Vector2(pos.x, pos.y - 3);
 

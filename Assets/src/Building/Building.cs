@@ -52,6 +52,7 @@
         protected List<BuildingAction> BuildingActionDialogs;
         protected bool DoDrawOnNextTick;
         protected List<AAction> JobsPending = new List<AAction>();
+        protected Dictionary<string, string> Info = new Dictionary<string, string>();
 
         public Building(string id) : base()
         {
@@ -77,10 +78,9 @@
 
         public virtual Dictionary<string, string> GetInfo()
         {
-            return new Dictionary<string, string>
-            {
-                { "Type", DisplayText},
-            };
+            Info.Clear();
+
+            return Info;
         }
 
         public virtual void Awake()

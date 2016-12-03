@@ -13,11 +13,13 @@
     <TargetFrameworkIdentifier>.NETFramework</TargetFrameworkIdentifier>
     <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
     <TargetFrameworkProfile>Unity Subset v3.5</TargetFrameworkProfile>
-    <CompilerResponseFile></CompilerResponseFile>
+    <CompilerResponseFile>
+    </CompilerResponseFile>
     <UnityProjectType>Game:1</UnityProjectType>
     <UnityBuildTarget>StandaloneWindows64:19</UnityBuildTarget>
     <UnityVersion>5.4.1f1</UnityVersion>
-    <RootNamespace></RootNamespace>
+    <RootNamespace>
+    </RootNamespace>
     <LangVersion Condition=" '$(VisualStudioVersion)' != '10.0' ">4</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -94,8 +96,7 @@
     <Compile Include="Assets\src\Camera\Build\Control.cs" />
     <Compile Include="Assets\src\Character\Action\AAction.cs" />
     <Compile Include="Assets\src\Character\Action\Build.cs" />
-    <Compile Include="Assets\src\Character\Action\CarryResourceFromMineToStorage.cs" />
-    <Compile Include="Assets\src\Character\Action\CarryResourceFromStorageToProcessor.cs" />
+    <Compile Include="Assets\src\Character\Action\CarryResourceFromStorageToStorage.cs" />
     <Compile Include="Assets\src\Character\Action\MoveTo.cs" />
     <Compile Include="Assets\src\Character\Action\PickUpItem.cs" />
     <Compile Include="Assets\src\Character\Action\Survey.cs" />

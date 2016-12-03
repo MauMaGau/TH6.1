@@ -13,8 +13,15 @@
 
         public SoilOven(int x, int y) : base(x, y)
         {
-            ResourceToProcess.Type = (byte)ResourceType.regolith;
-            ResourceToCreate = ResourceType.oxygen;
+            WantResourceTypes.Add(ResourceType.regolith);
+
+            Resource water = new Resource(ResourceType.water, 1);
+
+            ResourcesCreatedPerProcess.Add(water);
+
+            Resource regolith = new Resource(ResourceType.regolith, 1);
+
+            ResourcesRequiredPerProcess.Add(regolith);
         }
 
         public override void Start()
@@ -46,11 +53,11 @@
 
         public override Dictionary<string, string> GetInfo()
         {
-            return new Dictionary<string, string>
-            {
-                { "Type", DisplayText},
-                { "O2 Stored",  StoredAmount.ToString()}
-            };
+            base.GetInfo();
+
+            Info.Add("Type", DisplayText);
+
+            return Info;
         }
     }
 }
