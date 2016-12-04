@@ -18,14 +18,12 @@
         protected bool CheckForFieldInNextTick;
         protected GameObject SoundGO;
         protected bool Alarm;
+        protected byte MaxOxygen = 255;
 
         public AirGen(int x, int y) : base(x, y){
             Circuitry = new Components.Circuitry(this, 1, 0);
-            WantResourceTypes.Add(ResourceType.oxygen);
 
-            Resource oxygen = new Resource(ResourceType.oxygen, 1);
-
-            ResourcesConsumedPerProcess.Add(oxygen);
+            ResourcesConsumedPerProcess.Add(new Resource(ResourceType.oxygen, 1));
         }
 
         public override void SetTileValues()
@@ -89,11 +87,6 @@
                 {
                     AlarmStop();
                 }
-
-                if (HasResource)
-                {
-                    Field.OxygenValue++;
-                }
             }
         }
 
@@ -140,9 +133,13 @@
 
         protected void AlarmStop()
         {
+            Alarm = false;
+
             GameObject.Destroy(SoundGO);
 
-            Alarm = false;
+            SpriteValueMap[0, 0] = 1;
+
+            DrawOnNextTick(false);
         }
 
         protected void FindOrCreateField()
@@ -183,6 +180,16 @@
                 DrawOnNextTick(false);
 
                 States.Remove("needs-reset");
+            }
+        }
+
+        protected override void Consumed()
+        {
+            base.Consumed();
+
+            if (Field.OxygenValue + 1 < MaxOxygen)
+            {
+                Field.OxygenValue++;
             }
         }
     }

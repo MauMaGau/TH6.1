@@ -15,7 +15,13 @@
         protected List<Resource> ResourcesRequiredPerProcess = new List<Resource>();
         protected List<Resource> ResourcesCreatedPerProcess = new List<Resource>();
 
-        public Processor(int x, int y) : base(x, y) {
+        public Processor(int x, int y) : base(x, y)
+        {
+            foreach (Resource required in ResourcesRequiredPerProcess)
+            {
+                SetWantResourceType(required.Type, false);
+            }
+
         }
 
         public override void Built()
@@ -36,7 +42,19 @@
             {
                 Process();
             }
+        }
 
+        public override byte AddResource(Resource resource, bool force = false)
+        {
+            byte leftover = base.AddResource(resource, force);
+
+
+            if (Time.time > ProcessStartTime + ProcessSpeed)
+            {
+                Process();
+            }
+
+            return leftover;
         }
 
         protected bool Process()
@@ -44,6 +62,15 @@
             ProcessStartTime = Time.time;
 
             bool canProcess = true;
+
+            // Do not process if no space in storage
+            foreach (Resource toCreate in ResourcesCreatedPerProcess)
+            {
+                if (MaxStoredAmount > HaveResourceType(toCreate.Type) + toCreate.Amount)
+                {
+                    return false;
+                }
+            }
 
             foreach (Resource required in ResourcesRequiredPerProcess)
             {
@@ -57,7 +84,12 @@
                     continue;
                 }
 
-                AskForResources();
+                if (required.Amount > ResourcesScheduledForPickup)
+                {
+                    AskForResource(required);
+                }
+
+                Debug.Log("Have no " + required.Type);
 
                 canProcess = false;
             }
@@ -66,107 +98,35 @@
             {
                 foreach (Resource required in ResourcesRequiredPerProcess)
                 {
+                    Resource toTake = new Resource(required.Type, required.Amount);
+
+                    // Add any to required that is in local storage
                     if (HaveResourceType(required.Type) > 0)
                     {
-                        required.Amount -= TakeResource(required).Amount;
+                        toTake.Amount -= TakeResource(toTake).Amount;
                     }
 
-                    if (required.Amount > 0)
+                    // Add any from neighbours to local storage
+                    if (toTake.Amount > 0)
                     {
-                        TakeFromNeighbours(required);
+                        TakeFromNeighbours(toTake);
+                    }
+
+                    // Add any to required from local storage (added from neighbours)
+                    if (HaveResourceType(toTake.Type) > 0 && toTake.Amount > 0)
+                    {
+                        toTake.Amount -= TakeResource(toTake).Amount;
+                    }
+
+                    if (toTake.Amount > 0)
+                    {
+                        return false;
                     }
                 }
 
                 foreach (Resource created in ResourcesCreatedPerProcess)
                 {
-                    AddResource(new Resource(created.Type, created.Amount));
-                }
-            }
-
-            return true;
-        }
-
-        protected bool AskForResources()
-        {
-            foreach (ResourceType want in WantResourceTypes)
-            {
-                Storage nearestStorage = World.NearestStorageHaving(PosX, PosY, want);
-
-                if (nearestStorage == null)
-                {
-                    return false;
-                }
-
-                if (SpacialUtility.IsNeighbour(PosX, PosY, nearestStorage.PosX, nearestStorage.PosY))
-                {
-                    Resource toTake = new Resource(want);
-                    toTake.Type = want;
-                    foreach (Resource required in ResourcesRequiredPerProcess)
-                    {
-                        if (required.Type == want)
-                        {
-                            toTake.Amount = required.Amount;
-                        }
-                    }
-
-                    Resource taken = nearestStorage.TakeResource(toTake);
-
-                    AddResource(taken);
-
-                    if (taken.Amount < toTake.Amount)
-                    {
-                        return false;
-                    }
-                }
-                else
-                {
-                    foreach (Resource required in ResourcesRequiredPerProcess)
-                    {
-                        if (required.Type == want)
-                        {
-                            AAction job = new CarryResourceFromStorageToStorage(required, nearestStorage, this, PosX, PosY);
-
-                            World.JobQueue.AddJob(job);
-                        }
-                    }
-                }
-            }
-
-            return true;
-        }
-
-        protected bool DeductResourcesFromHave()
-        {
-            List<Resource> resourcesToDeduct = new List<Resource>();
-
-            foreach (Resource required in ResourcesRequiredPerProcess)
-            {
-                bool enoughResource = false;
-
-                foreach (Resource have in HaveResources)
-                {
-                    if (have.Type == required.Type && have.Amount >= required.Amount)
-                    {
-                        enoughResource = true;
-
-                        resourcesToDeduct.Add(have);
-                    }
-                }
-
-                if (!enoughResource)
-                {
-                    return false;
-                }
-            }
-
-            foreach (Resource deduct in resourcesToDeduct)
-            {
-                foreach (Resource have in HaveResources)
-                {
-                    if (have.Type == deduct.Type)
-                    {
-                        have.Amount -= deduct.Amount;
-                    }
+                    AddResource(new Resource(created.Type, created.Amount), true);
                 }
             }
 

@@ -54,7 +54,7 @@
 
         public void GiveResourceItemToStorage()
         {
-            To.AddResource(ResourceItem.ResourceCarried);
+            To.AddResource(ResourceItem.ResourceCarried, true);
 
             Character.DestroyCarriedItem();
         }
@@ -68,7 +68,9 @@
                 ResourceItem.PosY = PosY;
 
                 ResourceItem.ResourceCarried = From.TakeResource(Resource, Resource.Amount == 0);
-                
+
+                From.PickedUp();
+
                 Character.CarryItem(ResourceItem);
 
                 Vector2? endN = World.NearestWalkableNeighbour(To.PosX, To.PosY, (int)Character.transform.position.x, (int)Character.transform.position.y);

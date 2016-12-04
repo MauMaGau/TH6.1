@@ -13,15 +13,13 @@
 
         public SoilOven(int x, int y) : base(x, y)
         {
-            WantResourceTypes.Add(ResourceType.regolith);
+            Resource regolith = new Resource(ResourceType.regolith, 1);
+
+            ResourcesRequiredPerProcess.Add(regolith);
 
             Resource water = new Resource(ResourceType.water, 1);
 
             ResourcesCreatedPerProcess.Add(water);
-
-            Resource regolith = new Resource(ResourceType.regolith, 1);
-
-            ResourcesRequiredPerProcess.Add(regolith);
         }
 
         public override void Start()

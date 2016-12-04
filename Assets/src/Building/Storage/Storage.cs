@@ -1,5 +1,6 @@
 ﻿namespace Mars.Building.Storage
 {
+    using Character.Action;
     using System.Collections.Generic;
     using UnityEngine;
     using World;
@@ -10,7 +11,8 @@
 
         public List<Resource> HaveResources = new List<Resource>();
         public List<ResourceType> WantResourceTypes = new List<ResourceType>();
-        protected byte MaxStoredAmount = 255;
+        protected byte MaxStoredAmount = 1;
+        protected byte ResourcesScheduledForPickup = 0;
 
         public Storage(int x, int y) : base(x, y) {}
 
@@ -28,7 +30,6 @@
 
         public bool WantResourceType(ResourceType resourceType)
         {
-            Debug.Log("hmm");
             foreach (ResourceType type in WantResourceTypes)
             {
                 if (type == resourceType)
@@ -66,7 +67,7 @@
         /*
          * Returns resources leftover
          */
-        public byte AddResource(Resource resource, bool force = false)
+        public virtual byte AddResource(Resource resource, bool force = false)
         {
             if (!WantResourceTypes.Contains(resource.Type) && !force)
             {
@@ -81,7 +82,13 @@
             {
                 if (have.Type == resource.Type)
                 {
-                    alreadyHaveResourceType = true;
+                    // Only allow storage up to max amount
+                    if (have.Amount + resource.Amount > MaxStoredAmount)
+                    {
+                        return resource.Amount;
+                    }
+
+                        alreadyHaveResourceType = true;
 
                     if (have.Amount + resource.Amount < MaxStoredAmount)
                     {
@@ -113,8 +120,6 @@
                 if (have.Type == resource.Type)
                 {
                     take.Amount += (takeAll ? have.Amount : resource.Amount);
-                    have.Amount -= take.Amount;
-
 
                     have.Amount -= take.Amount;
 
@@ -145,9 +150,7 @@
 
             if (SpacialUtility.IsNeighbour(PosX, PosY, nearestStorage.PosX, nearestStorage.PosY))
             {
-                Resource taken = nearestStorage.TakeResource(resource);
                 amount += nearestStorage.HaveResourceType(resource.Type);
-
             }
 
             return amount >= resource.Amount;
@@ -173,7 +176,7 @@
             {
                 Resource taken = nearestStorage.TakeResource(resource);
 
-                AddResource(taken);
+                AddResource(taken, true);
 
                 if (taken.Amount < resource.Amount)
                 {
@@ -182,6 +185,11 @@
             }
 
             return true;
+        }
+
+        public void PickedUp()
+        {
+            ResourcesScheduledForPickup = 0;
         }
 
         public override Dictionary<string, string> GetInfo()
@@ -199,5 +207,23 @@
             return Info;
         }
 
+        protected bool AskForResource(Resource required)
+        {
+            Storage nearestStorage = World.NearestStorageHaving(PosX, PosY, required.Type);
+
+            if (nearestStorage == null)
+            {
+                return false;
+            }
+
+            AAction job = new CarryResourceFromStorageToStorage(required, nearestStorage, this, PosX, PosY);
+
+            World.JobQueue.AddJob(job);
+
+            // TODO: Fix this for multiple requried types
+            ResourcesScheduledForPickup = HaveResourceType(required.Type);
+
+            return true;
+        }
     }
 }

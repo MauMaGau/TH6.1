@@ -12,13 +12,15 @@
 
         public SolidStorage(int x, int y) : base(x, y)
         {
+            MaxStoredAmount = 255;
+
             WantResourceTypes.Add(ResourceType.regolith);
 
             BuildingActionTypes = new List<Type>()
             {
                 typeof(Disable),
                 typeof(Enable),
-                //typeof(SetStorageType)
+                typeof(SetStorageType)
             };
         }
 

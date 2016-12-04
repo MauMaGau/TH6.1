@@ -17,7 +17,10 @@
         protected float LastDigTime;
         protected bool CanMine = false;
 
-        public Mine(int x, int y) : base(x, y){}
+        public Mine(int x, int y) : base(x, y)
+        {
+            MaxStoredAmount = 1;
+        }
 
         public override void Built()
         {
@@ -50,47 +53,61 @@
                 return;
             }
 
+            // Ensure mining wont override max storage
             if (Time.time > LastDigTime + Speed)
             {
-                Complete();
+                LastDigTime = Time.time;
+
+                if (HaveResourceType(ResourceToMine.Type) + ResourceMinedPerProcess <= MaxStoredAmount)
+                {
+                    Complete();
+                }
+
+                if (HaveResourceType(ResourceToMine.Type) > ResourcesScheduledForPickup)
+                {
+                    OffloadStorage();
+                }
             }
         }
 
         protected void Complete()
         {
-            LastDigTime = Time.time;
-
             if (ResourceToMine.Amount > 0)
             {
                 ResourceToMine.Amount -= ResourceMinedPerProcess;
-
+                
                 World.SetTileResource(PosX, PosY, Layer, ResourceToMine);
 
                 Resource mined = new Resource(ResourceToMine.Type, ResourceMinedPerProcess);
 
                 AddResource(mined, true);
-
-                Storage nearestStorage = World.NearestStorageWanting(PosX, PosY, ResourceToMine.Type);
-                
-                if (nearestStorage != null)
-                {
-                    if (SpacialUtility.IsNeighbour(PosX, PosY, nearestStorage.PosX, nearestStorage.PosY))
-                    {
-                        // Transfer to neighbour
-                        nearestStorage.AddResource(TakeResource(ResourceToMine, true));
-                    }
-                    //else
-                    //{
-                    //    AAction job = new CarryResourceFromStorageToStorage(ResourceToMine, this, nearestStorage, PosX, PosY);
-
-                    //    World.JobQueue.AddJob(job);
-                    //}
-                }
             }
             else
             {
                 CanMine = false;
                 Debug.Log("Mine out of resource");
+            }
+        }
+
+        protected void OffloadStorage()
+        {
+            Storage nearestStorage = World.NearestStorageWanting(PosX, PosY, ResourceToMine.Type);
+
+            if (nearestStorage != null)
+            {
+                if (SpacialUtility.IsNeighbour(PosX, PosY, nearestStorage.PosX, nearestStorage.PosY))
+                {
+                    // Transfer to neighbour
+                    nearestStorage.AddResource(TakeResource(ResourceToMine, true));
+                }
+                else
+                {
+                    AAction job = new CarryResourceFromStorageToStorage(new Resource(ResourceToMine.Type, 0), this, nearestStorage, PosX, PosY);
+
+                    World.JobQueue.AddJob(job);
+
+                    ResourcesScheduledForPickup = HaveResourceType(ResourceToMine.Type);
+                }
             }
         }
     }

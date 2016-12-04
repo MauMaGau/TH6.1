@@ -165,7 +165,13 @@
 
         protected void UpdateInfoPanel(Vector2 pos, bool active)
         {
-            InfoPanelTextType.text = (World.GetTileResource((int)pos.x, (int)pos.y, Layer).Type).ToString();
+            Resource resource = World.GetTileResource((int)pos.x, (int)pos.y, Layer);
+
+            InfoPanelTextType.text = (resource.Type).ToString();
+
+            InfoPanelTextLayer.text = LayerIntToString(Layer) + " Layer";
+
+            InfoPanelTextAmount.text = resource.Amount.ToString();
 
             InfoPanel.transform.position = new Vector2(pos.x, pos.y - 3);
 
@@ -190,6 +196,18 @@
                     World.SetTileItemSpriteValue(posX, posY, 1);
                 }
             }
+        }
+
+        protected string LayerIntToString(int layer)
+        {
+            switch (layer)
+            {
+                case (0): return "Top";
+                case (1): return "Middle";
+                case (2): return "Bottom";
+            }
+
+            return "";
         }
     }
 }

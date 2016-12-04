@@ -14,7 +14,8 @@
         copper = 91,
         zinc = 101,
         oxygen = 110,
-        water = 101,
+        hydrogen = 111,
+        water = 121,
     }
 }
     

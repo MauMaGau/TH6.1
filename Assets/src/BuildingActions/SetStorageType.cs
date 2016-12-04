@@ -1,103 +1,93 @@
-﻿//namespace Mars.Building.Action
-//{
-//    using Storage;
-//    using System;
-//    using System.Reflection;
-//    using UnityEngine;
-//    using UnityEngine.UI;
-//    using World;
-//    class SetStorageType : BuildingAction
-//    {
-//        protected Storage Storage;
-//        protected Dropdown Dropdown;
-//        protected GameObject DropdownPrefab;
+﻿namespace Mars.Building.Action
+{
+    using Storage;
+    using System;
+    using System.Reflection;
+    using UnityEngine;
+    using UnityEngine.UI;
+    using World;
+    class SetStorageType : BuildingAction
+    {
+        protected Storage Storage;
+        protected Dropdown Dropdown;
+        protected GameObject DropdownPrefab;
 
-//        public SetStorageType(Storage storage, Button button) : base(storage, button)
-//        {
-//            DisplayText = "Storage type";
+        public SetStorageType(Storage storage, Button button) : base(storage, button)
+        {
+            DisplayText = "Storage type";
 
-//            Storage = storage;
+            Storage = storage;
 
-//            DropdownPrefab = Resources.Load("Prefabs/UI/Build/StorageResourceDropdown") as GameObject;
+            DropdownPrefab = Resources.Load("Prefabs/UI/Build/StorageResourceDropdown") as GameObject;
+        }
 
-//            if (storage.Resource.Amount > 0)
-//            {
-//                Button.gameObject.SetActive(false);
-//            }
-//        }
+        public override void OnClick()
+        {
+            // Open select dialog
+            SetDropdown();
 
-//        public override void OnClick()
-//        {
-//            // Open select dialog
-//            SetDropdown();
+            base.OnClick();
+        }
 
-//            base.OnClick();
-//        }
+        public override void Update()
+        {
+            if (Button == null)
+            {
+                return;
+            }
 
-//        public override void Update()
-//        {
-//            if (Button == null)
-//            {
-//                return;
-//            }
+            base.Update();
+        }
 
-//            if (Storage.Resource.Amount > 0)
-//            {
-//                Button.gameObject.SetActive(false);
-//            }
+        protected void SelectResourceFromDropdown(Dropdown dropdown)
+        {
+            if (dropdown.value == 0)
+            {
+                Storage.SetWantResourceType((ResourceType)0);
+            } else
+            {
+                Storage.SetWantResourceType((ResourceType)Enum.Parse(typeof(ResourceType), dropdown.options[dropdown.value].text));
+            }
 
-//            base.Update();
-//        }
+            Dropdown.onValueChanged.RemoveAllListeners();
 
-//        protected void SelectResourceFromDropdown(Dropdown dropdown)
-//        {
-//            if (dropdown.value == 0)
-//            {
-//                Storage.SetResource((ResourceType)0);
-//            } else
-//            {
-//                Storage.SetResource((ResourceType)Enum.Parse(typeof(ResourceType), dropdown.options[dropdown.value].text));
-//            }
+            GameObject.Destroy(Dropdown.gameObject);
 
-//            Dropdown.onValueChanged.RemoveAllListeners();
+            Dropdown = null;
+        }
 
-//            GameObject.Destroy(Dropdown.gameObject);
+        protected void SetDropdown()
+        {
+            GameObject dropdownGO = GameObject.Instantiate(DropdownPrefab, GameObject.Find("Canvas").transform, false) as GameObject;
+            //dropdownGO.transform.localPosition = new Vector2(0, 0);
+            dropdownGO.transform.localScale = new Vector3(1, 1, 1);
 
-//            Dropdown = null;
-//        }
+            Dropdown = dropdownGO.GetComponent<Dropdown>();
 
-//        protected void SetDropdown()
-//        {
-//            GameObject dropdownGO = GameObject.Instantiate(DropdownPrefab, GameObject.Find("Canvas").transform, false) as GameObject;
-//            //dropdownGO.transform.localPosition = new Vector2(0, 0);
-//            dropdownGO.transform.localScale = new Vector3(1, 1, 1);
+            Dropdown.ClearOptions();
 
-//            Dropdown = dropdownGO.GetComponent<Dropdown>();
+            Dropdown.options.Add(new Dropdown.OptionData("Allow any"));
 
-//            Dropdown.ClearOptions();
+            int i = 1;
+            foreach (ResourceType resourceType in Enum.GetValues(typeof(ResourceType)))
+            {
+                Dropdown.options.Add(new Dropdown.OptionData(resourceType.ToString()));
 
-//            Dropdown.options.Add(new Dropdown.OptionData("Allow any"));
+                if (Storage.WantResourceType(resourceType))
+                {
+                    Dropdown.value = i;
+                }
 
-//            int i = 1;
-//            foreach (ResourceType resourceType in Enum.GetValues(typeof(ResourceType)))
-//            {
-//                Dropdown.options.Add(new Dropdown.OptionData(resourceType.ToString()));
+                i++;
+            }
 
-//                if (Storage.Resource.Type == (byte)resourceType)
-//                {
-//                    Dropdown.value = i;
-//                }
+            Dropdown.RefreshShownValue();
 
-//                i++;
-//            }
-
-//            Dropdown.RefreshShownValue();
-
-//            Dropdown.onValueChanged.AddListener(delegate {
-//                SelectResourceFromDropdown(Dropdown);
-//            });
+            Dropdown.onValueChanged.AddListener(delegate {
+                SelectResourceFromDropdown(Dropdown);
+            });
 
             
-//        }
-//    }
-//}
+        }
+    }
+}

@@ -329,7 +329,7 @@
         public Mars.Building.Storage.Storage NearestStorage(int x, int y)
         {
             return Storages
-                .Where(s => (s.PosX != x && s.PosY != y))
+                .Where(s => !(s.PosX == x && s.PosY == y))
                 .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY)).FirstOrDefault();
         }
 
@@ -343,7 +343,7 @@
 
             return Storages
                 .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY))
-                .Where(s => (s.PosX != x && s.PosY != y))
+                .Where(s => !(s.PosX == x && s.PosY == y))
                 .Where(s => (s.HaveResourceType(type) >= amount))
                 .FirstOrDefault();
         }

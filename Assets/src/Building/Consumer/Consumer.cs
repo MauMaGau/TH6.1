@@ -11,11 +11,17 @@
         public static new bool IsMultiPlaceable { get { return false; } }
 
         protected bool HasResource;
-        protected int ConsumeSpeed = 60;
+        protected int ConsumeSpeed = 10;
         protected float LastConsumeTime;
         protected List<Resource> ResourcesConsumedPerProcess = new List<Resource>();
 
-        public Consumer(int x, int y) : base(x, y) { }
+        public Consumer(int x, int y) : base(x, y)
+        {
+            foreach (Resource required in ResourcesConsumedPerProcess)
+            {
+                SetWantResourceType(required.Type, false);
+            }
+        }
 
         public override void Built()
         {
@@ -33,72 +39,87 @@
 
             if (Time.time > LastConsumeTime + ConsumeSpeed)
             {
-                if (Consume())
-                {
-                    LastConsumeTime = Time.time;
-
-                    HasResource = true;
-                }
-                else
-                {
-                    HasResource = false;
-                }
+                Consume();
             }
+        }
+
+        public override byte AddResource(Resource resource, bool force = false)
+        {
+            byte leftover = base.AddResource(resource, force);
+
+            if (Time.time > LastConsumeTime + ConsumeSpeed || !HasResource)
+            {
+                Consume();
+            }
+
+            return leftover;
         }
 
         protected bool Consume()
         {
+            LastConsumeTime = Time.time;
+
+            HasResource = false;
             bool canConsume = true;
 
-            foreach (Resource have in HaveResources)
+            foreach (Resource toConsume in ResourcesConsumedPerProcess)
+            {
+                if (HaveResourceType(toConsume.Type) >= toConsume.Amount)
+                {
+                    continue;
+                }
+                        
+                if (CanTakeFromNeighbours(toConsume))
+                {
+                    continue;
+                }
+
+                if (toConsume.Amount > ResourcesScheduledForPickup)
+                {
+                    AskForResource(toConsume);
+                }
+
+                canConsume = false;
+            }
+
+            if (canConsume)
             {
                 foreach (Resource toConsume in ResourcesConsumedPerProcess)
                 {
-                    if (toConsume.Type == have.Type)
+                    Resource consume = new Resource(toConsume.Type, toConsume.Amount);
+
+                    // Add any to required that is in local storage
+                    if (HaveResourceType(consume.Type) > 0)
                     {
-                        if (have.Amount >= toConsume.Amount)
-                        {
-                            continue;
-                        }
-                        else
-                        {
-                            Storage nearestStorage = World.NearestStorageHaving(PosX, PosY, toConsume.Type);
+                        consume.Amount -= TakeResource(consume).Amount;
+                    }
 
-                            if (nearestStorage == null)
-                            {
-                                return false;
-                            }
+                    // Add any from neighbours to local storage
+                    if (consume.Amount > 0)
+                    {
+                        TakeFromNeighbours(consume);
+                    }
 
-                            if (SpacialUtility.IsNeighbour(PosX, PosY, nearestStorage.PosX, nearestStorage.PosY))
-                            {
-                                Resource taken = nearestStorage.TakeResource(toConsume);
+                    // Add any to required from local storage (added from neighbours)
+                    if (HaveResourceType(consume.Type) > 0 && consume.Amount > 0)
+                    {
+                        consume.Amount -= TakeResource(consume).Amount;
+                    }
 
-                                AddResource(taken);
-
-                                if (taken.Amount < toConsume.Amount)
-                                {
-                                    return false;
-                                }
-                            }
-                            else
-                            {
-                                canConsume = false;
-
-                                AAction job = new CarryResourceFromStorageToStorage(toConsume, nearestStorage, this, PosX, PosY);
-
-                                World.JobQueue.AddJob(job);
-                            }
-                        }
+                    if (consume.Amount > 0)
+                    {
+                        return false;
                     }
                 }
+
+                Consumed();
             }
 
-            if (!canConsume)
-            {
-                return false;
-            }
+            return canConsume;
+        }
 
-            return true;
+        protected virtual void Consumed() {
+            HasResource = true;
         }
     }
 }

@@ -246,6 +246,8 @@
             ResourceTextureMap = new TextureMap(8, 32, 64);
             ResourceTileMesh = resourceGO.AddComponent<TileMultiMesh>();
             ResourceTileMesh.TileSize = TileSize;
+
+            resourceGO.SetActive(false);
         }
 
         public void Build()
