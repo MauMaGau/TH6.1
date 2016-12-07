@@ -32,13 +32,14 @@
             World = GameObject.Find("Mars").GetComponent<World>();
 
             FieldObservers.Add(World);
-            Debug.Log("Field started");
-            if(!Build(startX, startY))
+
+            if (!Build(startX, startY))
             {
                 Delete();
             } else
             {
                 Contained = true;
+
                 FieldCreated();
             }
         }
@@ -67,7 +68,7 @@
 
                 safety++;
             }
-            Debug.Log(safety);
+
             if (safety == max)
             {
                 Debug.Log("Field failed to create");
@@ -80,13 +81,14 @@
             AddObservers();
 
             SubscribeToWalls();
-            Debug.Log("Field Finished Creating Successfully");
+
             return true;
         }
 
         public void Delete()
         {
             Contained = false;
+
             FieldDeleted();
         }
 
@@ -229,13 +231,13 @@
         public void FieldDeleted()
         {
             int i = 0;
+
             foreach (IFieldObserver observer in FieldObservers)
             {
                 observer.FieldDeleted(this);
+
                 i++;
             }
-
-            Debug.Log("Tell "+i+" observers");
         }
 
         protected void PopulateChunks()

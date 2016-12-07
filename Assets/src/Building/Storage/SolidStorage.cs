@@ -14,13 +14,14 @@
         {
             MaxStoredAmount = 255;
 
-            WantResourceTypes.Add(ResourceType.regolith);
+            WantResourceTypes.Add((ResourceType)0);
 
             BuildingActionTypes = new List<Type>()
             {
                 typeof(Disable),
                 typeof(Enable),
-                typeof(SetStorageType)
+                typeof(SetStorageType),
+                typeof(Stockpile),
             };
         }
 

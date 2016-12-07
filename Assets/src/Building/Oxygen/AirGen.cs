@@ -144,18 +144,20 @@
 
         protected void FindOrCreateField()
         {
-            Debug.Log("Airgen find/create field");
-
             Field existingField = World.GetField(PosX, PosY);
+
             if (existingField != null)
             {
                 Field = existingField;
+
                 Field.RegisterObserver(this);
             }
             else
             {
                 Field field = new Field(PosX, PosY, World.AirBlockingTypes);
+
                 field.RegisterObserver(this);
+
                 Field = field;
             }
 

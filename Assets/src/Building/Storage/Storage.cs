@@ -13,6 +13,9 @@
         public List<ResourceType> WantResourceTypes = new List<ResourceType>();
         protected byte MaxStoredAmount = 1;
         protected byte ResourcesScheduledForPickup = 0;
+        protected bool ShouldStockpile;
+        protected float LastAskedTime;
+        protected int AskSpeed = 5;
 
         public Storage(int x, int y) : base(x, y) {}
 
@@ -28,11 +31,31 @@
             base.Built();
         }
 
+        public override void Update()
+        {
+            base.Update();
+
+            if (ShouldStockpile && Time.time > LastAskedTime + AskSpeed)
+            {
+                LastAskedTime = Time.time;
+
+                foreach (ResourceType want in WantResourceTypes)
+                {
+                    RequestResource(want);
+                }
+            }
+        }
+
+        public void Stockpile(bool shouldStockpile = true)
+        {
+            ShouldStockpile = shouldStockpile;
+        }
+
         public bool WantResourceType(ResourceType resourceType)
         {
             foreach (ResourceType type in WantResourceTypes)
             {
-                if (type == resourceType)
+                if (type == resourceType || type == 0)
                 {
                     return true;
                 }
@@ -64,11 +87,24 @@
             WantResourceTypes.Add(resourceType);
         }
 
+        public void RequestResource(ResourceType wantType)
+        {
+            TakeFromNeighbours(new Resource(wantType, MaxStoredAmount));
+
+            AskForResource(new Resource(wantType, MaxStoredAmount));
+        }
+
         /*
          * Returns resources leftover
          */
         public virtual byte AddResource(Resource resource, bool force = false)
         {
+            // If we'll accept any resource, accept this and set as the resource we want
+            if (WantResourceType((ResourceType)(0)))
+            {
+                SetWantResourceType(resource.Type, true);
+            }
+
             if (!WantResourceTypes.Contains(resource.Type) && !force)
             {
                 Debug.Log("I do not want this resource");
@@ -115,6 +151,11 @@
         {
             Resource take = new Resource(resource.Type);
 
+            if (ShouldStockpile)
+            {
+                return take;
+            }
+
             foreach (Resource have in HaveResources)
             {
                 if (have.Type == resource.Type)
@@ -136,6 +177,11 @@
             {
                 Debug.LogError("Amount cannot be 0");
 
+                return false;
+            }
+
+            if (ShouldStockpile)
+            {
                 return false;
             }
 
@@ -224,6 +270,36 @@
             ResourcesScheduledForPickup = HaveResourceType(required.Type);
 
             return true;
+        }
+
+        protected void OffloadStorage()
+        {
+            foreach (Resource have in HaveResources)
+            {
+                if (have.Amount < 1 || WantResourceType(have.Type))
+                {
+                    continue;
+                }
+
+                Storage nearestStorage = World.NearestStorageWanting(PosX, PosY, have.Type);
+
+                if (nearestStorage != null)
+                {
+                    if (SpacialUtility.IsNeighbour(PosX, PosY, nearestStorage.PosX, nearestStorage.PosY))
+                    {
+                        // Transfer to neighbour
+                        nearestStorage.AddResource(TakeResource(have, true));
+                    }
+                    else
+                    {
+                        AAction job = new CarryResourceFromStorageToStorage(new Resource(have.Type, 0), this, nearestStorage, PosX, PosY);
+
+                        World.JobQueue.AddJob(job);
+
+                        ResourcesScheduledForPickup = HaveResourceType(have.Type);
+                    }
+                }
+            }
         }
     }
 }

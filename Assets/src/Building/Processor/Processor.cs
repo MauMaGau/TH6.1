@@ -1,6 +1,5 @@
 ﻿namespace Mars.Building.Processor
 {
-    using Character.Action;
     using Mars.Building.Storage;
     using System.Collections.Generic;
     using UnityEngine;
@@ -41,6 +40,8 @@
             if (Time.time > ProcessStartTime + ProcessSpeed)
             {
                 Process();
+
+                OffloadStorage();
             }
         }
 
@@ -52,6 +53,8 @@
             if (Time.time > ProcessStartTime + ProcessSpeed)
             {
                 Process();
+
+                OffloadStorage();
             }
 
             return leftover;
@@ -66,7 +69,7 @@
             // Do not process if no space in storage
             foreach (Resource toCreate in ResourcesCreatedPerProcess)
             {
-                if (MaxStoredAmount > HaveResourceType(toCreate.Type) + toCreate.Amount)
+                if (HaveResourceType(toCreate.Type) + toCreate.Amount > MaxStoredAmount)
                 {
                     return false;
                 }
