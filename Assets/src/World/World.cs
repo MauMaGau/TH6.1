@@ -348,6 +348,22 @@
                 .FirstOrDefault();
         }
 
+        public List<Mars.Building.Storage.Storage> StoragesInRangeHaving(int x, int y, ResourceType type, byte amount = 1, int radius = 1)
+        {
+            if (Storages.Count < 1)
+            {
+                Debug.Log("No storages in the world");
+                return null;
+            }
+
+            return Storages
+                .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY))
+                .Where(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY) <= radius)
+                .Where(s => !(s.PosX == x && s.PosY == y))
+                .Where(s => (s.HaveResourceType(type) >= amount))
+                .ToList();
+        }
+
         public Mars.Building.Storage.Storage NearestStorageWanting(int x, int y, ResourceType type, byte amount = 1)
         {
             if (Storages.Count < 1)

@@ -7,7 +7,7 @@
     using Item.Resource;
     using Building.Mine;
 
-    class CarryResourceFromStorageToStorage : AAction
+    public class CarryResourceFromStorageToStorage : AAction
     {
         protected Mars.World.Resource Resource;
         protected Storage From;
@@ -56,6 +56,8 @@
         {
             To.AddResource(ResourceItem.ResourceCarried, true);
 
+            To.DroppedOff(From);
+
             Character.DestroyCarriedItem();
         }
 
@@ -94,8 +96,22 @@
 
         public override void Cancel()
         {
-            Character.CancelAction(MoveJob);
-            Character.CancelAction(CarryJob);
+            if (Character == null)
+            {
+                return;
+            }
+
+            if (MoveJob != null)
+            {
+                Character.CancelAction(MoveJob);
+            }
+
+            if (CarryJob != null)
+            {
+                Character.DropItem();
+
+                Character.CancelAction(CarryJob);
+            }
 
             base.Cancel();
         }

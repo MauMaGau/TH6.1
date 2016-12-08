@@ -7,11 +7,17 @@
     class Stockpile : BuildingAction
     {
         protected Storage Storage;
-        protected bool ShouldStockpile;
 
         public Stockpile(Storage storage, Button button) : base(storage, button)
         {
-            DisplayText = "Stockpile";
+            if (storage.IsStockpiling())
+            {
+                DisplayText = "Stop Stockpiling";
+            }
+            else
+            {
+                DisplayText = "Stockpile";
+            }
 
             Storage = storage;
         }
@@ -19,11 +25,7 @@
         public override void OnClick()
         {
             // Open select dialog
-            ShouldStockpile = !ShouldStockpile;
-
-            Storage.Stockpile(ShouldStockpile);
-
-            DisplayText = "Stop Stockpiling";
+            Storage.ToggleStockpile();
 
             base.OnClick();
         }

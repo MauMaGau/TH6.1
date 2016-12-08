@@ -13,6 +13,8 @@
         public List<ResourceType> WantResourceTypes = new List<ResourceType>();
         protected byte MaxStoredAmount = 1;
         protected byte ResourcesScheduledForPickup = 0;
+        protected List<Storage> StoragesScheduledForPickup = new List<Storage>();
+        protected List<CarryResourceFromStorageToStorage> PickUpJobs = new List<CarryResourceFromStorageToStorage>();
         protected bool ShouldStockpile;
         protected float LastAskedTime;
         protected int AskSpeed = 5;
@@ -46,9 +48,24 @@
             }
         }
 
-        public void Stockpile(bool shouldStockpile = true)
+        public bool ToggleStockpile()
         {
-            ShouldStockpile = shouldStockpile;
+            ShouldStockpile = !ShouldStockpile;
+
+            if (ShouldStockpile == false)
+            {
+                foreach (CarryResourceFromStorageToStorage job in PickUpJobs)
+                {
+                    job.Cancel();
+                }
+            }
+
+            return ShouldStockpile;
+        }
+
+        public bool IsStockpiling()
+        {
+            return ShouldStockpile;
         }
 
         public bool WantResourceType(ResourceType resourceType)
@@ -99,6 +116,11 @@
          */
         public virtual byte AddResource(Resource resource, bool force = false)
         {
+            if (resource.Amount < 1)
+            {
+                return 0;
+            }
+
             // If we'll accept any resource, accept this and set as the resource we want
             if (WantResourceType((ResourceType)(0)))
             {
@@ -160,14 +182,13 @@
             {
                 if (have.Type == resource.Type)
                 {
-                    take.Amount += (takeAll ? have.Amount : resource.Amount);
+                    take.Amount += (takeAll ? have.Amount : (resource.Amount > have.Amount ? have.Amount : resource.Amount));
 
                     have.Amount -= take.Amount;
 
                     break;
                 }
             }
-            
             return take;
         }
 
@@ -238,6 +259,11 @@
             ResourcesScheduledForPickup = 0;
         }
 
+        public void DroppedOff(Storage from)
+        {
+            StoragesScheduledForPickup.Remove(from);
+        }
+
         public override Dictionary<string, string> GetInfo()
         {
             base.GetInfo();
@@ -253,22 +279,33 @@
             return Info;
         }
 
-        protected bool AskForResource(Resource required)
+        protected bool AskForResource(Resource required, int range = 100)
         {
-            Storage nearestStorage = World.NearestStorageHaving(PosX, PosY, required.Type);
+            List<Storage> storages = World.StoragesInRangeHaving(PosX, PosY, required.Type, 1, range);
 
-            if (nearestStorage == null)
+            if (storages == null)
             {
                 return false;
             }
 
-            AAction job = new CarryResourceFromStorageToStorage(required, nearestStorage, this, PosX, PosY);
+            foreach (Storage storage in storages)
+            {
+                if (StoragesScheduledForPickup.Contains(storage))
+                {
+                    continue;
+                }
 
-            World.JobQueue.AddJob(job);
+                CarryResourceFromStorageToStorage job = new CarryResourceFromStorageToStorage(required, storage, this, PosX, PosY);
 
-            // TODO: Fix this for multiple requried types
-            ResourcesScheduledForPickup = HaveResourceType(required.Type);
+                PickUpJobs.Add(job);
 
+                World.JobQueue.AddJob(job);
+
+                StoragesScheduledForPickup.Add(storage);
+
+                // TODO: Fix this for multiple requried types
+                ResourcesScheduledForPickup += HaveResourceType(required.Type);
+            }
             return true;
         }
 
