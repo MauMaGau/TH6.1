@@ -16,6 +16,7 @@
         protected int Speed = 5;
         protected float LastDigTime;
         protected bool CanMine = false;
+        protected bool MineFromTile = true;
 
         public Mine(int x, int y) : base(x, y)
         {
@@ -26,11 +27,11 @@
         {
             base.Built();
 
-            Resource resource = World.GetTileResource(PosX, PosY, Layer);
-
-            if (resource != null && resource.Type == ResourceToMine.Type)
+            if (MineFromTile)
             {
-                if (ResourceToMine.Type == ResourceType.regolith)
+                Resource resource = World.GetTileResource(PosX, PosY, Layer);
+
+                if (resource != null && resource.Type == ResourceToMine.Type)
                 {
                     CanMine = true;
 
@@ -58,7 +59,7 @@
             {
                 LastDigTime = Time.time;
 
-                if (HaveResourceType(ResourceToMine.Type) + ResourceMinedPerProcess <= MaxStoredAmount)
+                if (!MineFromTile || HaveResourceType(ResourceToMine.Type) + ResourceMinedPerProcess <= MaxStoredAmount)
                 {
                     Complete();
                 }
@@ -72,11 +73,14 @@
 
         protected void Complete()
         {
-            if (ResourceToMine.Amount > 0)
+            if (ResourceToMine.Amount > 0 || !MineFromTile)
             {
-                ResourceToMine.Amount -= ResourceMinedPerProcess;
-                
-                World.SetTileResource(PosX, PosY, Layer, ResourceToMine);
+                if (MineFromTile)
+                {
+                    ResourceToMine.Amount -= ResourceMinedPerProcess;
+
+                    World.SetTileResource(PosX, PosY, Layer, ResourceToMine);
+                }
 
                 Resource mined = new Resource(ResourceToMine.Type, ResourceMinedPerProcess);
 

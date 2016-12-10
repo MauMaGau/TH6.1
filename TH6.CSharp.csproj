@@ -70,12 +70,15 @@
     <Compile Include="Assets\src\Building\BuildingPlacement.cs" />
     <Compile Include="Assets\src\Building\Components\Circuitry.cs" />
     <Compile Include="Assets\src\Building\Consumer\Consumer.cs" />
+    <Compile Include="Assets\src\Building\Mine\Atmosphere.cs" />
     <Compile Include="Assets\src\Building\Mine\Mine.cs" />
     <Compile Include="Assets\src\Building\Mine\Regolith.cs" />
     <Compile Include="Assets\src\Building\MultiBuildingPlacement.cs" />
     <Compile Include="Assets\src\Building\Oxygen\AirAlarm.cs" />
-    <Compile Include="Assets\src\Building\Oxygen\AirGen.cs" />
+    <Compile Include="Assets\src\Building\Oxygen\NitrogenDisperser.cs" />
+    <Compile Include="Assets\src\Building\Oxygen\OxygenDisperser.cs" />
     <Compile Include="Assets\src\Building\Processor\electrolyser.cs" />
+    <Compile Include="Assets\src\Building\Processor\NitrogenAdsorber.cs" />
     <Compile Include="Assets\src\Building\Processor\Processor.cs" />
     <Compile Include="Assets\src\Building\Processor\SoilOven.cs" />
     <Compile Include="Assets\src\Building\SecondaryBuilding.cs" />

@@ -41,12 +41,14 @@
 
         protected void SelectResourceFromDropdown(Dropdown dropdown)
         {
+            Storage.Empty();
+
             if (dropdown.value == 0)
             {
-                Storage.SetWantResourceType((ResourceType)0);
+                Storage.SetWantResourceType((ResourceType)0, true);
             } else
             {
-                Storage.SetWantResourceType((ResourceType)Enum.Parse(typeof(ResourceType), dropdown.options[dropdown.value].text));
+                Storage.SetWantResourceType((ResourceType)Enum.Parse(typeof(ResourceType), dropdown.options[dropdown.value].text), true);
             }
 
             Dropdown.onValueChanged.RemoveAllListeners();

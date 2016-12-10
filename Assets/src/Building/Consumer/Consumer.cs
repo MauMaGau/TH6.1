@@ -13,6 +13,7 @@
         protected bool HasResource;
         protected int ConsumeSpeed = 10;
         protected float LastConsumeTime;
+        protected bool Consuming;
         protected List<Resource> ResourcesConsumedPerProcess = new List<Resource>();
 
         public Consumer(int x, int y) : base(x, y)
@@ -47,16 +48,18 @@
         {
             byte leftover = base.AddResource(resource, force);
 
-            if (Time.time > LastConsumeTime + ConsumeSpeed || !HasResource)
+            if (!Consuming && (Time.time > LastConsumeTime + ConsumeSpeed || !HasResource))
             {
-                Consume();
+                Consume(true);
             }
 
             return leftover;
         }
 
-        protected bool Consume()
+        protected bool Consume(bool onlyLocal = false)
         {
+            Consuming = true;
+
             LastConsumeTime = Time.time;
 
             HasResource = false;
@@ -74,7 +77,7 @@
                     continue;
                 }
 
-                if (toConsume.Amount > ResourcesScheduledForPickup)
+                if (!onlyLocal && toConsume.Amount > ResourcesScheduledForPickup)
                 {
                     AskForResource(toConsume);
                 }
@@ -108,12 +111,16 @@
 
                     if (consume.Amount > 0)
                     {
+                        Consuming = false;
+
                         return false;
                     }
                 }
 
                 Consumed();
             }
+
+            Consuming = false;
 
             return canConsume;
         }

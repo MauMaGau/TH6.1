@@ -8,9 +8,9 @@
     using System;
     using Action;
 
-    public class AirGen : Consumer, IFieldObserver
+    public class NitrogenDisperser : Consumer, IFieldObserver
     {
-        public static new string DisplayText = "AirGen";
+        public static new string DisplayText = "Nitrogen Disperser";
         public int AirValue = 1;
         public static new bool IsMultiPlaceable { get { return false; } }
 
@@ -18,12 +18,13 @@
         protected bool CheckForFieldInNextTick;
         protected GameObject SoundGO;
         protected bool Alarm;
-        protected byte MaxOxygen = 255;
+        protected byte MaxNitrogen = 255;
 
-        public AirGen(int x, int y) : base(x, y){
+        public NitrogenDisperser(int x, int y) : base(x, y)
+        {
             Circuitry = new Components.Circuitry(this, 1, 0);
 
-            ResourcesConsumedPerProcess.Add(new Resource(ResourceType.oxygen, 1));
+            ResourcesConsumedPerProcess.Add(new Resource(ResourceType.nitrogen, 1));
         }
 
         public override void SetTileValues()
@@ -77,7 +78,8 @@
             if (Field == null)
             {
                 CheckForFieldInNextTick = true;
-            } else
+            }
+            else
             {
                 if (!Alarm && (!Field.Contained || !HasResource))
                 {
@@ -189,9 +191,9 @@
         {
             base.Consumed();
 
-            if (Field.OxygenValue + 1 < MaxOxygen)
+            if (Field.PressureValue + 1 < MaxNitrogen)
             {
-                Field.OxygenValue++;
+                Field.PressureValue++;
             }
         }
     }

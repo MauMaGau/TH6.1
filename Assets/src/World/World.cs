@@ -357,7 +357,7 @@
             }
 
             return Storages
-                .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY))
+                .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY) - s.HaveResourceType(type))
                 .Where(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY) <= radius)
                 .Where(s => !(s.PosX == x && s.PosY == y))
                 .Where(s => (s.HaveResourceType(type) >= amount))
@@ -921,6 +921,7 @@
             BuildingSpriteSheets[40] = "Sprites/PowerGenerator";
             BuildingSpriteSheets[50] = "Sprites/Light";
             BuildingSpriteSheets[60] = "Sprites/Mine/Regolith";
+            BuildingSpriteSheets[61] = "Sprites/Mine/Atmosphere";
             BuildingSpriteSheets[70] = "Sprites/Storage/SolidStorage";
             BuildingSpriteSheets[80] = "Sprites/Processor/SoilOven";
         }

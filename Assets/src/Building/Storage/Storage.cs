@@ -51,13 +51,17 @@
         public bool ToggleStockpile()
         {
             ShouldStockpile = !ShouldStockpile;
-
+            
             if (ShouldStockpile == false)
             {
                 foreach (CarryResourceFromStorageToStorage job in PickUpJobs)
                 {
                     job.Cancel();
                 }
+
+                PickUpJobs.Clear();
+
+                StoragesScheduledForPickup.Clear();
             }
 
             return ShouldStockpile;
@@ -109,6 +113,11 @@
             TakeFromNeighbours(new Resource(wantType, MaxStoredAmount));
 
             AskForResource(new Resource(wantType, MaxStoredAmount));
+        }
+
+        public void Empty()
+        {
+            HaveResources.Clear();
         }
 
         /*
@@ -208,16 +217,19 @@
 
             byte amount = 0;
 
-            Storage nearestStorage = World.NearestStorageHaving(PosX, PosY, resource.Type);
+            List<Storage> storages = World.StoragesInRangeHaving(PosX, PosY, resource.Type, 1, 2);
 
-            if (nearestStorage == null)
+            if (storages.Count < 1)
             {
                 return false;
             }
 
-            if (SpacialUtility.IsNeighbour(PosX, PosY, nearestStorage.PosX, nearestStorage.PosY))
+            foreach (Storage storage in storages)
             {
-                amount += nearestStorage.HaveResourceType(resource.Type);
+                if (SpacialUtility.IsNeighbour(PosX, PosY, storage.PosX, storage.PosY))
+                {
+                    amount += storage.HaveResourceType(resource.Type);
+                }
             }
 
             return amount >= resource.Amount;
@@ -232,22 +244,25 @@
                 return false;
             }
 
-            Storage nearestStorage = World.NearestStorageHaving(PosX, PosY, resource.Type);
+            List<Storage> storages = World.StoragesInRangeHaving(PosX, PosY, resource.Type, 1, 2);
 
-            if (nearestStorage == null)
+            if (storages.Count < 1)
             {
                 return false;
             }
 
-            if (SpacialUtility.IsNeighbour(PosX, PosY, nearestStorage.PosX, nearestStorage.PosY))
+            foreach (Storage storage in storages)
             {
-                Resource taken = nearestStorage.TakeResource(resource);
-
-                AddResource(taken, true);
-
-                if (taken.Amount < resource.Amount)
+                if (SpacialUtility.IsNeighbour(PosX, PosY, storage.PosX, storage.PosY))
                 {
-                    return TakeFromNeighbours(resource);
+                    Resource taken = storage.TakeResource(resource);
+
+                    AddResource(taken, true);
+
+                    if (taken.Amount < resource.Amount)
+                    {
+                        continue;
+                    }
                 }
             }
 
@@ -298,7 +313,7 @@
                 CarryResourceFromStorageToStorage job = new CarryResourceFromStorageToStorage(required, storage, this, PosX, PosY);
 
                 PickUpJobs.Add(job);
-
+                
                 World.JobQueue.AddJob(job);
 
                 StoragesScheduledForPickup.Add(storage);
