@@ -78,7 +78,8 @@
             if (Field == null)
             {
                 CheckForFieldInNextTick = true;
-            } else
+            }
+            else
             {
                 if (!Alarm && (!Field.Contained || !HasResource))
                 {
@@ -100,11 +101,6 @@
 
         public override void Off()
         {
-            if (Field != null)
-            {
-                Field.Delete();
-            }
-
             AlarmStop();
 
             base.Off();
@@ -190,10 +186,7 @@
         {
             base.Consumed();
 
-            if (Field.OxygenValue + 1 < MaxOxygen)
-            {
-                Field.OxygenValue++;
-            }
+            Field.AddValue(ResourceType.oxygen, 1);
         }
     }
 }

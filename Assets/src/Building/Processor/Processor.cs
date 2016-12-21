@@ -66,13 +66,20 @@
 
             bool canProcess = true;
 
+            int havesFull = 0;
+
             // Do not process if no space in storage
             foreach (Resource toCreate in ResourcesCreatedPerProcess)
             {
                 if (HaveResourceType(toCreate.Type) + toCreate.Amount > MaxStoredAmount)
                 {
-                    return false;
+                    havesFull++;
                 }
+            }
+
+            if (havesFull == ResourcesCreatedPerProcess.Count)
+            {
+                return false;
             }
 
             foreach (Resource required in ResourcesRequiredPerProcess)

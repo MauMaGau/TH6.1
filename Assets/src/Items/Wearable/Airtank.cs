@@ -6,9 +6,10 @@
     using System.Linq;
     using System.Text;
     using UI.Character;
+    using UnityEngine;
     public class Airtank : AWearable
     {
-        protected int MaxAir = 100;
+        protected int MaxAir = 10;
         protected float CurrentAir = 100;
         protected Vital Vital;
 
@@ -21,12 +22,20 @@
 
         public override void Update()
         {
-            if (CurrentAir < 1)
+            if (!Character.CanBreathe && Time.time > Character.LastBreath + Character.BreathingRate)
             {
-                Character.NoAir();
-            } else
-            {
-                CurrentAir -= Character.BreathingRate;
+                if (CurrentAir < 1)
+                {
+                    Character.CanBreathe = false;
+                }
+                else
+                {
+                    Character.LastBreath = Time.time;
+
+                    Character.CanBreathe = true;
+
+                    CurrentAir -= 1;
+                }
             }
 
             Vital.Update(CurrentAir);
@@ -36,9 +45,9 @@
 
         public override void Don(Character character)
         {
-            character.GiveAir();
-
             Vital = new Vital(character.VitalPanel, "O2");
+
+            character.CanBreathe = true;
 
             base.Don(character);
         }

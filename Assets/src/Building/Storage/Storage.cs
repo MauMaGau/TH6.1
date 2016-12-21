@@ -178,11 +178,11 @@
             return leftover;
         }
 
-        public Resource TakeResource(Resource resource, bool takeAll = false)
+        public Resource TakeResource(Resource resource, bool takeAll = false, bool includeStockpiles = false)
         {
             Resource take = new Resource(resource.Type);
 
-            if (ShouldStockpile)
+            if (ShouldStockpile && !includeStockpiles)
             {
                 return take;
             }
@@ -201,7 +201,7 @@
             return take;
         }
 
-        public bool CanTakeFromNeighbours(Resource resource)
+        public bool CanTakeFromNeighbours(Resource resource, bool includeStockpiles = false)
         {
             if (resource.Amount == 0)
             {
@@ -217,7 +217,7 @@
 
             byte amount = 0;
 
-            List<Storage> storages = World.StoragesInRangeHaving(PosX, PosY, resource.Type, 1, 2);
+            List<Storage> storages = World.StoragesInRangeHaving(PosX, PosY, resource.Type, 1, 2, includeStockpiles);
 
             if (storages.Count < 1)
             {
@@ -235,7 +235,7 @@
             return amount >= resource.Amount;
         }
 
-        public bool TakeFromNeighbours(Resource resource)
+        public bool TakeFromNeighbours(Resource resource, bool includeStockpiles = false)
         {
             if (resource.Amount == 0)
             {
@@ -244,7 +244,7 @@
                 return false;
             }
 
-            List<Storage> storages = World.StoragesInRangeHaving(PosX, PosY, resource.Type, 1, 2);
+            List<Storage> storages = World.StoragesInRangeHaving(PosX, PosY, resource.Type, 1, 2, includeStockpiles);
 
             if (storages.Count < 1)
             {
@@ -294,9 +294,9 @@
             return Info;
         }
 
-        protected bool AskForResource(Resource required, int range = 100)
+        protected bool AskForResource(Resource required, int range = 100, bool includeStockpiles = false)
         {
-            List<Storage> storages = World.StoragesInRangeHaving(PosX, PosY, required.Type, 1, range);
+            List<Storage> storages = World.StoragesInRangeHaving(PosX, PosY, required.Type, 1, range, includeStockpiles);
 
             if (storages == null)
             {

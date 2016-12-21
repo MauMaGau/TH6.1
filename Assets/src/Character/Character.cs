@@ -1,5 +1,7 @@
 ﻿namespace Mars.Character
 {
+    using Mars.World;
+    using Mars.Building.Test;
     using Mars.Character.Action;
     using Mars.Character.Component;
     using Mars.Character.Behaviour;
@@ -16,22 +18,25 @@
     public class Character : MonoBehaviour
     {
         public int MoveSpeed;
-        public List<Type> CharacterActionTypes = new List<Type>();
         public Component.CharacterController CharacterController;
         public VitalPanel VitalPanel;
+        public List<Type> CharacterActionTypes = new List<Type>();
 
-        protected List<CharacterAction> CharacterActionDialogs;
+        protected World World;
         protected List<Action.AAction> Actions = new List<Action.AAction>();
         protected List<AWearable> Wearables = new List<AWearable>();
         protected AItem CarriedItem;
         protected GameObject CarriedItemGO;
 
-        public float BreathingRate = 0.001f;
-        protected bool CanBreath = true;
+        public int BreathingRate = 1;
+        public float LastBreath;
+        public bool CanBreathe = true;
 
         // Use this for initialization
         void Start()
         {
+            World = GameObject.Find("Mars").GetComponent<World>();
+
             CharacterController = new Component.CharacterController(this);
 
             VitalPanel = new VitalPanel(this);
@@ -62,9 +67,23 @@
                 }
             }
 
+            if (World.IsDoor((int)transform.position.x, (int)transform.position.y))
+            {
+                Door door = World.GetBuilding((int)transform.position.x, (int)transform.position.y) as Door;
+
+                door.Open();
+            }
+
+            Breathe();
+
             foreach (AWearable wearable in Wearables)
             {
                 wearable.Update();
+            }
+
+            if (!CanBreathe)
+            {
+                NoAir();
             }
         }
 
@@ -126,9 +145,36 @@
             CarriedItemGO.SetActive(false);
         }
 
-        public void GiveAir()
+        public void Breathe()
         {
-            CanBreath = true;
+            if (Time.time < LastBreath + BreathingRate)
+            {
+                return;
+            }
+
+            Field field = World.GetField((int)transform.position.x, (int)transform.position.y);
+
+            if (field == null)
+            {
+                CanBreathe = false;
+
+                return;
+            }
+
+            if (!field.IsBreathable())
+            {
+                Debug.Log("Field not breathable");
+                CanBreathe = false;
+
+                return;
+            }
+
+            LastBreath = Time.time;
+
+            field.TakeValue(ResourceType.oxygen, 1);
+            field.AddValue(ResourceType.carbondioxide, 1);
+
+            CanBreathe = true;
         }
 
         public void LowAir()
@@ -139,62 +185,6 @@
         public void NoAir()
         {
             Debug.Log("I'm out of air. oh dear.");
-            CanBreath = false;
-        }
-
-        public void ShowDialog()
-        {
-            CharacterActionDialogs = new List<CharacterAction>();
-
-            GameObject dialogPrefab = Resources.Load("Prefabs/UI/Build/BuildingDialog") as GameObject;
-            GameObject actionPrefab = Resources.Load("Prefabs/UI/Build/BuildingAction") as GameObject;
-
-            GameObject dialog = GameObject.Instantiate(dialogPrefab);
-
-            dialog.name = "CharacterDialog";
-
-            dialog.transform.SetParent(GameObject.Find("Canvas").transform);
-
-
-            foreach (Type buildingActionType in CharacterActionTypes)
-            {
-                GameObject action = GameObject.Instantiate(actionPrefab);
-
-                var obj = Activator.CreateInstance(buildingActionType, this, action.GetComponent<Button>());
-                CharacterAction buildingAction = obj as CharacterAction;
-
-                action.transform.SetParent(dialog.transform);
-                action.transform.Find("Text").GetComponent<Text>().text = buildingAction.DisplayText;
-
-                action.GetComponent<Button>().onClick.AddListener(buildingAction.OnClick);
-
-                CharacterActionDialogs.Add(buildingAction);
-            }
-        }
-
-        public void CloseDialog()
-        {
-            if (CharacterActionDialogs == null)
-            {
-                return;
-            }
-
-            CharacterActionDialogs.Clear();
-
-            GameObject.Destroy(GameObject.Find("CharacterDialog"));
-        }
-
-        protected void UpdateDialogs()
-        {
-            if (CharacterActionDialogs == null)
-            {
-                return;
-            }
-
-            foreach (CharacterAction characterAction in CharacterActionDialogs)
-            {
-                characterAction.Update();
-            }
         }
     }
 }

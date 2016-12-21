@@ -31,6 +31,8 @@
         int TextureMapMapsLength;
         int SpriteSheetLength;
         int TrisLength;
+        protected List<int> SpriteTriangles = new List<int>();
+
 
         public void Build(Tile[,] tileMap, TextureMap textureMap, string[] spriteSheets, string shader = "Sprites/Default", string layer = "building", bool clear = false)
         {
@@ -104,14 +106,14 @@
          */
         private void createSubMesh(int spriteSheetIndex, int[,] tris)
         {
-            int[] spriteTriangles = new int[TrisLength];
+            SpriteTriangles.Clear();// = new int[TrisLength];
 
             for (int i = 0; i < TrisLength; i++)
             {
-                spriteTriangles[i] = tris[spriteSheetIndex, i];
+                SpriteTriangles.Add(tris[spriteSheetIndex, i]);
             }
 
-            Mesh.SetTriangles(spriteTriangles, spriteSheetIndex);
+            Mesh.SetTriangles(SpriteTriangles, spriteSheetIndex);
         }
 
         private int[,] createMesh(string layer = "building")
@@ -120,6 +122,9 @@
             Vector3[] verts = new Vector3[totalTiles * 4];
             Vector2[] uvs = new Vector2[totalTiles * 4];
             int[,] tris = new int[MaterialsLength, totalTiles * 6];
+            byte value = 0;
+            bool isEmpty = false;
+            int spriteSheetIndex;
 
             Mesh = MeshFilter.mesh;
 
@@ -134,9 +139,7 @@
             {
                 for (int y = 0; y < Depth; y++)
                 {
-                    byte value = 0;
-                    bool IsEmpty = false;
-                    int spriteSheetIndex;
+                    isEmpty = false;
 
                     switch (layer)
                     {
@@ -186,7 +189,7 @@
                     // values are base-1 as we use 0 for empty, but texures are base-0
                     if (value == 0 || spriteSheetIndex == 0)
                     {
-                        IsEmpty = true;
+                        isEmpty = true;
                     } else
                     {
                         value--;
@@ -202,73 +205,59 @@
                     }
 
                     // Top left vert
-                    verts[Vi] = new Vector3(
-                        x * TileSize,
-                        y * TileSize,
-                        Height
-                    );
+                    verts[Vi].x = x * TileSize;
+                    verts[Vi].y = y * TileSize;
+                    verts[Vi].z = Height;
+
                     // Top left uv
-                    if (!IsEmpty) {
-                        uvs[Vi] = new Vector2(
-                            TextureMap.Map[value, 0].x,
-                            TextureMap.Map[value, 0].y
-                        );
+                    if (!isEmpty) {
+                        uvs[Vi].x = TextureMap.Map[value, 0].x;
+                        uvs[Vi].y = TextureMap.Map[value, 0].y;
                     }
                     TlV = Vi;
                     Vi++;
 
                     // Top right vert
-                    verts[Vi] = new Vector3(
-                        x * TileSize + TileSize,
-                        y * TileSize,
-                        Height
-                    );
+                    verts[Vi].x = x * TileSize + TileSize;
+                    verts[Vi].y = y * TileSize;
+                    verts[Vi].z = Height;
                     // Top right uv
-                    if (!IsEmpty)
+                    if (!isEmpty)
                     {
-                        uvs[Vi] = new Vector2(
-                        TextureMap.Map[value, 1].x,
-                        TextureMap.Map[value, 1].y
-                    );
+                        uvs[Vi].x = TextureMap.Map[value, 1].x;
+                        uvs[Vi].y = TextureMap.Map[value, 1].y;
                     }
                     TrV = Vi;
                     Vi++;
 
                     // Bottom right vert
-                    verts[Vi] = new Vector3(
-                        x * TileSize + TileSize,
-                        y * TileSize + TileSize,
-                        Height
-                    );
+                    verts[Vi].x = x * TileSize + TileSize;
+                    verts[Vi].y = y * TileSize + TileSize;
+                    verts[Vi].z = Height;
                     // Bottom right uv
-                    if (!IsEmpty)
+                    if (!isEmpty)
                     {
-                        uvs[Vi] = new Vector2(
-                        TextureMap.Map[value, 2].x,
-                        TextureMap.Map[value, 2].y
-                    );
+                        uvs[Vi].x = TextureMap.Map[value, 2].x;
+                        uvs[Vi].y = TextureMap.Map[value, 2].y;
                     }
                     BrV = Vi;
                     Vi++;
 
                     // Bottom left vert
-                    verts[Vi] = new Vector3(
-                        x * TileSize,
-                        y * TileSize + TileSize,
-                        Height
-                    );
+                    verts[Vi].x = x * TileSize;
+                    verts[Vi].y = y * TileSize + TileSize;
+                    verts[Vi].z = Height;
+
                     // Bottom left uv
-                    if (!IsEmpty)
+                    if (!isEmpty)
                     {
-                        uvs[Vi] = new Vector2(
-                        TextureMap.Map[value, 3].x,
-                        TextureMap.Map[value, 3].y
-                    );
+                        uvs[Vi].x = TextureMap.Map[value, 3].x;
+                        uvs[Vi].y = TextureMap.Map[value, 3].y;
                     }
                     BlV = Vi;
                     Vi++;
 
-                    if (!IsEmpty)
+                    if (!isEmpty)
                     {
                         // Give the triangles the index of the vertices to form a triangle
                         // Top triangle
@@ -296,7 +285,7 @@
             Mesh.subMeshCount = MaterialsLength;
 
             Mesh.RecalculateBounds();
-            Mesh.RecalculateNormals();
+            //Mesh.RecalculateNormals();
 
             return tris;
         }

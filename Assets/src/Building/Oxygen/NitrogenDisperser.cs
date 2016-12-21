@@ -101,11 +101,6 @@
 
         public override void Off()
         {
-            if (Field != null)
-            {
-                Field.Delete();
-            }
-
             AlarmStop();
 
             base.Off();
@@ -191,10 +186,7 @@
         {
             base.Consumed();
 
-            if (Field.PressureValue + 1 < MaxNitrogen)
-            {
-                Field.PressureValue++;
-            }
+            Field.AddValue(ResourceType.nitrogen, 1);
         }
     }
 }

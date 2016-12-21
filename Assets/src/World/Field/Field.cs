@@ -10,10 +10,7 @@
 
     public class Field : IFieldPublisher, IWallObserver
     {
-        public byte OxygenValue; // 0 - 100%
-        public byte PressureValue;
-        public byte TemperatureValue; // 128 = 0, increments of 1 byte = 0.5 c
-
+        public Dictionary<ResourceType, byte> Values = new Dictionary<ResourceType, byte>();
         public List<Vector2> Boundary;
         public List<Vector2> Members;
         public Vector2[] Bounds;
@@ -24,6 +21,10 @@
         protected List<Chunk> Chunks;
         protected List<IFieldObserver> FieldObservers = new List<IFieldObserver>();
         protected byte[] EdgeTypes;
+
+        protected Vector2 CurrentTile;
+        protected Vector2 Vector;
+        protected Vector2 Tile;
 
         public Field(int startX, int startY, byte[] edgeTypes)
         {
@@ -44,6 +45,80 @@
             }
         }
         
+        public byte ValueAmount(ResourceType type)
+        {
+            if (!Values.ContainsKey(type))
+            {
+                return 0;
+            }
+
+            return Values[type];
+        }
+
+        public int AddValue(ResourceType type, byte amount)
+        {
+            byte leftover = 0;
+
+            if (!Values.ContainsKey(type))
+            {
+                Values.Add(type, 0);
+            }
+
+            if (Values[type] + amount < 255)
+            {
+                Values[type] += amount;
+            }
+            else
+            {
+                leftover = (byte)(255 - Values[type]);
+                Values[type] = 255;
+            }
+
+            UpdatePressure();
+
+            return leftover;
+        }
+
+        public byte TakeValue(ResourceType type, byte amount)
+        {
+            byte take = 0;
+
+            if (!Values.ContainsKey(type))
+            {
+                return take;
+            }
+
+            if (Values[type] >= amount)
+            {
+                take = amount;
+
+                Values[type] -= amount;
+            }
+            else
+            {
+                take = Values[type];
+
+                Values[type] = 0;
+            }
+
+            UpdatePressure();
+
+            return take;
+        }
+
+        public bool IsBreathable()
+        {
+            if (ValueAmount(ResourceType.pressure) > 64 && ValueAmount(ResourceType.pressure) < 192)
+            {
+                if (ValueAmount(ResourceType.oxygen) > 0 && ValueAmount(ResourceType.oxygen) > ValueAmount(ResourceType.nitrogen))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public bool IsIn(int x, int y)
         {
             return Members.Contains(new Vector2(x, y));
@@ -57,11 +132,12 @@
             Bounds = new Vector2[2] { new Vector2(startX, startY), new Vector2(startX, startY) };
             Checked = new List<Vector2>();
             Chunks = new List<Chunk>();
+            CurrentTile = new Vector2();
 
             PartiallyChecked.Add(new Vector2(startX, startY), new List<int>());
 
             int safety = 0;
-            int max = 1000;
+            int max = 500;
             while (PartiallyChecked.Count > 0 && safety < max)
             {
                 CheckTile((int)PartiallyChecked.First().Key.x, (int)PartiallyChecked.First().Key.y);
@@ -71,7 +147,6 @@
 
             if (safety == max)
             {
-                Debug.Log("Field failed to create");
                 // We haven't found containing walls
                 return false;
             }
@@ -92,74 +167,114 @@
             FieldDeleted();
         }
 
-        public void CheckTile(int x, int y)
+        public void Equalize(Field otherField)
         {
-            Vector2 currentTile = new Vector2(x, y);
+            Dictionary<ResourceType, byte> currentValues = new Dictionary<ResourceType, byte>(Values);
+
+            foreach (KeyValuePair<ResourceType, byte> kv in currentValues)
+            {
+                if (otherField.ValueAmount(kv.Key) < ValueAmount(kv.Key) - 1)
+                {
+                    otherField.AddValue(kv.Key, TakeValue(kv.Key, 1));
+                }
+            }
+
+            currentValues = new Dictionary<ResourceType, byte>(otherField.Values);
+
+            foreach (KeyValuePair<ResourceType, byte> kv in currentValues)
+            {
+                if (ValueAmount(kv.Key) < otherField.ValueAmount(kv.Key) - 1)
+                {
+                    AddValue(kv.Key, otherField.TakeValue(kv.Key, 1));
+                }
+            }
+        }
+
+        public void Depressurise()
+        {
+            Dictionary<ResourceType, byte> currentValues = new Dictionary<ResourceType, byte>(Values);
+
+            foreach (KeyValuePair<ResourceType, byte> kv in currentValues)
+            {
+                TakeValue(kv.Key, 1);
+            }
+        }
+
+        protected void CheckTile(int x, int y)
+        {
+            CurrentTile.x = x;
+            CurrentTile.y = y;
 
             // Is a wall
-            if (EdgeTypes.Contains(World.GetTileBuildingValue(x, y)))
+            byte value = World.GetTileBuildingValue(x, y);
+
+            if (value == 10 || value == 11 || value == 12)
             {
                 Boundary.Add(new Vector2(x, y));
 
-                Checked.Add(currentTile);
+                Checked.Add(CurrentTile);
 
-                PartiallyChecked.Remove(currentTile);
+                PartiallyChecked.Remove(CurrentTile);
 
                 return;
             }
 
             UpdateBounds(x, y);
 
-            Members.Add(currentTile);
+            Members.Add(CurrentTile);
 
-            if (!PartiallyChecked.ContainsKey(currentTile))
+            if (!PartiallyChecked.ContainsKey(CurrentTile))
             {
-                PartiallyChecked.Add(currentTile, new List<int>());
+                PartiallyChecked.Add(CurrentTile, new List<int>());
             }
 
+            List<int> dirsToSkip = PartiallyChecked[CurrentTile];
+            
             // Pick a direction to move to
             for (int dir=0; dir < 8; dir++)
             {
                 // We've already checked this direction
-                if (PartiallyChecked[currentTile].Contains(dir))
+                if (dirsToSkip.Contains(dir))
                 {
                     continue;
                 }
 
                 // Get tile to check
-                Vector2 vector = World.DirectionToCoords(dir);
+                Vector = World.DirectionToCoords(dir);
 
-                Vector2 tile = new Vector2(x + vector.x, y + vector.y);
+                Tile.x = x + Vector.x;
+                Tile.y = y + Vector.y;
                 
                 // Record that we've checked the new direction
-                PartiallyChecked[currentTile].Add(dir);
+                dirsToSkip.Add(dir);
 
                 // Tile has already been checked
-                if (Checked.Contains(tile))
+                if (Checked.Contains(Tile))
                 {
                     continue;
                 }
 
                 // Add the tile to the list of tiles to check
-                if (!PartiallyChecked.ContainsKey(tile))
+                if (!PartiallyChecked.ContainsKey(Tile))
                 {
-                    PartiallyChecked.Add(tile, new List<int>());
+                    PartiallyChecked.Add(Tile, new List<int>());
                 }
             }
+            PartiallyChecked[CurrentTile] = dirsToSkip;
 
             // Mark current tile as fully checked if we've looked in every direction
-            if (PartiallyChecked[currentTile].Count == 8)
+            if (PartiallyChecked[CurrentTile].Count == 8)
             {
-                Checked.Add(currentTile);
+                Checked.Add(CurrentTile);
 
-                PartiallyChecked.Remove(currentTile);
+                PartiallyChecked.Remove(CurrentTile);
             }
 
             // Tile is fully checked
-            if (!Checked.Contains(currentTile))
-            {
-                Debug.Log("It went wrong");
-            }
+            //if (!Checked.Contains(CurrentTile))
+            //{
+            //    Debug.Log("It went wrong");
+            //}
         }
 
         /*   1
@@ -186,6 +301,36 @@
             {
                 Bounds[1].y = y;
             }
+        }
+
+        protected void UpdatePressure()
+        {
+            int totalGas = 0;
+            int pressure = 0;
+
+            foreach (byte amount in Values.Values)
+            {
+                totalGas += amount;
+            }
+
+            pressure = totalGas / Members.Count();
+
+            if (pressure < 0)
+            {
+                pressure = 0;
+            }
+
+            if (pressure > 255)
+            {
+                pressure = 255;
+            }
+
+            if (!Values.ContainsKey(ResourceType.pressure))
+            {
+                Values.Add(ResourceType.pressure, 0);
+            }
+
+            Values[ResourceType.pressure] = (byte)pressure;
         }
 
         public void AddObservers()
@@ -230,6 +375,7 @@
 
         public void FieldDeleted()
         {
+            Debug.Log("Deleted");
             int i = 0;
 
             foreach (IFieldObserver observer in FieldObservers)
@@ -267,7 +413,6 @@
 
                 safety++;
             }
-            Debug.Log(safety);
         }
 
         /**
@@ -276,7 +421,6 @@
          */
         public void ObserverUpdate(Building building)
         {
-            Debug.Log("forget me and let me die!");
             Delete();
         }
 

@@ -72,14 +72,14 @@
                     continue;
                 }
                         
-                if (CanTakeFromNeighbours(toConsume))
+                if (CanTakeFromNeighbours(toConsume, true))
                 {
                     continue;
                 }
 
                 if (!onlyLocal && toConsume.Amount > ResourcesScheduledForPickup)
                 {
-                    AskForResource(toConsume);
+                    AskForResource(toConsume, 100, true);
                 }
 
                 canConsume = false;
@@ -100,7 +100,7 @@
                     // Add any from neighbours to local storage
                     if (consume.Amount > 0)
                     {
-                        TakeFromNeighbours(consume);
+                        TakeFromNeighbours(consume, true);
                     }
 
                     // Add any to required from local storage (added from neighbours)

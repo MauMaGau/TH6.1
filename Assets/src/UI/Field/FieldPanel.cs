@@ -5,17 +5,18 @@
     using System.Collections;
     using Input.Build;
     using Building;
+    using Input;
     public class FieldPanel : AbstractPanel
     {
         protected World World;
-        protected SelectBuilding Input;
+        protected SelectItem Input;
         protected bool UIOn;
 
         // Use this for initialization
         void Start()
         {
             World = GameObject.Find("Mars").GetComponent<World>();
-            Input = GameObject.Find("Manager").transform.Find("Input").transform.Find("Build").GetComponent<SelectBuilding>();
+            Input = GameObject.Find("Manager").transform.Find("Input").transform.Find("Build").GetComponent<SelectItem>();
 
             UIOn = false;
 

@@ -4,6 +4,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
+    using UI.Character;
     using UnityEngine;
     using UnityEngine.UI;
     public class CharacterAction
@@ -20,18 +21,20 @@
             }
         }
         protected string displayText = "unnamed";
-        protected Character Character;
+        protected CharacterActionPanel ActionsPanel;
         protected Button Button;
+        protected Character Character;
 
-        public CharacterAction(Character character, Button button)
+        public CharacterAction(CharacterActionPanel actionsPanel, Button button, Character character)
         {
             Character = character;
+            ActionsPanel = actionsPanel;
             Button = button;
         }
 
         public virtual void OnClick()
         {
-            Character.CloseDialog();
+            //ActionsPanel.CloseDialog();
         }
 
         public virtual bool Selected()

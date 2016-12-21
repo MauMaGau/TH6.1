@@ -216,11 +216,10 @@
             GameObject dialogPrefab = Resources.Load("Prefabs/UI/Build/BuildingDialog") as GameObject;
             GameObject actionPrefab = Resources.Load("Prefabs/UI/Build/BuildingAction") as GameObject;
 
-            GameObject dialog = GameObject.Instantiate(dialogPrefab);
+            GameObject dialog = GameObject.Instantiate(dialogPrefab, GameObject.Find("Canvas").transform) as GameObject;
 
             dialog.name = "BuildingDialog";
 
-            dialog.transform.SetParent(GameObject.Find("Canvas").transform);
             dialog.transform.localScale = new Vector3(1, 1, 1);
             dialog.transform.localPosition = new Vector2(0, 0);
 

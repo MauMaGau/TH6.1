@@ -50,6 +50,7 @@
         public byte[] MovementBlockingTypes;
         public byte[] AirBlockingTypes;
         public byte[] WallConnectingTypes;
+        public byte[] DoorTypes;
 
         public byte BuildingPlaceholderValue;
         public byte BuildingPlaceholderSpriteValue;
@@ -159,7 +160,7 @@
             {
                 if (airField.Value.Members.Contains(new Vector2(x, y)))
                 {
-                    if (airField.Value.OxygenValue > 0)
+                    if (airField.Value.ValueAmount(ResourceType.oxygen) > 0)
                     {
                         return true;
                     }
@@ -326,14 +327,15 @@
             return nearestItem;
         }
 
-        public Mars.Building.Storage.Storage NearestStorage(int x, int y)
+        public Mars.Building.Storage.Storage NearestStorage(int x, int y, bool includeStockpiles = false)
         {
             return Storages
                 .Where(s => !(s.PosX == x && s.PosY == y))
+                .Where(s => includeStockpiles || !s.IsStockpiling())
                 .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY)).FirstOrDefault();
         }
 
-        public Mars.Building.Storage.Storage NearestStorageHaving(int x, int y, ResourceType type, byte amount = 1)
+        public Mars.Building.Storage.Storage NearestStorageHaving(int x, int y, ResourceType type, byte amount = 1, bool includeStockpiles = false)
         {
             if (Storages.Count < 1)
             {
@@ -345,10 +347,11 @@
                 .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY))
                 .Where(s => !(s.PosX == x && s.PosY == y))
                 .Where(s => (s.HaveResourceType(type) >= amount))
+                .Where(s => includeStockpiles || !s.IsStockpiling())
                 .FirstOrDefault();
         }
 
-        public List<Mars.Building.Storage.Storage> StoragesInRangeHaving(int x, int y, ResourceType type, byte amount = 1, int radius = 1)
+        public List<Mars.Building.Storage.Storage> StoragesInRangeHaving(int x, int y, ResourceType type, byte amount = 1, int radius = 1, bool includeStockpiles = false)
         {
             if (Storages.Count < 1)
             {
@@ -361,10 +364,11 @@
                 .Where(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY) <= radius)
                 .Where(s => !(s.PosX == x && s.PosY == y))
                 .Where(s => (s.HaveResourceType(type) >= amount))
+                .Where(s => includeStockpiles || !s.IsStockpiling())
                 .ToList();
         }
 
-        public Mars.Building.Storage.Storage NearestStorageWanting(int x, int y, ResourceType type, byte amount = 1)
+        public Mars.Building.Storage.Storage NearestStorageWanting(int x, int y, ResourceType type, byte amount = 1, bool includeStockpiles = false)
         {
             if (Storages.Count < 1)
             {
@@ -376,6 +380,7 @@
                 .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY))
                 .Where(s => !(s.PosX == x && s.PosY == y))
                 .Where(s => (s.WantResourceType(type)))
+                .Where(s => includeStockpiles || !s.IsStockpiling())
                 .FirstOrDefault();
         }
 
@@ -462,6 +467,21 @@
             return false;
         }
 
+        public bool IsDoor(int x, int y)
+        {
+            byte value = GetTileBuildingValue(x, y);
+
+            foreach (byte doorVal in DoorTypes)
+            {
+                if (doorVal == value)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         public bool CanWalk(int x, int y)
         {
             byte value = GetTileBuildingValue(x, y);
@@ -527,9 +547,7 @@
 
         public void RemoveCircuit(Circuit circuit)
         {
-            Debug.Log(Circuits.Count);
             Circuits.Remove(circuit);
-            Debug.Log(Circuits.Count);
         }
 
         public void AddItem(AItem item, int x, int y)
@@ -853,11 +871,6 @@
 
         public void FieldDeleted(Field field)
         {
-            if (!Fields.ContainsKey(field.Bounds))
-            {
-                Debug.Log("Field was not present");
-            }
-
             Fields.Remove(field.Bounds);
 
             foreach (Vector2 pos in field.Boundary)
@@ -909,6 +922,7 @@
             MovementBlockingTypes = new byte[2] {10, 11};
             AirBlockingTypes = new byte[3] {10, 11, 12};
             WallConnectingTypes = new byte[3] {10, 11, 12};
+            DoorTypes = new byte[1] { 12 };
             BuildingPlaceholderValue = 1;
             BuildingPlaceholderSpriteValue = 1;
 

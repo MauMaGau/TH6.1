@@ -62,12 +62,12 @@
                 GetFieldOnNextTick = true;
             }
 
-            if (Alarm && Field != null && Field.OxygenValue > 0)
+            if (Alarm && Field != null && Field.ValueAmount(ResourceType.oxygen) > 0)
             {
                 EndAlarm();
             }
 
-            if (!Alarm && (Field == null || Field.OxygenValue < 1))
+            if (!Alarm && (Field == null || Field.ValueAmount(ResourceType.oxygen) < 1))
             {
                 StartAlarm();
             }

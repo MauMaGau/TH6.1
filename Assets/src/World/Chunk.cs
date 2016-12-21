@@ -82,34 +82,37 @@
 
         protected void LateUpdate()
         {
-            if (RedrawTerrainOnNextTick)
+            if (!Tick.BuildingUpdate)
             {
-                DrawTerrain();
-                RedrawTerrainOnNextTick = false;
-            }
+                if (RedrawTerrainOnNextTick)
+                {
+                    DrawTerrain();
+                    RedrawTerrainOnNextTick = false;
+                }
 
-            if (RedrawBuildingOnNextTick)
-            {
-                DrawBuilding();
-                RedrawBuildingOnNextTick = false;
-            }
+                if (RedrawBuildingOnNextTick)
+                {
+                    DrawBuilding();
+                    RedrawBuildingOnNextTick = false;
+                }
 
-            if (RedrawSecondaryOnNextTick)
-            {
-                DrawSecondary();
-                RedrawSecondaryOnNextTick = false;
-            }
+                if (RedrawSecondaryOnNextTick)
+                {
+                    DrawSecondary();
+                    RedrawSecondaryOnNextTick = false;
+                }
 
-            if (RedrawItemOnNextTick)
-            {
-                DrawItem();
-                RedrawItemOnNextTick = false;
-            }
+                if (RedrawItemOnNextTick)
+                {
+                    DrawItem();
+                    RedrawItemOnNextTick = false;
+                }
 
-            if (RedrawResourceOnNextTick)
-            {
-                DrawResource(ActiveResourceLayer);
-                RedrawResourceOnNextTick = false;
+                if (RedrawResourceOnNextTick)
+                {
+                    DrawResource(ActiveResourceLayer);
+                    RedrawResourceOnNextTick = false;
+                }
             }
 
             if (Tick.BuildingUpdate)
@@ -415,21 +418,11 @@
 
         public byte GetTileBuildingValue(int x, int y)
         {
-            if (x < 0 || y < 0 || x >= Tiles.GetLength(0) || y >= Tiles.GetLength(1))
-            {
-                Debug.LogError(new Vector2(x, y));
-            }
-
             return Tiles[x, y].BuildingValue;
         }
 
         public byte GetTileSecondaryValue(int x, int y)
         {
-            if (x < 0 || y < 0 || x >= Tiles.GetLength(0) || y >= Tiles.GetLength(1))
-            {
-                Debug.LogError(new Vector2(x, y));
-            }
-
             return Tiles[x, y].SecondaryValue;
         }
 
@@ -440,16 +433,7 @@
 
         public void SetTileValue(int x, int y, byte value)
         {
-            if (x >= Size && y >= Size)
-            {
-                Debug.LogError("Cannot find chunk");
-            } else if (x < Size && y < Size)
-            {
-                Tiles[x, y].Value = value;
-            } else
-            {
-                Debug.LogError("Not This Chunk");
-            }
+            Tiles[x, y].Value = value;
 
             RedrawTerrainOnNextTick = true;
         }

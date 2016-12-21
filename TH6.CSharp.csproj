@@ -114,7 +114,7 @@
     <Compile Include="Assets\src\Character\DialogActions\SeekAir.cs" />
     <Compile Include="Assets\src\Input\Build\CameraControl.cs" />
     <Compile Include="Assets\src\Input\Build\Placement.cs" />
-    <Compile Include="Assets\src\Input\Build\SelectBuilding.cs" />
+    <Compile Include="Assets\src\Input\Global\SelectItem.cs" />
     <Compile Include="Assets\src\Input\Build\Survey.cs" />
     <Compile Include="Assets\src\Input\Global\Escape.cs" />
     <Compile Include="Assets\src\Items\AItem.cs" />
@@ -136,6 +136,7 @@
     <Compile Include="Assets\src\UI\Build\BuildPanel.cs" />
     <Compile Include="Assets\src\UI\Build\BuildingButton.cs" />
     <Compile Include="Assets\src\UI\Build\BuildingInfoPanel.cs" />
+    <Compile Include="Assets\src\UI\Character\CharacterActionPanel.cs" />
     <Compile Include="Assets\src\UI\Character\Vital.cs" />
     <Compile Include="Assets\src\UI\Character\VitalPanel.cs" />
     <Compile Include="Assets\src\UI\Field\FieldInfoPanel.cs" />

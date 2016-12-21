@@ -1,12 +1,13 @@
-﻿namespace Mars.Building
+﻿namespace Mars.Input
 {
     using Mars.World;
+    using Mars.Building;
     using Mars.Character;
     using UnityEngine;
     using System.Collections.Generic;
     using UI.Build;
-
-    public class SelectBuilding : MonoBehaviour
+    using UI.Character;
+    public class SelectItem : MonoBehaviour
     {
         public const int TerrainLayer = 8;
         public const int CharacterLayer = 9;
@@ -14,6 +15,7 @@
         protected GameObject BuildingInfoPanelGO;
         protected BuildingInfoPanel BuildingInfoPanel;
         protected FieldInfoPanel FieldInfoPanel;
+        protected CharacterActionPanel CharacterActionPanel;
 
         protected World World;
         protected Building Building;
@@ -42,6 +44,7 @@
             BuildingInfoPanel = BuildingInfoPanelGO.GetComponent<BuildingInfoPanel>();
 
             CreateFieldInfoPanel();
+            CreateCharacterActionPanel();
         }
 
         // Update is called once per frame
@@ -51,6 +54,7 @@
 
             UpdateInfoPanel(hit.point, true);
             UpdateFieldPanel(hit.point);
+            UpdateCharacterActionPanel(hit.point);
 
             if (Input.GetButtonDown("Mouse1"))
             {
@@ -62,12 +66,9 @@
 
                 if (DialogOpen)
                 {
-                    if (!UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
-                    {
-                        CloseDialog();
+                    CloseDialog();
 
-                        return;
-                    }
+                    return;
                 }
 
                 if (hit.collider != null)
@@ -92,9 +93,7 @@
 
                         if (Character != null && Character.CharacterActionTypes.Count > 0)
                         {
-                            Debug.Log("Hit char and");
-
-                            Character.ShowDialog();
+                            ShowCharacterActionPanel();
 
                             DialogOpen = true;
 
@@ -115,7 +114,7 @@
 
             if (Character != null)
             {
-                Character.CloseDialog();
+                CharacterActionPanel.CloseDialog();
             }
 
             DialogOpen = false;
@@ -153,6 +152,16 @@
             FieldInfoPanel.SetInfo(field);
         }
 
+        protected void UpdateCharacterActionPanel(Vector2 pos)
+        {
+            if (CharacterActionPanel == null)
+            {
+                return;
+            }
+
+            CharacterActionPanel.Update(pos);
+        }
+
         protected void CreateFieldInfoPanel()
         {
             GameObject fieldInfoPanelPrefab = Resources.Load("Prefabs/UI/Field/FieldInfo") as GameObject;
@@ -162,6 +171,16 @@
             fieldInfoPanelGO.transform.localPosition = new Vector2(0, 0);
             fieldInfoPanelGO.SetActive(false);
             FieldInfoPanel = fieldInfoPanelGO.GetComponent<FieldInfoPanel>();
+        }
+
+        protected void CreateCharacterActionPanel()
+        {
+            CharacterActionPanel = new CharacterActionPanel();
+        }
+
+        protected void ShowCharacterActionPanel()
+        {
+            CharacterActionPanel.ShowDialog(Character);
         }
     }
 }

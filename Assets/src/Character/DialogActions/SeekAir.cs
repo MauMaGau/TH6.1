@@ -5,12 +5,13 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
+    using UI.Character;
     using UnityEngine;
     using UnityEngine.UI;
 
     class SeekAir : CharacterAction
     {
-        public SeekAir(Character character, Button button) : base(character, button)
+        public SeekAir(CharacterActionPanel actionsPanel, Button button, Character character) : base(actionsPanel, button, character)
         {
             DisplayText = "Move";
         }

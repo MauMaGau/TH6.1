@@ -19,6 +19,8 @@
         nitrogen = 112,
         carbondioxide = 113,
         water = 121,
+        pressure = 250,
+        temperature = 251,
     }
 }
     
