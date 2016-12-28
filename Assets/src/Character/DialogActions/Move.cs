@@ -14,7 +14,7 @@
         protected const int TerrainLayer = 8;
         protected bool WaitingForPosition;
 
-        public Move(CharacterActionPanel actionsPanel, Button button, Character character) : base(actionsPanel, button, character)
+        public Move(CharacterPanel actionsPanel, Button button, Character character) : base(actionsPanel, button, character)
         {
             DisplayText = "Move";
         }

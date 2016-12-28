@@ -69,6 +69,7 @@
     <Compile Include="Assets\src\Building\Building.cs" />
     <Compile Include="Assets\src\Building\BuildingPlacement.cs" />
     <Compile Include="Assets\src\Building\Components\Circuitry.cs" />
+    <Compile Include="Assets\src\Building\Components\Sensor.cs" />
     <Compile Include="Assets\src\Building\Consumer\Consumer.cs" />
     <Compile Include="Assets\src\Building\Mine\Atmosphere.cs" />
     <Compile Include="Assets\src\Building\Mine\Mine.cs" />
@@ -85,6 +86,7 @@
     <Compile Include="Assets\src\Building\SerializableBuilding.cs" />
     <Compile Include="Assets\src\Building\Storage\SolidStorage.cs" />
     <Compile Include="Assets\src\Building\Storage\Storage.cs" />
+    <Compile Include="Assets\src\Building\Sensor\GasSensorSwitch.cs" />
     <Compile Include="Assets\src\Building\Test\Character.cs" />
     <Compile Include="Assets\src\Building\Test\Cube.cs" />
     <Compile Include="Assets\src\Building\Test\Door.cs" />
@@ -135,14 +137,14 @@
     <Compile Include="Assets\src\UI\Build\BuildFolderButton.cs" />
     <Compile Include="Assets\src\UI\Build\BuildPanel.cs" />
     <Compile Include="Assets\src\UI\Build\BuildingButton.cs" />
-    <Compile Include="Assets\src\UI\Build\BuildingInfoPanel.cs" />
-    <Compile Include="Assets\src\UI\Character\CharacterActionPanel.cs" />
+    <Compile Include="Assets\src\UI\Building\BuildingPanel.cs" />
+    <Compile Include="Assets\src\UI\Character\CharacterPanel.cs" />
     <Compile Include="Assets\src\UI\Character\Vital.cs" />
-    <Compile Include="Assets\src\UI\Character\VitalPanel.cs" />
     <Compile Include="Assets\src\UI\Field\FieldInfoPanel.cs" />
     <Compile Include="Assets\src\UI\Field\FieldPanel.cs" />
     <Compile Include="Assets\src\UI\Placeholder.cs" />
     <Compile Include="Assets\src\UI\Survey\SurveyPanel.cs" />
+    <Compile Include="Assets\src\Utility\DictionaryExtensionMethods.cs" />
     <Compile Include="Assets\src\World\Chunk.cs" />
     <Compile Include="Assets\src\World\Field\Field.cs" />
     <Compile Include="Assets\src\World\Field\Field2.cs" />
@@ -160,5 +162,6 @@
     <Compile Include="Assets\src\World\Tile.cs" />
     <Compile Include="Assets\src\World\World.cs" />
   </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildExtensionsPath)\SyntaxTree\UnityVS\2015\UnityVS.CSharp.targets" />
 </Project>

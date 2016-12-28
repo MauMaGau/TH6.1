@@ -11,7 +11,7 @@
 
     class SeekAir : CharacterAction
     {
-        public SeekAir(CharacterActionPanel actionsPanel, Button button, Character character) : base(actionsPanel, button, character)
+        public SeekAir(CharacterPanel actionsPanel, Button button, Character character) : base(actionsPanel, button, character)
         {
             DisplayText = "Move";
         }

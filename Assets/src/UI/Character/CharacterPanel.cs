@@ -1,0 +1,219 @@
+﻿namespace Mars.UI.Character
+{
+    using Building.Action;
+    using Mars.Character;
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using System.Text;
+    using UnityEngine;
+    using UnityEngine.UI;
+    using Utility;
+    public class CharacterPanel : MonoBehaviour
+    {
+        protected GameObject Panel;
+        protected GameObject ActionPanel;
+        protected GameObject InfoPanel;
+
+        protected Character Character;
+
+        protected GameObject ActionPrefab;
+        protected List<CharacterAction> CharacterActionDialogs = new List<CharacterAction>();
+
+        protected GameObject InfoRowPrefab;
+        protected Dictionary<string, string> Info = new Dictionary<string, string>();
+        protected Dictionary<Text, Text> InfoRows = new Dictionary<Text, Text>();
+
+        protected GameObject VitalPanel;
+        protected GameObject VitalPrefab;
+        protected List<Vital> Vitals = new List<Vital>();
+
+
+        public void Start()
+        {
+            ActionPrefab = Resources.Load("Prefabs/UI/Build/BuildingAction") as GameObject;
+            VitalPrefab = Resources.Load("Prefabs/UI/Character/Vitals/Vital") as GameObject;
+            Panel = GameObject.Find("CharacterPanel");
+            ActionPanel = Panel.transform.Find("CharacterActionPanel").gameObject;
+            InfoPanel = Panel.transform.Find("CharacterInfoPanel").gameObject;
+            InfoRowPrefab = Resources.Load("Prefabs/UI/Build/BuildingInfoRow") as GameObject;
+            VitalPanel = Panel.transform.Find("CharacterVitalPanel").gameObject;
+
+            gameObject.SetActive(false);
+        }
+
+        public void Update()
+        {
+            if (Character == null)
+            {
+                return;
+            }
+
+            UpdateActionPanel();
+
+            UpdateInfoPanel();
+        }
+
+        public void SetCharacter(Character character)
+        {
+            Character = character;
+        }
+
+        public void Show()
+        {
+            gameObject.SetActive(true);
+
+            CreateActionItems();
+
+            CreateInfoItems();
+        }
+
+        public void Hide()
+        {
+            ClearActionItems();
+
+            ClearInfoItems();
+
+            ClearVitals();
+
+            gameObject.SetActive(false);
+        }
+
+        public GameObject AddVital(string label, Vital vital)
+        {
+            Vitals.Add(vital);
+
+            //VitalPanel.transform.GetComponent<RectTransform>().sizeDelta = new Vector2(1, 0.3f * Vitals.Count);
+
+            GameObject vitalGO = GameObject.Instantiate(VitalPrefab, VitalPanel.transform) as GameObject;
+
+            vitalGO.transform.localPosition = new Vector2(0, 0);
+            vitalGO.transform.localScale = new Vector3(1, 1, 1);
+
+            vitalGO.transform.Find("Label").GetComponent<Text>().text = label;
+
+            return vitalGO;
+        }
+
+        protected void UpdateActionPanel()
+        {
+            if (CharacterActionDialogs == null)
+            {
+                return;
+            }
+
+            foreach (CharacterAction characterAction in CharacterActionDialogs)
+            {
+                characterAction.Update();
+            }
+        }
+
+        protected void UpdateInfoPanel()
+        {
+            Dictionary<string, string> info = Character.GetInfo();
+
+            if (info.ContentEquals(Info))
+            {
+                return;
+            }
+
+            // No new info row
+            if (info.KeysEqual(Info))
+            {
+                foreach (KeyValuePair<Text, Text> infoRow in InfoRows)
+                {
+                    infoRow.Value.text = info[infoRow.Key.text];
+                }
+            }
+            else
+            {
+                CreateInfoItems();
+            }
+
+            Info = new Dictionary<string, string>(info);
+        }
+
+        protected void CreateInfoItems()
+        {
+            ClearInfoItems();
+
+            Dictionary<string, string> Info = new Dictionary<string, string>(Character.GetInfo());
+
+            foreach (KeyValuePair<string, string> keyVal in Info)
+            {
+                CreateInfoRow(keyVal.Key, keyVal.Value);
+            }
+        }
+
+        protected void CreateActionItems()
+        {
+            ClearActionItems();
+
+            foreach (Type characterActionType in Character.CharacterActionTypes)
+            {
+                GameObject action = GameObject.Instantiate(ActionPrefab);
+
+                var obj = Activator.CreateInstance(characterActionType, this, action.GetComponent<Button>(), Character);
+                CharacterAction buildingAction = obj as CharacterAction;
+
+                action.transform.SetParent(ActionPanel.transform);
+                action.transform.localScale = new Vector3(1, 1, 1);
+                action.transform.localPosition = new Vector2(0, 0);
+                action.transform.Find("Text").GetComponent<Text>().text = buildingAction.DisplayText;
+
+                action.GetComponent<Button>().onClick.AddListener(buildingAction.OnClick);
+
+                CharacterActionDialogs.Add(buildingAction);
+            }
+        }
+
+        protected void ClearInfoItems()
+        {
+            foreach (KeyValuePair<Text, Text> oldInfo in InfoRows)
+            {
+                Destroy(oldInfo.Key.transform.parent.gameObject);
+            }
+
+            InfoRows.Clear();
+        }
+
+        protected void ClearActionItems()
+        {
+            foreach (CharacterAction action in CharacterActionDialogs)
+            {
+                action.Remove();
+            }
+
+            CharacterActionDialogs.Clear();
+        }
+
+        protected void ClearVitals()
+        {
+            foreach (Vital vital in Vitals)
+            {
+                vital.Remove();
+            }
+
+            Vitals.Clear();
+        }
+
+        protected GameObject CreateInfoRow(string key, string val)
+        {
+            GameObject GO = GameObject.Instantiate(InfoRowPrefab, new Vector3(), Quaternion.identity) as GameObject;
+
+            GO.transform.SetParent(InfoPanel.transform);
+            GO.transform.localScale = new Vector3(1, 1, 1);
+            GO.transform.localPosition = new Vector2(0, 0);
+
+            Text keyText = GO.transform.Find("Key").GetComponent<Text>();
+            Text valText = GO.transform.Find("Val").GetComponent<Text>();
+
+            keyText.text = key;
+            valText.text = val;
+
+            InfoRows.Add(keyText, valText);
+
+            return GO;
+        }
+    }
+}

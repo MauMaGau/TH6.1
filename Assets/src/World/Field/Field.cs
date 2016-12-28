@@ -11,8 +11,10 @@
     public class Field : IFieldPublisher, IWallObserver
     {
         public Dictionary<ResourceType, byte> Values = new Dictionary<ResourceType, byte>();
+        public Dictionary<ResourceType, float> ValuesPerSquare = new Dictionary<ResourceType, float>();
         public List<Vector2> Boundary;
         public List<Vector2> Members;
+        public int MembersCount;
         public Vector2[] Bounds;
         public bool Contained; // If the build was successful and we have a steady (contained) field @TODO this should be replaced by the field uninstantiating
         protected List<Vector2> Checked;
@@ -55,6 +57,23 @@
             return Values[type];
         }
 
+        public byte ValuePercent(ResourceType type)
+        {
+            if (!ValuesPerSquare.ContainsKey(type))
+            {
+                return 0;
+            }
+
+            return (byte)((ValuesPerSquare[type] / ValuesPerSquare[ResourceType.pressure]) * 100);
+        }
+
+        //public float ValueAmountPerSquare(ResourceType type)
+        //{
+        //    float total = ValueAmount(type);
+
+        //    return total / MembersCount;
+        //}
+
         public int AddValue(ResourceType type, byte amount)
         {
             byte leftover = 0;
@@ -62,6 +81,8 @@
             if (!Values.ContainsKey(type))
             {
                 Values.Add(type, 0);
+
+                ValuesPerSquare.Add(type, 0);
             }
 
             if (Values[type] + amount < 255)
@@ -71,8 +92,11 @@
             else
             {
                 leftover = (byte)(255 - Values[type]);
+
                 Values[type] = 255;
             }
+
+            ValuesPerSquare[type] = (float)Values[type] / MembersCount;
 
             UpdatePressure();
 
@@ -101,6 +125,8 @@
                 Values[type] = 0;
             }
 
+            ValuesPerSquare[type] = Values[type] / MembersCount;
+
             UpdatePressure();
 
             return take;
@@ -108,12 +134,9 @@
 
         public bool IsBreathable()
         {
-            if (ValueAmount(ResourceType.pressure) > 64 && ValueAmount(ResourceType.pressure) < 192)
+            if (ValuesPerSquare.ContainsKey(ResourceType.pressure) && ValuesPerSquare.ContainsKey(ResourceType.oxygen) && ValuesPerSquare[ResourceType.pressure] > 1)
             {
-                if (ValueAmount(ResourceType.oxygen) > 0 && ValueAmount(ResourceType.oxygen) > ValueAmount(ResourceType.nitrogen))
-                {
-                    return true;
-                }
+                return ValuePercent(ResourceType.oxygen) > 10 && ValuePercent(ResourceType.oxygen) < 30;
             }
 
             return false;
@@ -129,6 +152,7 @@
             PartiallyChecked = new Dictionary<Vector2, List<int>>();
             Boundary = new List<Vector2>();
             Members = new List<Vector2>();
+            MembersCount = 0;
             Bounds = new Vector2[2] { new Vector2(startX, startY), new Vector2(startX, startY) };
             Checked = new List<Vector2>();
             Chunks = new List<Chunk>();
@@ -223,6 +247,8 @@
 
             Members.Add(CurrentTile);
 
+            MembersCount++;
+
             if (!PartiallyChecked.ContainsKey(CurrentTile))
             {
                 PartiallyChecked.Add(CurrentTile, new List<int>());
@@ -305,15 +331,12 @@
 
         protected void UpdatePressure()
         {
-            int totalGas = 0;
-            int pressure = 0;
+            float pressure = 0;
 
-            foreach (byte amount in Values.Values)
+            foreach (KeyValuePair<ResourceType, float> kv in ValuesPerSquare.Where(v => v.Key != ResourceType.pressure))
             {
-                totalGas += amount;
+                pressure += kv.Value;
             }
-
-            pressure = totalGas / Members.Count();
 
             if (pressure < 0)
             {
@@ -325,12 +348,12 @@
                 pressure = 255;
             }
 
-            if (!Values.ContainsKey(ResourceType.pressure))
+            if (!ValuesPerSquare.ContainsKey(ResourceType.pressure))
             {
-                Values.Add(ResourceType.pressure, 0);
+                ValuesPerSquare.Add(ResourceType.pressure, 0);
             }
 
-            Values[ResourceType.pressure] = (byte)pressure;
+            ValuesPerSquare[ResourceType.pressure] = pressure;
         }
 
         public void AddObservers()

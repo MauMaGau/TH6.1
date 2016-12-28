@@ -39,7 +39,7 @@
                 return;
             }
 
-            foreach (KeyValuePair<ResourceType, byte> kv in field.Values)
+            foreach (KeyValuePair<ResourceType, float> kv in field.ValuesPerSquare)
             {
                 if (!Labels.ContainsKey(kv.Key))
                 {
@@ -58,7 +58,35 @@
                     Labels[kv.Key].text = kv.Key.ToString();
                 }
 
-                Amounts[kv.Key].text = kv.Value.ToString();
+                if (kv.Key == ResourceType.pressure)
+                {
+                    Amounts[kv.Key].text = kv.Value.ToString();
+
+                    if (kv.Value < 1 || kv.Value > 2)
+                    {
+                        Amounts[kv.Key].color = Color.red;
+                    }
+                    else
+                    {
+                        Amounts[kv.Key].color = Color.green;
+                    }
+                }
+                else if (field.ValuesPerSquare.ContainsKey(ResourceType.pressure))
+                {
+                    Amounts[kv.Key].text = field.ValuePercent(kv.Key).ToString() + "%";
+                }
+
+                if (kv.Key == ResourceType.oxygen)
+                {
+                    if (field.ValuePercent(kv.Key) < 10 || field.ValuePercent(kv.Key) > 30)
+                    {
+                        Amounts[kv.Key].color = Color.red;
+                    }
+                    else
+                    {
+                        Amounts[kv.Key].color = Color.green;
+                    }
+                }
             }
         }
 

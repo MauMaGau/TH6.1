@@ -30,7 +30,7 @@
 
         public virtual void OnClick()
         {
-            Building.CloseDialog();
+            //Building.CloseDialog();
         }
 
         public virtual bool Selected()
@@ -41,6 +41,11 @@
         public virtual void Update()
         {
 
+        }
+
+        public virtual void Remove()
+        {
+            GameObject.Destroy(Button.gameObject);
         }
     }
 }

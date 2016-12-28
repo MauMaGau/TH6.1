@@ -472,6 +472,16 @@
                         break;
                 }
             }
+            else
+            {
+                if (Tiles[x, y].Resources[layer].Type == resource.Type)
+                {
+                    // Just update amount and dont redraw
+                    Tiles[x, y].Resources[layer].Amount = resource.Amount;
+
+                    return;
+                }
+            }
 
             Tiles[x, y].Resources[layer] = resource;
 

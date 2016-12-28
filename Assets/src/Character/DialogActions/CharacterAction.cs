@@ -21,11 +21,11 @@
             }
         }
         protected string displayText = "unnamed";
-        protected CharacterActionPanel ActionsPanel;
+        protected CharacterPanel ActionsPanel;
         protected Button Button;
         protected Character Character;
 
-        public CharacterAction(CharacterActionPanel actionsPanel, Button button, Character character)
+        public CharacterAction(CharacterPanel actionsPanel, Button button, Character character)
         {
             Character = character;
             ActionsPanel = actionsPanel;
@@ -45,6 +45,11 @@
         public virtual void Update()
         {
 
+        }
+
+        public virtual void Remove()
+        {
+            GameObject.Destroy(Button.gameObject);
         }
     }
 }

@@ -49,7 +49,6 @@
         public Circuitry Circuitry;
 
         protected bool RequireBuilding = true;
-        protected List<BuildingAction> BuildingActionDialogs;
         protected bool DoDrawOnNextTick;
         protected List<AAction> JobsPending = new List<AAction>();
         protected Dictionary<string, string> Info = new Dictionary<string, string>();
@@ -138,8 +137,6 @@
             {
                 Circuitry.Update();
             }
-
-            UpdateDialogs();
         }
 
         public virtual void Removed()
@@ -206,64 +203,6 @@
             if (Circuitry != null)
             {
                 Circuitry.Off();
-            }
-        }
-
-        public void ShowDialog()
-        {
-            BuildingActionDialogs = new List<BuildingAction>();
-
-            GameObject dialogPrefab = Resources.Load("Prefabs/UI/Build/BuildingDialog") as GameObject;
-            GameObject actionPrefab = Resources.Load("Prefabs/UI/Build/BuildingAction") as GameObject;
-
-            GameObject dialog = GameObject.Instantiate(dialogPrefab, GameObject.Find("Canvas").transform) as GameObject;
-
-            dialog.name = "BuildingDialog";
-
-            dialog.transform.localScale = new Vector3(1, 1, 1);
-            dialog.transform.localPosition = new Vector2(0, 0);
-
-
-            foreach (Type buildingActionType in BuildingActionTypes)
-            {
-                GameObject action = GameObject.Instantiate(actionPrefab);
-
-                var obj = Activator.CreateInstance(buildingActionType, this, action.GetComponent<Button>());
-                BuildingAction buildingAction = obj as BuildingAction;
-
-                action.transform.SetParent(dialog.transform);
-                action.transform.localScale = new Vector3(1, 1, 1);
-                action.transform.localPosition = new Vector2(0, 0);
-                action.transform.Find("Text").GetComponent<Text>().text = buildingAction.DisplayText;
-
-                action.GetComponent<Button>().onClick.AddListener(buildingAction.OnClick);
-
-                BuildingActionDialogs.Add(buildingAction);
-            }
-        }
-
-        public void CloseDialog()
-        {
-            if (BuildingActionDialogs == null)
-            {
-                return;
-            }
-
-            BuildingActionDialogs.Clear();
-
-            GameObject.Destroy(GameObject.Find("BuildingDialog"));
-        }
-
-        protected void UpdateDialogs()
-        {
-            if (BuildingActionDialogs == null)
-            {
-                return;
-            }
-
-            foreach (BuildingAction buildingAction in BuildingActionDialogs)
-            {
-                buildingAction.Update();
             }
         }
 

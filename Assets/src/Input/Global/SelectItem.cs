@@ -12,10 +12,9 @@
         public const int TerrainLayer = 8;
         public const int CharacterLayer = 9;
 
-        protected GameObject BuildingInfoPanelGO;
-        protected BuildingInfoPanel BuildingInfoPanel;
+        protected BuildingPanel BuildingPanel;
         protected FieldInfoPanel FieldInfoPanel;
-        protected CharacterActionPanel CharacterActionPanel;
+        protected CharacterPanel CharacterPanel;
 
         protected World World;
         protected Building Building;
@@ -30,21 +29,17 @@
             FieldInfoPanel.SetActive(active);
         }
 
+        void Awake()
+        {
+            World = GameObject.Find("Mars").GetComponent<World>();
+            BuildingPanel = GameObject.Find("BuildingPanel").GetComponent<BuildingPanel>();
+            CharacterPanel = GameObject.Find("CharacterPanel").GetComponent<CharacterPanel>();
+        }
+
         // Use this for initialization
         void Start()
         {
-            World = GameObject.Find("Mars").GetComponent<World>();
-
-            GameObject buildingInfoPanelPrefab = Resources.Load("Prefabs/UI/Build/BuildingInfo") as GameObject;
-            BuildingInfoPanelGO = GameObject.Instantiate(buildingInfoPanelPrefab, new Vector3(), Quaternion.identity) as GameObject;
-            BuildingInfoPanelGO.transform.SetParent(GameObject.Find("Canvas").transform);
-            BuildingInfoPanelGO.transform.localScale = new Vector3(1, 1, 1);
-            BuildingInfoPanelGO.transform.localPosition = new Vector2(0, 0);
-            BuildingInfoPanelGO.SetActive(false);
-            BuildingInfoPanel = BuildingInfoPanelGO.GetComponent<BuildingInfoPanel>();
-
             CreateFieldInfoPanel();
-            CreateCharacterActionPanel();
         }
 
         // Update is called once per frame
@@ -52,7 +47,7 @@
         {
             RaycastHit2D hit = Physics2D.Raycast(Camera.main.ScreenToWorldPoint(Input.mousePosition), Vector2.zero, Mathf.Infinity);
 
-            UpdateInfoPanel(hit.point, true);
+            //UpdateInfoPanel(hit.point, true);
             UpdateFieldPanel(hit.point);
             UpdateCharacterActionPanel(hit.point);
 
@@ -67,8 +62,6 @@
                 if (DialogOpen)
                 {
                     CloseDialog();
-
-                    return;
                 }
 
                 if (hit.collider != null)
@@ -77,9 +70,11 @@
                     {
                         Building = World.GetBuilding((int)hit.point.x, (int)hit.point.y);
 
-                        if (Building != null && Building.BuildingActionTypes.Count > 0)
+                        if (Building != null)
                         {
-                            Building.ShowDialog();
+                            BuildingPanel.SetBuilding(Building);
+
+                            BuildingPanel.Show();
 
                             DialogOpen = true;
 
@@ -93,7 +88,9 @@
 
                         if (Character != null && Character.CharacterActionTypes.Count > 0)
                         {
-                            ShowCharacterActionPanel();
+                            CharacterPanel.SetCharacter(Character);
+
+                            CharacterPanel.Show();
 
                             DialogOpen = true;
 
@@ -109,36 +106,36 @@
         {
             if (Building != null)
             {
-                Building.CloseDialog();
+                BuildingPanel.Hide();
             }
 
             if (Character != null)
             {
-                CharacterActionPanel.CloseDialog();
+                CharacterPanel.Hide();
             }
 
             DialogOpen = false;
         }
 
-        protected void UpdateInfoPanel(Vector2 pos, bool active)
-        {
-            Building building = World.GetBuilding((int)pos.x, (int)pos.y);
+        //protected void UpdateInfoPanel(Vector2 pos, bool active)
+        //{
+        //    Building building = World.GetBuilding((int)pos.x, (int)pos.y);
 
-            if (building == null)
-            {
-                BuildingInfoPanelGO.SetActive(false);
+        //    if (building == null)
+        //    {
+        //        BuildingInfoPanelGO.SetActive(false);
 
-                return;
-            }
+        //        return;
+        //    }
 
-            Dictionary<string, string> info = building.GetInfo();
+        //    Dictionary<string, string> info = building.GetInfo();
 
-            BuildingInfoPanel.SetInfo(info);
+        //    BuildingInfoPanel.SetInfo(info);
 
-            BuildingInfoPanelGO.transform.position = new Vector2(pos.x, pos.y - 3);
+        //    BuildingInfoPanelGO.transform.position = new Vector2(pos.x, pos.y - 3);
 
-            BuildingInfoPanelGO.SetActive(active);
-        }
+        //    BuildingInfoPanelGO.SetActive(active);
+        //}
 
         protected void UpdateFieldPanel(Vector2 pos)
         {
@@ -154,12 +151,12 @@
 
         protected void UpdateCharacterActionPanel(Vector2 pos)
         {
-            if (CharacterActionPanel == null)
+            if (CharacterPanel == null)
             {
                 return;
             }
 
-            CharacterActionPanel.Update(pos);
+            CharacterPanel.Update();
         }
 
         protected void CreateFieldInfoPanel()
@@ -171,16 +168,6 @@
             fieldInfoPanelGO.transform.localPosition = new Vector2(0, 0);
             fieldInfoPanelGO.SetActive(false);
             FieldInfoPanel = fieldInfoPanelGO.GetComponent<FieldInfoPanel>();
-        }
-
-        protected void CreateCharacterActionPanel()
-        {
-            CharacterActionPanel = new CharacterActionPanel();
-        }
-
-        protected void ShowCharacterActionPanel()
-        {
-            CharacterActionPanel.ShowDialog(Character);
         }
     }
 }

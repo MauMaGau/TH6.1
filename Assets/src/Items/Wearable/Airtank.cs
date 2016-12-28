@@ -45,7 +45,7 @@
 
         public override void Don(Character character)
         {
-            Vital = new Vital(character.VitalPanel, "O2");
+            Vital = new Vital("O2");
 
             character.CanBreathe = true;
 

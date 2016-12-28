@@ -19,7 +19,6 @@
     {
         public int MoveSpeed;
         public Component.CharacterController CharacterController;
-        public VitalPanel VitalPanel;
         public List<Type> CharacterActionTypes = new List<Type>();
 
         protected World World;
@@ -27,6 +26,7 @@
         protected List<AWearable> Wearables = new List<AWearable>();
         protected AItem CarriedItem;
         protected GameObject CarriedItemGO;
+        protected Dictionary<string, string> Info = new Dictionary<string, string>();
 
         public int BreathingRate = 1;
         public float LastBreath;
@@ -38,8 +38,6 @@
             World = GameObject.Find("Mars").GetComponent<World>();
 
             CharacterController = new Component.CharacterController(this);
-
-            VitalPanel = new VitalPanel(this);
 
             CarriedItemGO = transform.Find("CarriedItem").gameObject;
 
@@ -185,6 +183,13 @@
         public void NoAir()
         {
             Debug.Log("I'm out of air. oh dear.");
+        }
+
+        public virtual Dictionary<string, string> GetInfo()
+        {
+            Info.Clear();
+
+            return Info;
         }
     }
 }

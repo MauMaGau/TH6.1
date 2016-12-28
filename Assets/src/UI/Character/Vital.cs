@@ -8,26 +8,17 @@
     using UnityEngine.UI;
     public class Vital
     {
-        protected string Label;
+        protected GameObject GO;
         protected float Value;
-        protected GameObject VitalGo;
         protected Image VitalImage;
 
-        public Vital(VitalPanel vitalPanel, string label)
+        public Vital(string label)
         {
-            vitalPanel.AddVital(this);
+            CharacterPanel CharacterPanel = GameObject.Find("CharacterPanel").GetComponent<CharacterPanel>();
 
-            Label = label;
+            GO = CharacterPanel.AddVital(label, this);
 
-            GameObject vitalPrefab = Resources.Load("Prefabs/UI/Character/Vitals/Vital") as GameObject;
-
-            VitalGo = GameObject.Instantiate(vitalPrefab, vitalPanel.VitalPanelGO.transform) as GameObject;
-
-            VitalGo.transform.localPosition = new Vector3(0, 0, 0);
-
-            VitalImage = VitalGo.transform.Find("Bar").GetComponent<Image>();
-
-            VitalGo.transform.Find("Label").GetComponent<Text>().text = label;
+            VitalImage = GO.transform.Find("Bar").GetComponent<Image>();
         }
 
         public void Update(float value)
@@ -46,6 +37,11 @@
             {
                 VitalImage.color = Color.green;
             }
+        }
+
+        public void Remove()
+        {
+            GameObject.Destroy(GO);
         }
     }
 }
