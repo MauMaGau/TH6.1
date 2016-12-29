@@ -49,11 +49,11 @@
 
         public override void Start()
         {
-            BuildingActionTypes = new List<Type>()
+            BuildingActionTypes = new Dictionary<String, Type>()
             {
-                typeof(Disable),
-                typeof(Enable),
-                typeof(Reset),
+                {"Disable", typeof(Disable) },
+                {"Enable", typeof(Enable) },
+                {"Reset", typeof(Reset) },
             };
 
             base.Start();

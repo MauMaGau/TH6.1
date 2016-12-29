@@ -19,12 +19,20 @@
             }
         }
         protected string displayText = "unnamed";
+        protected String Key;
         protected Building Building;
         protected Button Button;
 
-        public BuildingAction(Building building, Button button)
+        public BuildingAction(String key, Building building, Button button)
         {
+            Key = key;
             Building = building;
+            Button = button;
+        }
+
+        public BuildingAction(String key, Button button)
+        {
+            Key = key;
             Button = button;
         }
 

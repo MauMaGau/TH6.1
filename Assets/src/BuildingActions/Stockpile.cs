@@ -1,6 +1,7 @@
 ﻿namespace Mars.Building.Action
 {
     using Storage;
+    using System;
     using UnityEngine;
     using UnityEngine.UI;
     using World;
@@ -8,7 +9,7 @@
     {
         protected Storage Storage;
 
-        public Stockpile(Storage storage, Button button) : base(storage, button)
+        public Stockpile(String key, Storage storage, Button button) : base(key, storage, button)
         {
             if (storage.IsStockpiling())
             {

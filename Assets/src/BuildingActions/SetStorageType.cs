@@ -1,22 +1,26 @@
 ﻿namespace Mars.Building.Action
 {
+    using Interfaces;
     using Storage;
     using System;
     using System.Reflection;
     using UnityEngine;
+    using UnityEngine.Events;
     using UnityEngine.UI;
     using World;
     class SetStorageType : BuildingAction
     {
-        protected Storage Storage;
+
+        protected IResourceSettable ResourceSetter;
         protected Dropdown Dropdown;
         protected GameObject DropdownPrefab;
+        protected UnityAction Callback;
 
-        public SetStorageType(Storage storage, Button button) : base(storage, button)
+        public SetStorageType(String key, IResourceSettable building, Button button) : base(key, button)
         {
             DisplayText = "Storage type";
 
-            Storage = storage;
+            ResourceSetter = building;
 
             DropdownPrefab = Resources.Load("Prefabs/UI/Build/StorageResourceDropdown") as GameObject;
         }
@@ -41,15 +45,9 @@
 
         protected void SelectResourceFromDropdown(Dropdown dropdown)
         {
-            Storage.Empty();
+            ResourceType type = (ResourceType)Enum.Parse(typeof(ResourceType), dropdown.options[dropdown.value].text);
 
-            if (dropdown.value == 0)
-            {
-                Storage.SetWantResourceType((ResourceType)0, true);
-            } else
-            {
-                Storage.SetWantResourceType((ResourceType)Enum.Parse(typeof(ResourceType), dropdown.options[dropdown.value].text), true);
-            }
+            ResourceSetter.SetResourceType(type);
 
             Dropdown.onValueChanged.RemoveAllListeners();
 
@@ -75,7 +73,7 @@
             {
                 Dropdown.options.Add(new Dropdown.OptionData(resourceType.ToString()));
 
-                if (Storage.WantResourceType(resourceType))
+                if (ResourceSetter.WantResourceType(resourceType))
                 {
                     Dropdown.value = i;
                 }

@@ -4,8 +4,8 @@
     using System.Collections.Generic;
     using Action;
     using System;
-
-    public class SolidStorage : Storage
+    using Interfaces;
+    public class SolidStorage : Storage, IResourceSettable
     {
         public static new string DisplayText = "Solid Storage";
         public static new bool IsMultiPlaceable { get { return false; } }
@@ -16,12 +16,12 @@
 
             WantResourceTypes.Add((ResourceType)0);
 
-            BuildingActionTypes = new List<Type>()
+            BuildingActionTypes = new Dictionary<string, Type>()
             {
-                typeof(Disable),
-                typeof(Enable),
-                typeof(SetStorageType),
-                typeof(Stockpile),
+                {"Disable", typeof(Disable) },
+                {"Enable", typeof(Enable) },
+                {"StorageType", typeof(SetStorageType) },
+                {"Stockpile", typeof(Stockpile) },
             };
         }
 
@@ -53,6 +53,20 @@
             Info.Add("Type", DisplayText);
             
             return Info;
+        }
+
+        public void SetResourceType(ResourceType type)
+        {
+            Empty();
+
+            if (type == 0)
+            {
+                SetWantResourceType(type, true);
+            }
+            else
+            {
+                SetWantResourceType(type, true);
+            }
         }
     }
 }

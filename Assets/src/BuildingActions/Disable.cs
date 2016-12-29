@@ -7,7 +7,7 @@
     using UnityEngine.UI;
     class Disable : BuildingAction
     {
-        public Disable(Building building, Button button) : base(building, button)
+        public Disable(String key, Building building, Button button) : base(key, building, button)
         {
             DisplayText = "Disable";
 

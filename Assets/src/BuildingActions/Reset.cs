@@ -7,7 +7,7 @@
     using UnityEngine.UI;
     class Reset : BuildingAction
     {
-        public Reset(Building building, Button button) : base(building, button)
+        public Reset(String key, Building building, Button button) : base(key, building, button)
         {
             DisplayText = "Reset";
             if (!building.UserDisabled)

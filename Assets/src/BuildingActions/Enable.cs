@@ -8,7 +8,7 @@
     using UnityEngine.UI;
     class Enable : BuildingAction
     {
-        public Enable(Building building, Button button) : base(building, button)
+        public Enable(String key, Building building, Button button) : base(key, building, button)
         {
             DisplayText = "Enable";
 

@@ -124,11 +124,11 @@
         {
             ClearActionItems();
 
-            foreach (Type buildingActionType in Building.BuildingActionTypes)
+            foreach (KeyValuePair<String, Type> KeyType in Building.BuildingActionTypes)
             {
                 GameObject action = GameObject.Instantiate(ActionPrefab);
 
-                var obj = Activator.CreateInstance(buildingActionType, Building, action.GetComponent<Button>());
+                var obj = Activator.CreateInstance(KeyType.Value, KeyType.Key, Building, action.GetComponent<Button>());
                 BuildingAction buildingAction = obj as BuildingAction;
 
                 action.transform.SetParent(ActionPanel.transform);

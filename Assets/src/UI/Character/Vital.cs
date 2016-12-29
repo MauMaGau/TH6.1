@@ -1,11 +1,8 @@
 ﻿namespace Mars.UI.Character
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
     using UnityEngine;
     using UnityEngine.UI;
+
     public class Vital
     {
         protected GameObject GO;
@@ -14,7 +11,7 @@
 
         public Vital(string label)
         {
-            CharacterPanel CharacterPanel = GameObject.Find("CharacterPanel").GetComponent<CharacterPanel>();
+            CharacterPanel CharacterPanel = GameObject.Find("Canvas").GetComponent<UICanvas>().CharacterPanel;
 
             GO = CharacterPanel.AddVital(label, this);
 
@@ -23,6 +20,11 @@
 
         public void Update(float value)
         {
+            if (GO == null || GO.activeSelf == false)
+            {
+                return;
+            }
+
             Value = value;
             VitalImage.fillAmount = value / 100;
 

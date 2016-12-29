@@ -21,7 +21,7 @@
 
         }
 
-        protected GameObject AddButton(string text, Vector3 localPos, Transform parent,UnityAction clickListener)
+        protected GameObject AddButton(string text, Vector3 localPos, Transform parent, UnityAction clickListener)
         {
             GameObject btnPrefab = Resources.Load("Prefabs/UI/Global/Button") as GameObject;
 

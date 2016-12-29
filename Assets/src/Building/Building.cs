@@ -39,7 +39,7 @@
         public Chunk Chunk;
         public World World;
         public bool Deleted;
-        public List<Type> BuildingActionTypes = new List<Type>();
+        public Dictionary<String, Type> BuildingActionTypes = new Dictionary<String, Type>();
         public bool IsBuilt;
         public bool Enabled;
         public bool UserDisabled;
