@@ -7,6 +7,11 @@ public class Tick : MonoBehaviour {
     protected float LastBuildingUpdate;
     protected float BuildingUpdateInterval = 0.5f;
 
+    public float CurrentBuildingTick()
+    {
+        return LastBuildingUpdate;
+    }
+
 	// Use this for initialization
 	void Start () {
 	

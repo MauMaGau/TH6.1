@@ -7,7 +7,8 @@
     using System.Runtime.Serialization.Formatters.Binary;
     using System.IO;
     using Item;
-
+    using Building.Test;
+    using System.Linq;
     public class Chunk : MonoBehaviour
     {
         public Vector2 Pos;
@@ -16,7 +17,7 @@
         public static int Size = 64;
         public int TileSize;
         public Dictionary<Vector2, Building> Buildings = new Dictionary<Vector2, Building>(); // List of buildings in world space
-        public Dictionary<Vector2, SecondaryBuilding> SecondaryBuildings = new Dictionary<Vector2, SecondaryBuilding>(); // List of buildings in world space
+        public Dictionary<Vector2, PowerLine> PowerLines = new Dictionary<Vector2, PowerLine>(); // List of powerlines in world space
         public Dictionary<Vector2, AItem> Items = new Dictionary<Vector2, AItem>(); // List of items in world space
 
         protected World World;
@@ -129,13 +130,13 @@
                     }
                 }
 
-                foreach (KeyValuePair<Vector2, SecondaryBuilding> building in SecondaryBuildings)
+                foreach (KeyValuePair<Vector2, PowerLine> powerline in PowerLines)
                 {
-                    building.Value.Update();
+                    powerline.Value.Update();
 
-                    if (building.Value.Deleted)
+                    if (powerline.Value.Deleted)
                     {
-                        toDelete.Add(building.Value);
+                        toDelete.Add(powerline.Value);
                     }
                 }
 
@@ -295,22 +296,22 @@
             }
         }
 
-        public void PlaceSecondary(SecondaryBuilding building)
+        public void PlacePowerLine(PowerLine powerLine)
         {
-            if (!SecondaryBuildings.ContainsKey(new Vector2(building.PosX, building.PosY)))
+            if (!PowerLines.ContainsKey(new Vector2(powerLine.PosX, powerLine.PosY)))
             {
-                SecondaryBuildings.Add(new Vector2(building.PosX, building.PosY), building);
+                PowerLines.Add(new Vector2(powerLine.PosX, powerLine.PosY), powerLine);
             } else
             {
-                Debug.Log("Secondary already exists");
+                Debug.Log("Powerline already exists");
             }
 
-            for (int x = 0; x < building.ValueMap.GetLength(0); x++)
+            for (int x = 0; x < powerLine.ValueMap.GetLength(0); x++)
             {
-                for (int y = 0; y < building.ValueMap.GetLength(1); y++)
+                for (int y = 0; y < powerLine.ValueMap.GetLength(1); y++)
                 {
-                    World.SetTileSecondaryValue(building.PosX + x, building.PosY + y, World.BuildingPlaceholderValue);
-                    World.SetTileSecondarySpriteValue(building.PosX + x, building.PosY + y, World.BuildingPlaceholderSpriteValue);
+                    World.SetTileSecondaryValue(powerLine.PosX + x, powerLine.PosY + y, World.BuildingPlaceholderValue);
+                    World.SetTileSecondarySpriteValue(powerLine.PosX + x, powerLine.PosY + y, World.BuildingPlaceholderSpriteValue);
                 }
             }
         }
@@ -331,18 +332,18 @@
             }
         }
 
-        public void AddSecondary(SecondaryBuilding building)
+        public void AddPowerLine(PowerLine powerLine)
         {
-            if (!SecondaryBuildings.ContainsKey(new Vector2(building.PosX, building.PosY)))
+            if (!PowerLines.ContainsKey(new Vector2(powerLine.PosX, powerLine.PosY)))
             {
-                SecondaryBuildings.Add(new Vector2(building.PosX, building.PosY), building);
+                PowerLines.Add(new Vector2(powerLine.PosX, powerLine.PosY), powerLine);
             }
 
-            for (int x = 0; x < building.ValueMap.GetLength(0); x++)
+            for (int x = 0; x < powerLine.ValueMap.GetLength(0); x++)
             {
-                for (int y = 0; y < building.ValueMap.GetLength(1); y++)
+                for (int y = 0; y < powerLine.ValueMap.GetLength(1); y++)
                 {
-                    World.SetTileSecondaryValue(building.PosX + x, building.PosY + y, building.ValueMap[x, y]);
+                    World.SetTileSecondaryValue(powerLine.PosX + x, powerLine.PosY + y, powerLine.ValueMap[x, y]);
                 }
             }
         }
@@ -360,6 +361,8 @@
 
         public void RemoveBuilding(Building building)
         {
+            Buildings.Remove(PowerLines.First(kvp => kvp.Value == building).Key);
+
             for (int x = 0; x < building.ValueMap.GetLength(0); x++)
             {
                 for (int y = 0; y < building.ValueMap.GetLength(1); y++)
@@ -369,13 +372,15 @@
             }
         }
 
-        public void RemoveSecondary(SecondaryBuilding building)
+        public void RemovePowerLine(PowerLine powerLine)
         {
-            for (int x = 0; x < building.ValueMap.GetLength(0); x++)
+            PowerLines.Remove(PowerLines.First(kvp => kvp.Value == powerLine).Key);
+
+            for (int x = 0; x < powerLine.ValueMap.GetLength(0); x++)
             {
-                for (int y = 0; y < building.ValueMap.GetLength(1); y++)
+                for (int y = 0; y < powerLine.ValueMap.GetLength(1); y++)
                 {
-                    World.SetTileSecondaryValue(building.PosX + x, building.PosY + y, 0);
+                    World.SetTileSecondaryValue(powerLine.PosX + x, powerLine.PosY + y, 0);
                 }
             }
         }
@@ -399,13 +404,13 @@
             return null;
         }
 
-        public SecondaryBuilding GetSecondaryBuilding(int x, int y)
+        public PowerLine GetPowerLine(int x, int y)
         {
             Vector2 pos = new Vector2(x, y);
 
-            if (SecondaryBuildings.ContainsKey(pos))
+            if (PowerLines.ContainsKey(pos))
             {
-                return SecondaryBuildings[pos];
+                return PowerLines[pos];
             }
 
             return null;

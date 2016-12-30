@@ -1,129 +1,109 @@
 ﻿namespace Mars.World.Power
 {
-    using Building.Components;
+    using Building.Test;
     using System.Collections.Generic;
+    using System.Linq;
     using UnityEngine;
+
     public class Circuit
     {
-        public delegate void CircuitCompleted();
-        public event CircuitCompleted OnComplete;
-
-        public delegate void CircuitPoweredOn();
-        public event CircuitPoweredOn OnPowerOn;
-
-        public delegate void CircuitPowerOff();
-        public event CircuitPowerOff OnPowerOff;
-
-        public delegate void CircuitJoinOtherCircuit(Circuit circuit);
-        public event CircuitJoinOtherCircuit OnJoinOtherCircuit;
-
-        public delegate void CircuitDestroyed();
-        public event CircuitDestroyed OnDestroyed;
-
-        public List<Vector2> Tiles = new List<Vector2>();
-
         protected World World;
+        protected Tick Tick;
+        protected Dictionary<float, int> PowerTickGeneration = new Dictionary<float, int>();
+        protected List<PowerLine> PowerLines = new List<PowerLine>();
 
-        protected int Power;
-        protected int MaxPowerStorage = 10;
-        protected bool IsOn;
-
-        // This is the circuit that circuitry joins
         public Circuit()
         {
             World = GameObject.Find("Mars").GetComponent<World>();
-
-            World.AddCircuit(this);
+            Tick = GameObject.Find("Manager").transform.Find("Tick").GetComponent<Tick>();
         }
 
-        public void ConnectMember(Circuitry member, int posX, int posY)
+        public void Join(PowerLine powerLine)
         {
-            Tiles.Add(new Vector2(posX, posY));
-
-            member.OnPowerOff += Member_OnPowerOff; ;
-            member.OnPowerOn += Member_OnPowerOn;
-            member.OnMemberLeft += Member_OnMemberLeft;
-            member.OnConsume += Member_OnConsume;
+            PowerLines.Add(powerLine);
         }
 
-        private void Member_OnConsume(int consumption, int generation = 0)
+        // Merge another circuit in to this one
+        public void Merge(Circuit circuit)
         {
-            if (Power + generation < MaxPowerStorage)
+            if (circuit == this)
             {
-                Power += generation;
-            }
-            else
-            {
-                Power = MaxPowerStorage;
+                return;
             }
 
-            if (Power - consumption < 0)
+            foreach (KeyValuePair<float, int> kv in circuit.PowerTickGeneration)
             {
-                Power = 0;
-
-                IsOn = false;
-
-                if (OnPowerOff != null)
+                if (PowerTickGeneration.ContainsKey(kv.Key))
                 {
-                    OnPowerOff();
+                    PowerTickGeneration[kv.Key] += kv.Value;
                 }
-            }
-            else
-            {
-                Power -= consumption;
-                if (!IsOn)
+                else
                 {
-                    IsOn = true;
-
-                    if (OnPowerOn != null)
-                    {
-                        OnPowerOn();
-                    }
+                    PowerTickGeneration.Add(kv.Key, kv.Value);
                 }
             }
 
-        }
-
-        private void Member_OnMemberLeft(ICircuitMember member, int posX, int posY)
-        {
-            // Circuit is probably broken so destroy this one and let circuitry create a new one
-            Destroy();
-        }
-
-        private void Member_OnPowerOn()
-        {
-            
-        }
-
-        private void Member_OnPowerOff()
-        {
-            
-        }
-
-        public void MergeWithCircuit(Circuit circuit)
-        {
-            Debug.Log("Merge");
-            if(circuit != null && circuit != this)
+            foreach(PowerLine powerLine in circuit.PowerLines)
             {
-                OnJoinOtherCircuit(circuit);
+                powerLine.SwitchToCircuit(this);
+            }
 
-                circuit.Destroy();
+            circuit.Remove();
+        }
+
+        public bool TakePower(int power)
+        {
+            if (PowerTickGeneration.Count == 0)
+            {
+                return false;
+            }
+
+            int lastTickPower = PowerTickGeneration.OrderBy(x => x.Key).ToList()[PowerTickGeneration.Count - 1].Value;
+
+            if (lastTickPower >= power)
+            {
+                lastTickPower -= power;
+
+                return true;
+            }
+
+            return false;
+        }
+
+        public void AddPower(int power)
+        {
+            float currentTick = Tick.CurrentBuildingTick();
+
+            if (PowerTickGeneration.ContainsKey(currentTick))
+            {
+                PowerTickGeneration[currentTick] += power;
+            }
+            else
+            {
+                PowerTickGeneration.Add(currentTick, power);
             }
         }
 
-        public void Destroy()
+        // Break the circuit (eg a powerline has been removed)
+        public void Break(PowerLine removedPowerLine)
         {
-            Debug.Log("D");
+            PowerLines.Remove(removedPowerLine);
 
+            foreach (PowerLine powerLine in PowerLines)
+            {
+                powerLine.CircuitBroken();
+            }
+
+            Remove();
+        }
+
+        public void Remove()
+        {
             World.RemoveCircuit(this);
 
-            if (OnDestroyed != null)
-            {
-                OnDestroyed();
-            }
+            PowerLines.Clear();
 
-            Tiles = null;
-            World = null;
+            PowerTickGeneration.Clear();
         }
     }
 }

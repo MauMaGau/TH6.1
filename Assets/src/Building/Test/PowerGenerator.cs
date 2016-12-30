@@ -4,13 +4,14 @@
     using System;
     using System.Collections.Generic;
 
-    class PowerGenerator : Building
+    public class PowerGenerator : Building
     {
         public static new string DisplayText = "Nuclear Generator";
         public static new bool IsMultiPlaceable { get { return false; } }
 
-        public PowerGenerator(int x, int y) : base(x, y){
-            Circuitry = new Components.Circuitry(this, 0, 10);
+        public PowerGenerator(int x, int y) : base(x, y)
+        {
+            PowerGeneratedPerTick = 10;
         }
 
         public override void SetTileValues()

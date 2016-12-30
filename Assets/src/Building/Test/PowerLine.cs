@@ -1,25 +1,182 @@
 ﻿namespace Mars.Building.Test
 {
+    using Mars.Character.Action;
     using Mars.World;
-    using Mars.Subscriber;
     using UnityEngine;
-    using System.Collections;
-    using System.Collections.Generic;
-    using System;
     using World.Power;
-    public class PowerLine : SecondaryBuilding
+
+    public class PowerLine : Building
     {
         public static new string DisplayText = "PowerLine";
-
-        public event PowerOff OnPowerOff;
-        public event PowerOn OnPowerOn;
-        public event MemberLeft OnMemberLeft;
-        public event Consume OnConsume;
-
         public static new bool IsMultiPlaceable { get { return true; } }
 
-        public PowerLine(int x, int y) : base(x, y){
-            Circuitry = new Components.Circuitry(this, 0, 0);
+        protected Circuit Circuit;
+
+        public PowerLine(int x, int y) : base(x, y) {}
+
+        public bool Consume(int power)
+        {
+            if (Circuit == null)
+            {
+                // Circuit may be placed but not built
+                return false;
+            }
+
+            return Circuit.TakePower(power);
+        }
+
+        public void Generate(int power)
+        {
+            if (Circuit == null)
+            {
+                return;
+            }
+
+            Circuit.AddPower(power);
+        }
+
+        public void CircuitBroken()
+        {
+            Circuit brokenCircuit = Circuit;
+
+            Circuit = null;
+            
+            FindCircuit(brokenCircuit);
+        }
+
+        private void FindCircuit(Circuit NotThisCircuit = null)
+        {
+            if (Circuit != null)
+            {
+                Debug.Log("Already have circuit");
+                return;
+            }
+
+            bool firstCircuitFound = false;
+
+            foreach (Vector2 pos in World.NeighbourTiles(PosX, PosY))
+            {
+                PowerLine neighbourPowerLine = World.GetPowerLine((int)pos.x, (int)pos.y);
+
+                if (neighbourPowerLine != null)
+                {
+                    if (!firstCircuitFound)
+                    {
+                        // Join the first circuit we find
+
+                        Circuit = neighbourPowerLine.Circuit;
+
+                        if (Circuit != null && Circuit != NotThisCircuit)
+                        {
+                            Circuit.Join(this);
+
+                            firstCircuitFound = true;
+                        }
+                    }
+                    else
+                    {
+                        // Merge any other circuits we find with the first one
+                        if (neighbourPowerLine.Circuit != null && neighbourPowerLine.Circuit != NotThisCircuit)
+                        {
+                            Circuit.Merge(neighbourPowerLine.Circuit);
+                        }
+                    }
+                }
+            }
+
+            if (!firstCircuitFound)
+            {
+                Circuit = World.CreateCircuit();
+
+                Circuit.Join(this);
+            }
+
+        }
+
+        public void SwitchToCircuit(Circuit circuit)
+        {
+            Circuit = circuit;
+        }
+
+        public override void Placed()
+        {
+            if (!RequireBuilding || World.DebugMode)
+            {
+                Built();
+            }
+            else
+            {
+                Chunk.PlacePowerLine(this);
+
+                AAction job = new Build(this, PosX, PosY);
+
+                JobsPending.Add(job);
+
+                World.JobQueue.AddJob(job);
+            }
+        }
+
+        public override void Built()
+        {
+            IsBuilt = true;
+
+            Chunk.AddPowerLine(this);
+
+            On();
+
+            DrawOnNextTick(true);
+
+            FindCircuit();
+        }
+
+        public override void Removed()
+        {
+            Deleted = true;
+
+            foreach (AAction job in JobsPending)
+            {
+                World.JobQueue.CancelJob(job);
+            }
+
+            for (int x = 0; x < SpriteValueMap.GetLength(0); x++)
+            {
+                for (int y = 0; y < SpriteValueMap.GetLength(1); y++)
+                {
+                    SpriteValueMap[x, y] = 0;
+                }
+            }
+
+            Chunk.RemovePowerLine(this);
+
+            Circuit.Break(this);
+
+            DrawOnNextTick(true);
+        }
+
+        public override void DrawOnNextTick(bool updateNeighbours)
+        {
+            DoDrawOnNextTick = true;
+
+            if (updateNeighbours)
+            {
+                PowerLine[] buildings = new PowerLine[8];
+                buildings[0] = World.GetPowerLine(PosX - 1, PosY - 1);
+                buildings[1] = World.GetPowerLine(PosX, PosY - 1);
+                buildings[2] = World.GetPowerLine(PosX + 1, PosY - 1);
+                buildings[3] = World.GetPowerLine(PosX + 1, PosY);
+                buildings[4] = World.GetPowerLine(PosX + 1, PosY + 1);
+                buildings[5] = World.GetPowerLine(PosX, PosY + 1);
+                buildings[6] = World.GetPowerLine(PosX - 1, PosY + 1);
+                buildings[7] = World.GetPowerLine(PosX - 1, PosY);
+
+                foreach (PowerLine building in buildings)
+                {
+                    if (building != null)
+                    {
+                        building.DrawOnNextTick();
+                    }
+                }
+            }
         }
 
         public override void SetTileValues()
@@ -58,7 +215,17 @@
                 SpriteValueMap[0, 0] = (byte)(CalculateTileIndex(bl, b, br, r, tr, t, tl, l) + 1); // +1 to compensate for 0 being null
             }
 
-            base.Draw();
+            for (int x = 0; x < SpriteValueMap.GetLength(0); x++)
+            {
+                for (int y = 0; y < SpriteValueMap.GetLength(1); y++)
+                {
+                    World.SetTileSecondarySpriteValue(
+                        PosX + x,
+                        PosY + y,
+                        SpriteValueMap[x, y]
+                    );
+                }
+            }
         }
 
         protected int CalculateTileIndex(bool bl, bool b, bool br, bool r, bool tr, bool t, bool tl, bool l)
@@ -102,7 +269,7 @@
             map[41] = 33;
             map[42] = 34;
             map[43] = 34;
-            map[44] = 3;
+            map[44] = 33;
             map[45] = 33;
             map[46] = 12;
             map[47] = 12;
@@ -114,12 +281,12 @@
             map[53] = 21;
             map[54] = 22;
             map[55] = 22;
-            map[56] = 3;
-            map[57] = 3;
+            map[56] = 33;
+            map[57] = 33;
             map[58] = 25;
             map[59] = 25;
-            map[60] = 3;
-            map[61] = 3;
+            map[60] = 33;
+            map[61] = 33;
             map[62] = 4;
             map[63] = 4;
             map[66] = 23;
@@ -157,6 +324,7 @@
             map[105] = 33;
             map[106] = 34;
             map[107] = 34;
+            map[108] = 33;
             map[109] = 33;
             map[110] = 12;
             map[111] = 12;
@@ -168,44 +336,44 @@
             map[116] = 21;
             map[118] = 22;
             map[119] = 22;
-            map[120] = 3;
-            map[121] = 3;
+            map[120] = 33;
+            map[121] = 33;
             map[122] = 25;
             map[123] = 25;
-            map[124] = 3;
-            map[125] = 3;
+            map[124] = 33;
+            map[125] = 33;
             map[126] = 4;
             map[127] = 4;
             map[128] = 14;
             map[129] = 14;
             map[130] = 47;
-            map[131] = 17;
+            map[131] = 47;
             map[132] = 14;
             map[133] = 14;
-            map[134] = 17;
-            map[135] = 17;
+            map[134] = 47;
+            map[135] = 47;
             map[136] = 8;
             map[137] = 8;
             map[138] = 41;
             map[139] = 13;
             map[140] = 8;
             map[141] = 8;
-            map[142] = 31;
+            map[142] = 41;
             map[143] = 11;
             map[144] = 14;
             map[145] = 14;
             map[146] = 47;
-            map[147] = 17;
+            map[147] = 47;
             map[148] = 14;
             map[149] = 14;
             map[150] = 47;
-            map[151] = 17;
+            map[151] = 47;
             map[152] = 8;
             map[153] = 8;
             map[154] = 13;
             map[156] = 8;
             map[157] = 8;
-            map[158] = 31;
+            map[158] = 41;
             map[159] = 11;
             map[160] = 45;
             map[161] = 45;
@@ -218,7 +386,7 @@
             map[167] = 30;
             map[168] = 39;
             map[169] = 39;
-            map[170] = 40;
+            map[170] = 33;
             map[171] = 36;
             map[172] = 9;
             map[173] = 39;
@@ -243,32 +411,32 @@
             map[192] = 14;
             map[193] = 14;
             map[194] = 47;
-            map[195] = 17;
+            map[195] = 47;
             map[196] = 14;
             map[197] = 14;
             map[198] = 47;
-            map[199] = 17;
+            map[199] = 47;
             map[200] = 8;
             map[201] = 8;
             map[202] = 41;
             map[203] = 13;
             map[204] = 8;
             map[205] = 8;
-            map[206] = 31;
+            map[206] = 41;
             map[207] = 11;
             map[208] = 14;
             map[209] = 14;
             map[212] = 14;
             map[213] = 14;
             map[214] = 47;
-            map[215] = 17;
+            map[215] = 47;
             map[216] = 8;
             map[217] = 8;
             map[218] = 41;
             map[219] = 13;
             map[220] = 8;
             map[221] = 8;
-            map[222] = 31;
+            map[222] = 41;
             map[223] = 11;
             map[224] = 15;
             map[225] = 15;

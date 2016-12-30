@@ -502,6 +502,13 @@
             return GetTileSecondaryValue(x, y) == 9;
         }
 
+        public PowerLine GetPowerLine(int x, int y)
+        {
+            Chunk chunk = GetChunkFromWorldPos(x, y);
+
+            return chunk.GetPowerLine(x, y);
+        }
+
 
 
         /**
@@ -524,9 +531,21 @@
         {
             Circuit circuit = new Circuit();
 
+            Circuits.Add(circuit);
+
+            CircuitCount += 1;
+
             return circuit;
         }
 
+        public void RemoveCircuit(Circuit circuit)
+        {
+            Circuits.Remove(circuit);
+
+            CircuitCount -= 1;
+        }
+
+        /*
         public void AddCircuit(Circuit circuit)
         {
             Circuits.Add(circuit);
@@ -548,7 +567,7 @@
         public void RemoveCircuit(Circuit circuit)
         {
             Circuits.Remove(circuit);
-        }
+        }*/
 
         public void AddItem(AItem item, int x, int y)
         {
@@ -571,15 +590,6 @@
         {
             Chunk chunk = GetChunkFromWorldPos(x, y);
             return chunk.GetBuilding(x, y);
-        }
-
-        /**
-         * Get a building from world space coord
-         */
-        public SecondaryBuilding GetSecondary(int x, int y)
-        {
-            Chunk chunk = GetChunkFromWorldPos(x, y);
-            return chunk.GetSecondaryBuilding(x, y);
         }
 
         /**

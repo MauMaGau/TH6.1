@@ -22,7 +22,7 @@
 
         public OxygenDisperser(int x, int y) : base(x, y)
         {
-            Circuitry = new Components.Circuitry(this, 1, 0);
+            PowerConsumedPerTick = 1;
 
             ResourcesConsumedPerProcess.Add(new Resource(ResourceType.oxygen, 1));
         }

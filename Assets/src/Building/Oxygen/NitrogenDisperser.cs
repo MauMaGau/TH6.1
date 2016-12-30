@@ -22,9 +22,9 @@
 
         public NitrogenDisperser(int x, int y) : base(x, y)
         {
-            Circuitry = new Components.Circuitry(this, 1, 0);
-
             ResourcesConsumedPerProcess.Add(new Resource(ResourceType.nitrogen, 1));
+
+            PowerConsumedPerTick = 1;
         }
 
         public override void SetTileValues()

@@ -5,6 +5,7 @@
     using System.Collections;
     using System.Collections.Generic;
     using UI;
+    using Test;
     public class MultiBuildingPlacement : BuildingPlacement
     {
         protected Vector3 StartPos;
@@ -40,7 +41,7 @@
                 for (int x = 0; x < diffX; x++)
                 {
                     GameObject placeholder = CreatePlaceholder((int)(StartPos.x + (right ? -x : x)), (int)(StartPos.y));
-                    if (!World.CanBuild((int)StartPos.x + (right ? -x : x), (int)StartPos.y, IsSecondary))
+                    if (!World.CanBuild((int)StartPos.x + (right ? -x : x), (int)StartPos.y, IsPowerLine))
                     {
                         IsBlocked = true;
                         placeholder.GetComponent<Placeholder>().Block();
@@ -58,7 +59,7 @@
                 {
                     GameObject placeholder = CreatePlaceholder((int)(StartPos.x), (int)(StartPos.y + (up ? -y : y)));
 
-                    if (!World.CanBuild((int)StartPos.x, (int)StartPos.y + (up ? -y : y), IsSecondary))
+                    if (!World.CanBuild((int)StartPos.x, (int)StartPos.y + (up ? -y : y), IsPowerLine))
                     {
                         IsBlocked = true;
                         placeholder.GetComponent<Placeholder>().Block();
@@ -83,7 +84,7 @@
 
                 for (int x = 0; x < diffX; x++)
                 {
-                    if (World.CanBuild((int)StartPos.x + (right ? -x : x), (int)StartPos.y, IsSecondary))
+                    if (World.CanBuild((int)StartPos.x + (right ? -x : x), (int)StartPos.y, IsPowerLine))
                     {
                         CreateBuilding(new Vector2((int)StartPos.x + (right ? -x : x), (int)StartPos.y));
                     }
@@ -96,14 +97,14 @@
 
                 for (int y = 0; y < diffY; y++)
                 {
-                    if (World.CanBuild((int)StartPos.x, (int)StartPos.y + (up ? -y : y), IsSecondary))
+                    if (World.CanBuild((int)StartPos.x, (int)StartPos.y + (up ? -y : y), IsPowerLine))
                     {
                         CreateBuilding(new Vector2((int)StartPos.x, (int)StartPos.y + (up ? -y : y)));
                     }
                 }
             } else
             {
-                if (World.CanBuild((int)StartPos.x, (int)StartPos.y, IsSecondary))
+                if (World.CanBuild((int)StartPos.x, (int)StartPos.y, IsPowerLine))
                 {
                     Building building = CreateBuilding(new Vector2((int)StartPos.x, (int)StartPos.y));
                 }
@@ -125,10 +126,23 @@
                 bool right = StartPos.x > position.x;
                 for (int x = 0; x < diffX; x++)
                 {
-                    if (World.GetTileBuildingValue((int)StartPos.x + (right ? -x : x), (int)StartPos.y) > 0)
+                    if (IsPowerLine)
+                    {
+                        PowerLine powerLine = World.GetPowerLine((int)StartPos.x + (right ? -x : x), (int)StartPos.y);
+
+                        if (powerLine != null)
+                        {
+                            RemoveBuilding(powerLine);
+                        }
+                    }
+                    else
                     {
                         Building building = World.GetBuilding((int)StartPos.x + (right ? -x : x), (int)StartPos.y);
-                        RemoveBuilding(building);
+
+                        if (building != null)
+                        {
+                            RemoveBuilding(building);
+                        }
                     }
                 }
             }
@@ -139,20 +153,35 @@
 
                 for (int y = 0; y < diffY; y++)
                 {
-                    if (World.GetTileBuildingValue((int)StartPos.x, (int)StartPos.y + (up ? -y : y)) > 0)
+                    if (IsPowerLine)
+                    {
+                        PowerLine powerLine = World.GetPowerLine((int)StartPos.x, (int)StartPos.y + (up ? -y : y));
+
+                        if (powerLine != null)
+                        {
+                            RemoveBuilding(powerLine);
+                        }
+                    }
+                    else
                     {
                         Building building = World.GetBuilding((int)StartPos.x, (int)StartPos.y + (up ? -y : y));
-                        RemoveBuilding(building);
-
+                            
+                        if (building != null)
+                        {
+                            RemoveBuilding(building);
+                        }
                     }
                 }
             }
             else
             {
-                if (World.GetTileBuildingValue((int)StartPos.x, (int)StartPos.y) > 0)
+                if (IsPowerLine)
+                {
+                    RemoveBuilding(World.GetPowerLine((int)StartPos.x, (int)StartPos.y));
+                }
+                else
                 {
                     RemoveBuilding(World.GetBuilding((int)StartPos.x, (int)StartPos.y));
-
                 }
             }
 

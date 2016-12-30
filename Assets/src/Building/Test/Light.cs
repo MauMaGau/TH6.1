@@ -3,13 +3,15 @@
     using Action;
     using System;
     using System.Collections.Generic;
-    class Light : Building
+
+    public class Light : Building
     {
         public static new string DisplayText = "Light";
         public static new bool IsMultiPlaceable { get { return false; } }
 
-        public Light(int x, int y) : base(x, y){
-            Circuitry = new Components.Circuitry(this, 1, 0);
+        public Light(int x, int y) : base(x, y)
+        {
+            PowerConsumedPerTick = 1;
         }
 
         public override void SetTileValues()

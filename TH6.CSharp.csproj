@@ -68,7 +68,6 @@
     <Compile Include="Assets\src\BuildingActions\Number.cs" />
     <Compile Include="Assets\src\Building\Building.cs" />
     <Compile Include="Assets\src\Building\BuildingPlacement.cs" />
-    <Compile Include="Assets\src\Building\Components\Circuitry.cs" />
     <Compile Include="Assets\src\Building\Components\Sensor.cs" />
     <Compile Include="Assets\src\Building\Consumer\Consumer.cs" />
     <Compile Include="Assets\src\Building\Interfaces\INumberSettable.cs" />
@@ -84,7 +83,6 @@
     <Compile Include="Assets\src\Building\Processor\Processor.cs" />
     <Compile Include="Assets\src\Building\Processor\SoilOven.cs" />
     <Compile Include="Assets\src\Building\Processor\electrolyser.cs" />
-    <Compile Include="Assets\src\Building\SecondaryBuilding.cs" />
     <Compile Include="Assets\src\Building\Sensor\GasSensorSwitch.cs" />
     <Compile Include="Assets\src\Building\SerializableBuilding.cs" />
     <Compile Include="Assets\src\Building\Storage\SolidStorage.cs" />

@@ -5,6 +5,7 @@
     using System.Collections;
     using System;
     using UI;
+    using Test;
     public class BuildingPlacement
     {
 
@@ -12,16 +13,16 @@
         protected GameObject PlaceholderPrefab;
         protected GameObject Placeholder;
         protected bool IsBlocked;
-        protected bool IsSecondary;
+        protected bool IsPowerLine;
 
         protected World World;
 
         public BuildingPlacement(Type buildingType)
         {
             BuildingType = buildingType;
-            if (BuildingType.IsSubclassOf(typeof(SecondaryBuilding)))
+            if (BuildingType.Equals(typeof(PowerLine)))
             {
-                IsSecondary = true;
+                IsPowerLine = true;
             }
             World = GameObject.Find("Mars").GetComponent<World>();
             PlaceholderPrefab = Resources.Load("Prefabs/UI/Placeholder") as GameObject;
@@ -50,9 +51,9 @@
 
         public virtual void RemoveUp(Vector3 position)
         {
-            if (IsSecondary)
+            if (IsPowerLine)
             {
-                SecondaryBuilding building = World.GetSecondary((int)position.x, (int)position.y);
+                PowerLine building = World.GetPowerLine((int)position.x, (int)position.y);
                 if (building != null)
                 {
                     RemoveBuilding(building);
@@ -75,7 +76,7 @@
         {
             Placeholder.transform.position = new Vector3(position.x, position.y, -0.01f);
 
-            if (!World.CanBuild((int)position.x, (int)position.y, IsSecondary))
+            if (!World.CanBuild((int)position.x, (int)position.y, IsPowerLine))
             {
                 IsBlocked = true;
                 Placeholder.GetComponent<Placeholder>().Block();

@@ -10,6 +10,7 @@
     using Components;
     using Character.Action;
     using Action;
+    using Test;
     public abstract class Building
     {
         public string ID;
@@ -45,13 +46,15 @@
         public bool UserDisabled;
         public List<String> States = new List<string>();
 
-        // Components
-        public Circuitry Circuitry;
-
         protected bool RequireBuilding = true;
         protected bool DoDrawOnNextTick;
         protected List<AAction> JobsPending = new List<AAction>();
         protected Dictionary<string, string> Info = new Dictionary<string, string>();
+
+        // Power
+        protected bool HasPower = false;
+        protected int PowerGeneratedPerTick;
+        protected int PowerConsumedPerTick;
 
         public Building(string id) : base()
         {
@@ -114,11 +117,6 @@
             
             Chunk.AddBuilding(this);
 
-            if (Circuitry != null)
-            {
-                Circuitry.Start();
-            }
-
             On();
 
             DrawOnNextTick(true);
@@ -133,9 +131,17 @@
                 Draw();
             }
 
-            if (Circuitry != null)
+            ConsumePower();
+
+            GeneratePower(); // Power is generated for the next tick's consumption.
+
+            if (IsOff() && HasPower)
             {
-                Circuitry.Update();
+                On();
+            }
+            else if (IsOn() && !HasPower)
+            {
+                Off();
             }
         }
 
@@ -154,11 +160,6 @@
                 {
                     SpriteValueMap[x, y] = 0;
                 }
-            }
-
-            if (Circuitry != null)
-            {
-                Circuitry.Removed();
             }
 
             Chunk.RemoveBuilding(this);
@@ -186,11 +187,6 @@
             States.Add("on");
 
             Enabled = true;
-
-            if (Circuitry != null)
-            {
-                Circuitry.On();
-            }
         }
 
         public virtual void Off()
@@ -199,11 +195,52 @@
             States.Add("off");
 
             Enabled = false;
+        }
 
-            if (Circuitry != null)
+        protected bool IsOn()
+        {
+            return States.Contains("on");
+        }
+
+        protected bool IsOff()
+        {
+            return States.Contains("off");
+        }
+
+        protected void ConsumePower()
+        {
+            if (PowerConsumedPerTick == 0)
             {
-                Circuitry.Off();
+                return;
             }
+
+            PowerLine powerLine = World.GetPowerLine(PosX, PosY);
+
+            if (powerLine == null)
+            {
+                HasPower = false;
+
+                return;
+            }
+
+            HasPower = powerLine.Consume(PowerConsumedPerTick);
+        }
+
+        protected void GeneratePower()
+        {
+            if (PowerGeneratedPerTick == 0)
+            {
+                return;
+            }
+
+            PowerLine powerLine = World.GetPowerLine(PosX, PosY);
+
+            if (powerLine == null)
+            {
+                return;
+            }
+
+            powerLine.Generate(PowerGeneratedPerTick);
         }
 
         public virtual void DrawOnNextTick(bool updateNeighbours)
