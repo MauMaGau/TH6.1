@@ -41,7 +41,43 @@
 
             if (Field == null)
             {
-                
+                return;
+            }
+
+            if (OnValue == OffValue)
+            {
+                return;
+            }
+
+            if (OnValue > OffValue)
+            {
+                if (Field.ValueAmount(ResourceType) > OnValue || Field.ValueAmount(ResourceType) < OffValue)
+                {
+                    // turn on
+                    Circuitry.Start();
+                    Debug.Log("ON");
+                }
+                else
+                {
+                    // turn off
+                    Circuitry.Removed();
+                    Debug.Log("Off");
+                }
+            }
+            else
+            {
+                if (Field.ValueAmount(ResourceType) < OffValue || Field.ValueAmount(ResourceType) < OnValue)
+                {
+                    // turn on
+                    Circuitry.Start();
+                    Debug.Log("ON2");
+                }
+                else
+                {
+                    // turn off
+                    Circuitry.Removed();
+                    Debug.Log("Off2");
+                }
             }
         }
 

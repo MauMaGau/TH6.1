@@ -131,6 +131,8 @@
             Circuit.OnPowerOn -= Circuit_OnPowerOn;
             Circuit.OnPowerOff -= Circuit_OnPowerOff;
             Circuit.OnDestroyed -= Circuit_OnDestroyed;
+            Circuit.OnDestroyed -= Circuit_OnDestroyed;
+            Circuit.OnJoinOtherCircuit -= Circuit_OnJoinOtherCircuit;
 
             Circuit = null;
         }

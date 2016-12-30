@@ -161,7 +161,6 @@
 
             if (!field.IsBreathable())
             {
-                Debug.Log("Field not breathable");
                 CanBreathe = false;
 
                 return;

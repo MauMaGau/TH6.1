@@ -1,10 +1,7 @@
 ﻿namespace Mars.World.Power
 {
     using Building.Components;
-    using System;
     using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
     using UnityEngine;
     public class Circuit
     {
@@ -31,6 +28,7 @@
         protected int MaxPowerStorage = 10;
         protected bool IsOn;
 
+        // This is the circuit that circuitry joins
         public Circuit()
         {
             World = GameObject.Find("Mars").GetComponent<World>();
@@ -65,7 +63,10 @@
 
                 IsOn = false;
 
-                OnPowerOff();
+                if (OnPowerOff != null)
+                {
+                    OnPowerOff();
+                }
             }
             else
             {
@@ -74,7 +75,10 @@
                 {
                     IsOn = true;
 
-                    OnPowerOn();
+                    if (OnPowerOn != null)
+                    {
+                        OnPowerOn();
+                    }
                 }
             }
 
@@ -82,7 +86,8 @@
 
         private void Member_OnMemberLeft(ICircuitMember member, int posX, int posY)
         {
-            Tiles.Remove(new Vector2(posX, posX));
+            // Circuit is probably broken so destroy this one and let circuitry create a new one
+            Destroy();
         }
 
         private void Member_OnPowerOn()
@@ -112,7 +117,10 @@
 
             World.RemoveCircuit(this);
 
-            //OnDestroyed();
+            if (OnDestroyed != null)
+            {
+                OnDestroyed();
+            }
 
             Tiles = null;
             World = null;
