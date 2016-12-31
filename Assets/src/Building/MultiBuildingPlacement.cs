@@ -106,7 +106,7 @@
             {
                 if (World.CanBuild((int)StartPos.x, (int)StartPos.y, IsPowerLine))
                 {
-                    Building building = CreateBuilding(new Vector2((int)StartPos.x, (int)StartPos.y));
+                    CreateBuilding(new Vector2((int)StartPos.x, (int)StartPos.y));
                 }
             }
 

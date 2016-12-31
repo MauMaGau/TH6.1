@@ -181,7 +181,7 @@
 
         public void NoAir()
         {
-            Debug.Log("I'm out of air. oh dear.");
+            //Debug.Log("I'm out of air. oh dear.");
         }
 
         public virtual Dictionary<string, string> GetInfo()

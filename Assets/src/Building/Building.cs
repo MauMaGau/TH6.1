@@ -131,18 +131,21 @@
                 Draw();
             }
 
-            ConsumePower();
+            if (PowerConsumedPerTick > 0)
+            {
+                ConsumePower();
+
+                if (IsOff() && HasPower)
+                {
+                    On();
+                }
+                else if (IsOn() && !HasPower)
+                {
+                    Off();
+                }
+            }
 
             GeneratePower(); // Power is generated for the next tick's consumption.
-
-            if (IsOff() && HasPower)
-            {
-                On();
-            }
-            else if (IsOn() && !HasPower)
-            {
-                Off();
-            }
         }
 
         public virtual void Removed()

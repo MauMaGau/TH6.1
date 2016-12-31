@@ -83,6 +83,7 @@
     <Compile Include="Assets\src\Building\Processor\Processor.cs" />
     <Compile Include="Assets\src\Building\Processor\SoilOven.cs" />
     <Compile Include="Assets\src\Building\Processor\electrolyser.cs" />
+    <Compile Include="Assets\src\Building\Sensor\ManualSwitch.cs" />
     <Compile Include="Assets\src\Building\Sensor\GasSensorSwitch.cs" />
     <Compile Include="Assets\src\Building\SerializableBuilding.cs" />
     <Compile Include="Assets\src\Building\Storage\SolidStorage.cs" />

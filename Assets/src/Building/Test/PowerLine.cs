@@ -2,6 +2,7 @@
 {
     using Mars.Character.Action;
     using Mars.World;
+    using System;
     using UnityEngine;
     using World.Power;
 
@@ -12,7 +13,10 @@
 
         protected Circuit Circuit;
 
-        public PowerLine(int x, int y) : base(x, y) {}
+        public PowerLine(int x, int y) : base(x, y)
+        {
+
+        }
 
         public bool Consume(int power)
         {
@@ -58,7 +62,7 @@
             {
                 PowerLine neighbourPowerLine = World.GetPowerLine((int)pos.x, (int)pos.y);
 
-                if (neighbourPowerLine != null)
+                if (neighbourPowerLine != null && !neighbourPowerLine.UserDisabled)
                 {
                     if (!firstCircuitFound)
                     {
@@ -68,6 +72,8 @@
 
                         if (Circuit != null && Circuit != NotThisCircuit)
                         {
+                            Debug.Log("Join");
+
                             Circuit.Join(this);
 
                             firstCircuitFound = true;
@@ -75,8 +81,10 @@
                     }
                     else
                     {
+                        Debug.Log("Merge");
+
                         // Merge any other circuits we find with the first one
-                        if (neighbourPowerLine.Circuit != null && neighbourPowerLine.Circuit != NotThisCircuit)
+                        if (neighbourPowerLine.Circuit != null && neighbourPowerLine.Circuit != NotThisCircuit && !neighbourPowerLine.UserDisabled)
                         {
                             Circuit.Merge(neighbourPowerLine.Circuit);
                         }
@@ -86,6 +94,8 @@
 
             if (!firstCircuitFound)
             {
+                Debug.Log("New");
+
                 Circuit = World.CreateCircuit();
 
                 Circuit.Join(this);
