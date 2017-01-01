@@ -45,8 +45,8 @@
         public bool Enabled;
         public bool UserDisabled;
         public List<String> States = new List<string>();
+        public bool RequireBuilding = true;
 
-        protected bool RequireBuilding = true;
         protected bool DoDrawOnNextTick;
         protected List<AAction> JobsPending = new List<AAction>();
         protected Dictionary<string, string> Info = new Dictionary<string, string>();

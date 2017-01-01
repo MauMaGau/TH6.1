@@ -58,11 +58,11 @@
         public override void SetTileValues()
         {
             ValueMap = new byte[1, 1] {
-                {11}
+                {90}
             };
 
             SpriteValueMap = new byte[1, 1] {
-                {21}
+                {1}
             };
         }
     }

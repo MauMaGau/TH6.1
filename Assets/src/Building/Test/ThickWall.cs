@@ -22,7 +22,7 @@
             };
 
             SpriteValueMap = new byte[1, 1] {
-                {1}
+                {21}
             };
         }
     }

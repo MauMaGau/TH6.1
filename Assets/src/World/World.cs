@@ -948,6 +948,7 @@
             BuildingSpriteSheets[61] = "Sprites/Mine/Atmosphere";
             BuildingSpriteSheets[70] = "Sprites/Storage/SolidStorage";
             BuildingSpriteSheets[80] = "Sprites/Processor/SoilOven";
+            BuildingSpriteSheets[90] = "Sprites/Switch/ManualSwitch";
         }
 
         protected void SetSecondarySpriteSheets()

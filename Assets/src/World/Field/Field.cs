@@ -57,11 +57,16 @@
             return Values[type];
         }
 
-        public byte ValuePercent(ResourceType type)
+        public float ValuePercent(ResourceType type)
         {
             if (!ValuesPerSquare.ContainsKey(type))
             {
                 return 0;
+            }
+
+            if (type == ResourceType.pressure)
+            {
+                return (byte)ValuesPerSquare[ResourceType.pressure];
             }
 
             return (byte)((ValuesPerSquare[type] / ValuesPerSquare[ResourceType.pressure]) * 100);

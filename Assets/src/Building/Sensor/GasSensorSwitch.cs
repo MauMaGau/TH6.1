@@ -4,6 +4,7 @@
     using Interfaces;
     using System;
     using System.Collections.Generic;
+    using Test;
     using UnityEngine;
     using World;
 
@@ -14,6 +15,7 @@
 
         protected float OnValue;
         protected float OffValue;
+        protected bool CircuitBroken;
 
         protected Field Field;
         protected ResourceType ResourceType;
@@ -49,28 +51,35 @@
 
             if (OnValue > OffValue)
             {
-                if (Field.ValueAmount(ResourceType) > OnValue || Field.ValueAmount(ResourceType) < OffValue)
+                if (Field.ValuePercent(ResourceType) > OnValue || Field.ValuePercent(ResourceType) < OffValue)
                 {
                     // turn on
                     Debug.Log("ON");
+
+                    CompleteCircuit();
                 }
                 else
                 {
                     // turn off
                     Debug.Log("Off");
+                    BreakCircuit();
                 }
             }
             else
             {
-                if (Field.ValueAmount(ResourceType) < OffValue || Field.ValueAmount(ResourceType) < OnValue)
+                if (Field.ValuePercent(ResourceType) < OffValue || Field.ValuePercent(ResourceType) < OnValue)
                 {
                     // turn on
                     Debug.Log("ON2");
+
+                    CompleteCircuit();
                 }
                 else
                 {
                     // turn off
                     Debug.Log("Off2");
+
+                    BreakCircuit();
                 }
             }
         }
@@ -78,11 +87,11 @@
         public override void SetTileValues()
         {
             ValueMap = new byte[1, 1] {
-                {11}
+                {90}
             };
 
             SpriteValueMap = new byte[1, 1] {
-                {21}
+                {1}
             };
         }
 
@@ -116,6 +125,39 @@
             }
 
             return OnValue;
+        }
+
+        protected void CompleteCircuit()
+        {
+            if (!CircuitBroken)
+            {
+                return;
+            }
+
+            var obj = Activator.CreateInstance(typeof(PowerLine), PosX, PosY);
+            Building building = obj as Building;
+
+            building.Chunk = World.GetChunk(PosX / Chunk.Size, PosY / Chunk.Size);
+
+            building.RequireBuilding = false;
+
+            building.Placed();
+
+            building.Built();
+
+            CircuitBroken = false;
+        }
+
+        protected void BreakCircuit()
+        {
+            if (CircuitBroken)
+            {
+                return;
+            }
+
+            World.GetPowerLine(PosX, PosY).Removed();
+
+            CircuitBroken = true;
         }
     }
 }
