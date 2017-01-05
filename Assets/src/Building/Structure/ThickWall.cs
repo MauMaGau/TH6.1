@@ -1,4 +1,4 @@
-﻿namespace Mars.Building.Test
+﻿namespace Mars.Building.Structure
 {
     using Mars.World;
     using Mars.Subscriber;

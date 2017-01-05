@@ -66,18 +66,11 @@
 
             if (type == ResourceType.pressure)
             {
-                return (byte)ValuesPerSquare[ResourceType.pressure];
+                return ValuesPerSquare[ResourceType.pressure];
             }
 
-            return (byte)((ValuesPerSquare[type] / ValuesPerSquare[ResourceType.pressure]) * 100);
+            return ((ValuesPerSquare[type] / ValuesPerSquare[ResourceType.pressure]) * 100);
         }
-
-        //public float ValueAmountPerSquare(ResourceType type)
-        //{
-        //    float total = ValueAmount(type);
-
-        //    return total / MembersCount;
-        //}
 
         public int AddValue(ResourceType type, byte amount)
         {
@@ -112,6 +105,8 @@
         {
             byte take = 0;
 
+            Debug.Log(amount);
+
             if (!Values.ContainsKey(type))
             {
                 return take;
@@ -130,7 +125,7 @@
                 Values[type] = 0;
             }
 
-            ValuesPerSquare[type] = Values[type] / MembersCount;
+            ValuesPerSquare[type] = (float)Values[type] / MembersCount;
 
             UpdatePressure();
 

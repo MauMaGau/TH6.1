@@ -9,8 +9,9 @@
     using Power;
     using Item;
     using Item.Wearable;
-    using Building.Test;
+    using Building.Power;
     using System.Linq;
+
     public class World : MonoBehaviour, IFieldObserver
     {
         public GameObject PFChunk;

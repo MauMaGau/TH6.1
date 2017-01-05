@@ -13,7 +13,9 @@
 
         public void Update()
         {
-            Value.text = Slider.value.ToString();
+            float value = Mathf.Round(Slider.value * 100) / 100;
+
+            Value.text = value.ToString();
         }
 
         public void SetupSlider(INumberSettable numberSettable, float min, float max, float current)
@@ -35,7 +37,7 @@
 
         public void DoSubmit()
         {
-            NumberSettable.SetNumber("", Slider.value);
+            NumberSettable.SetNumber("", Mathf.Round(Slider.value * 100) / 100);
         }
         
         public void DoCancel()

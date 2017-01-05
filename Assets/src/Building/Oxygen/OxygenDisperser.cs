@@ -25,6 +25,8 @@
             PowerConsumedPerTick = 1;
 
             ResourcesConsumedPerProcess.Add(new Resource(ResourceType.oxygen, 1));
+
+            ConsumeSpeed = 5;
         }
 
         public override void SetTileValues()

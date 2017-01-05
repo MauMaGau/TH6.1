@@ -5,7 +5,8 @@
     using System.Collections;
     using System.Collections.Generic;
     using UI;
-    using Test;
+    using Power;
+
     public class MultiBuildingPlacement : BuildingPlacement
     {
         protected Vector3 StartPos;

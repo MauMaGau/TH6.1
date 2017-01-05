@@ -4,7 +4,7 @@
     using Interfaces;
     using System;
     using System.Collections.Generic;
-    using Test;
+    using Power;
     using UnityEngine;
     using World;
 
@@ -33,8 +33,6 @@
         public override void Enable()
         {
             // turn on
-            Debug.Log("ON");
-
             var obj = Activator.CreateInstance(typeof(PowerLine), PosX, PosY);
             Building building = obj as Building;
 
@@ -48,9 +46,12 @@
         public override void Disable()
         {
             // turn on
-            Debug.Log("Off");
+            PowerLine powerLine = World.GetPowerLine(PosX, PosY);
 
-            World.GetPowerLine(PosX, PosY).Removed();
+            if (powerLine != null)
+            {
+                powerLine.Removed();
+            }
 
             base.Disable();
         }

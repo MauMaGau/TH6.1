@@ -25,6 +25,8 @@
             ResourcesConsumedPerProcess.Add(new Resource(ResourceType.nitrogen, 1));
 
             PowerConsumedPerTick = 1;
+
+            ConsumeSpeed = 5;
         }
 
         public override void SetTileValues()

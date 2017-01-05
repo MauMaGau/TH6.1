@@ -10,7 +10,8 @@
     using Components;
     using Character.Action;
     using Action;
-    using Test;
+    using Power;
+
     public abstract class Building
     {
         public string ID;

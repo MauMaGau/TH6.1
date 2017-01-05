@@ -5,7 +5,8 @@
     using System.Collections;
     using System;
     using UI;
-    using Test;
+    using Power;
+
     public class BuildingPlacement
     {
 
@@ -111,6 +112,11 @@
 
         protected void RemoveBuilding(Building building)
         {
+            if (building == null)
+            {
+                return;
+            }
+
             building.Removed();
         }
     }

@@ -1,6 +1,6 @@
 ﻿namespace Mars.World.Power
 {
-    using Building.Test;
+    using Building.Power;
     using System.Collections.Generic;
     using System.Linq;
     using UnityEngine;

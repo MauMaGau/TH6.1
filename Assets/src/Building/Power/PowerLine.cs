@@ -1,4 +1,4 @@
-﻿namespace Mars.Building.Test
+﻿namespace Mars.Building.Power
 {
     using Mars.Character.Action;
     using Mars.World;
@@ -72,8 +72,6 @@
 
                         if (Circuit != null && Circuit != NotThisCircuit)
                         {
-                            Debug.Log("Join");
-
                             Circuit.Join(this);
 
                             firstCircuitFound = true;
@@ -81,8 +79,6 @@
                     }
                     else
                     {
-                        Debug.Log("Merge");
-
                         // Merge any other circuits we find with the first one
                         if (neighbourPowerLine.Circuit != null && neighbourPowerLine.Circuit != NotThisCircuit && !neighbourPowerLine.UserDisabled)
                         {
@@ -94,8 +90,6 @@
 
             if (!firstCircuitFound)
             {
-                Debug.Log("New");
-
                 Circuit = World.CreateCircuit();
 
                 Circuit.Join(this);

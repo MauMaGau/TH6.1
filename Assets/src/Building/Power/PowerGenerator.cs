@@ -1,23 +1,23 @@
-﻿namespace Mars.Building.Test
+﻿namespace Mars.Building.Power
 {
     using Action;
     using System;
     using System.Collections.Generic;
 
-    public class Light : Building
+    public class PowerGenerator : Building
     {
-        public static new string DisplayText = "Light";
+        public static new string DisplayText = "Nuclear Generator";
         public static new bool IsMultiPlaceable { get { return false; } }
 
-        public Light(int x, int y) : base(x, y)
+        public PowerGenerator(int x, int y) : base(x, y)
         {
-            PowerConsumedPerTick = 1;
+            PowerGeneratedPerTick = 10;
         }
 
         public override void SetTileValues()
         {
             ValueMap = new byte[1, 1] {
-                {50}
+                {40}
             };
 
             SpriteValueMap = new byte[1, 1] {
@@ -36,14 +36,6 @@
             base.Start();
         }
 
-        public override void On()
-        {
-            SpriteValueMap[0, 0] = 1;
-            DrawOnNextTick(false);
-
-            base.On();
-        }
-
         public override void Off()
         {
             SpriteValueMap[0, 0] = 2;
@@ -52,5 +44,12 @@
             base.Off();
         }
 
+        public override void On()
+        {
+            SpriteValueMap[0, 0] = 1;
+            DrawOnNextTick(false);
+
+            base.On();
+        }
     }
 }

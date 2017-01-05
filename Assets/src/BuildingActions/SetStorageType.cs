@@ -18,7 +18,7 @@
 
         public SetStorageType(String key, IResourceSettable building, Button button) : base(key, button)
         {
-            DisplayText = "Storage type";
+            DisplayText = String.Join(" ", key.Split('_'));
 
             ResourceSetter = building;
 
@@ -28,7 +28,7 @@
         public override void OnClick()
         {
             // Open select dialog
-            SetDropdown();
+            CreateDropdown();
 
             base.OnClick();
         }
@@ -56,10 +56,9 @@
             Dropdown = null;
         }
 
-        protected void SetDropdown()
+        protected void CreateDropdown()
         {
             GameObject dropdownGO = GameObject.Instantiate(DropdownPrefab, GameObject.Find("Canvas").transform, false) as GameObject;
-            //dropdownGO.transform.localPosition = new Vector2(0, 0);
             dropdownGO.transform.localScale = new Vector3(1, 1, 1);
 
             Dropdown = dropdownGO.GetComponent<Dropdown>();
@@ -71,6 +70,10 @@
             int i = 1;
             foreach (ResourceType resourceType in Enum.GetValues(typeof(ResourceType)))
             {
+                if (!ResourceSetter.AllowableResourceType(resourceType))
+                {
+                    continue;
+                }
                 Dropdown.options.Add(new Dropdown.OptionData(resourceType.ToString()));
 
                 if (ResourceSetter.WantResourceType(resourceType))

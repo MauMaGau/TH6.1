@@ -4,7 +4,7 @@
     using Interfaces;
     using System;
     using System.Collections.Generic;
-    using Test;
+    using Power;
     using UnityEngine;
     using World;
 
@@ -19,6 +19,14 @@
 
         protected Field Field;
         protected ResourceType ResourceType;
+        protected List<ResourceType> GaseousResourceTypes = new List<ResourceType>()
+        {
+            ResourceType.oxygen,
+            ResourceType.hydrogen,
+            ResourceType.nitrogen,
+            ResourceType.carbondioxide,
+            ResourceType.pressure,
+        };
 
         public GasSensorSwitch(int x, int y) : base(x, y)
         {
@@ -26,10 +34,31 @@
             {
                 {"Disable", typeof(Disable) },
                 {"Enable", typeof(Enable) },
-                {"SetType", typeof(SetStorageType) },
-                {"Off_Number", typeof(Number) },
-                {"On_Number", typeof(Number) },
+                {"Set_Type", typeof(SetStorageType) },
+                {"Off_Value", typeof(Number) },
+                {"On_Value", typeof(Number) },
             };
+        }
+
+        public override Dictionary<string, string> GetInfo()
+        {
+            base.GetInfo();
+
+            Info.Add("Type", DisplayText);
+
+            if (ResourceType > 0 && Field != null)
+            {
+                if (ResourceType == ResourceType.pressure)
+                {
+                    Info.Add(ResourceType.ToString(), Field.ValuePercent(ResourceType).ToString() + " psi");
+                }
+                else
+                {
+                    Info.Add(ResourceType.ToString(), Field.ValuePercent(ResourceType).ToString() + "%");
+                }
+            }
+
+            return Info;
         }
 
         public override void Update()
@@ -54,14 +83,11 @@
                 if (Field.ValuePercent(ResourceType) > OnValue || Field.ValuePercent(ResourceType) < OffValue)
                 {
                     // turn on
-                    Debug.Log("ON");
-
                     CompleteCircuit();
                 }
                 else
                 {
                     // turn off
-                    Debug.Log("Off");
                     BreakCircuit();
                 }
             }
@@ -70,15 +96,11 @@
                 if (Field.ValuePercent(ResourceType) < OffValue || Field.ValuePercent(ResourceType) < OnValue)
                 {
                     // turn on
-                    Debug.Log("ON2");
-
                     CompleteCircuit();
                 }
                 else
                 {
                     // turn off
-                    Debug.Log("Off2");
-
                     BreakCircuit();
                 }
             }
@@ -95,6 +117,11 @@
             };
         }
 
+        public bool AllowableResourceType(ResourceType type)
+        {
+            return GaseousResourceTypes.Contains(type);
+        }
+
         public void SetResourceType(ResourceType type)
         {
             ResourceType = type;
@@ -107,7 +134,7 @@
 
         public void SetNumber(string key, float number)
         {
-            if (key == "Off_Number")
+            if (key == "Off_Value")
             {
                 OffValue = number;
             }
@@ -119,7 +146,7 @@
 
         public float GetNumber(string key)
         {
-            if (key == "Off_Number")
+            if (key == "Off_Value")
             {
                 return OffValue;
             }
@@ -155,7 +182,12 @@
                 return;
             }
 
-            World.GetPowerLine(PosX, PosY).Removed();
+            PowerLine powerLine = World.GetPowerLine(PosX, PosY);
+
+            if (powerLine != null)
+            {
+                powerLine.Removed();
+            }
 
             CircuitBroken = true;
         }

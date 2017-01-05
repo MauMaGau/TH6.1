@@ -68,5 +68,10 @@
                 SetWantResourceType(type, true);
             }
         }
+
+        public bool AllowableResourceType(ResourceType type)
+        {
+            return true;
+        }
     }
 }

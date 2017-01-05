@@ -1,19 +1,15 @@
 ﻿namespace Mars.Character
 {
     using Mars.World;
-    using Mars.Building.Test;
+    using Mars.Building.Structure;
     using Mars.Character.Action;
-    using Mars.Character.Component;
-    using Mars.Character.Behaviour;
     using UnityEngine;
     using System.Collections;
     using System.Collections.Generic;
     using System.Linq;
     using System;
-    using UnityEngine.UI;
     using DialogActions;
     using Item.Wearable;
-    using UI.Character;
     using Item;
     public class Character : MonoBehaviour
     {
@@ -28,7 +24,7 @@
         protected GameObject CarriedItemGO;
         protected Dictionary<string, string> Info = new Dictionary<string, string>();
 
-        public int BreathingRate = 1;
+        public int BreathingRate = 10;
         public float LastBreath;
         public bool CanBreathe = true;
 
@@ -165,7 +161,7 @@
 
                 return;
             }
-
+            Debug.Log("Breathe");
             LastBreath = Time.time;
 
             field.TakeValue(ResourceType.oxygen, 1);

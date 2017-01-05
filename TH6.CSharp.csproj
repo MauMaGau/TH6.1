@@ -13,13 +13,11 @@
     <TargetFrameworkIdentifier>.NETFramework</TargetFrameworkIdentifier>
     <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
     <TargetFrameworkProfile>Unity Subset v3.5</TargetFrameworkProfile>
-    <CompilerResponseFile>
-    </CompilerResponseFile>
+    <CompilerResponseFile></CompilerResponseFile>
     <UnityProjectType>Game:1</UnityProjectType>
     <UnityBuildTarget>StandaloneWindows64:19</UnityBuildTarget>
     <UnityVersion>5.4.1f1</UnityVersion>
-    <RootNamespace>
-    </RootNamespace>
+    <RootNamespace></RootNamespace>
     <LangVersion Condition=" '$(VisualStudioVersion)' != '10.0' ">4</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -65,7 +63,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Assets\src\BuildingActions\Number.cs" />
     <Compile Include="Assets\src\Building\Building.cs" />
     <Compile Include="Assets\src\Building\BuildingPlacement.cs" />
     <Compile Include="Assets\src\Building\Components\Sensor.cs" />
@@ -79,26 +76,27 @@
     <Compile Include="Assets\src\Building\Oxygen\AirAlarm.cs" />
     <Compile Include="Assets\src\Building\Oxygen\NitrogenDisperser.cs" />
     <Compile Include="Assets\src\Building\Oxygen\OxygenDisperser.cs" />
+    <Compile Include="Assets\src\Building\Power\Light.cs" />
+    <Compile Include="Assets\src\Building\Power\PowerGenerator.cs" />
+    <Compile Include="Assets\src\Building\Power\PowerLine.cs" />
     <Compile Include="Assets\src\Building\Processor\NitrogenAdsorber.cs" />
     <Compile Include="Assets\src\Building\Processor\Processor.cs" />
     <Compile Include="Assets\src\Building\Processor\SoilOven.cs" />
     <Compile Include="Assets\src\Building\Processor\electrolyser.cs" />
-    <Compile Include="Assets\src\Building\Sensor\ManualSwitch.cs" />
     <Compile Include="Assets\src\Building\Sensor\GasSensorSwitch.cs" />
+    <Compile Include="Assets\src\Building\Sensor\ManualSwitch.cs" />
     <Compile Include="Assets\src\Building\SerializableBuilding.cs" />
     <Compile Include="Assets\src\Building\Storage\SolidStorage.cs" />
     <Compile Include="Assets\src\Building\Storage\Storage.cs" />
+    <Compile Include="Assets\src\Building\Structure\Door.cs" />
+    <Compile Include="Assets\src\Building\Structure\ThickWall.cs" />
+    <Compile Include="Assets\src\Building\Structure\Wall.cs" />
     <Compile Include="Assets\src\Building\Test\Character.cs" />
     <Compile Include="Assets\src\Building\Test\Cube.cs" />
-    <Compile Include="Assets\src\Building\Test\Door.cs" />
-    <Compile Include="Assets\src\Building\Test\Light.cs" />
-    <Compile Include="Assets\src\Building\Test\PowerGenerator.cs" />
-    <Compile Include="Assets\src\Building\Test\PowerLine.cs" />
-    <Compile Include="Assets\src\Building\Test\ThickWall.cs" />
-    <Compile Include="Assets\src\Building\Test\Wall.cs" />
     <Compile Include="Assets\src\BuildingActions\BuildingAction.cs" />
     <Compile Include="Assets\src\BuildingActions\Disable.cs" />
     <Compile Include="Assets\src\BuildingActions\Enable.cs" />
+    <Compile Include="Assets\src\BuildingActions\Number.cs" />
     <Compile Include="Assets\src\BuildingActions\Reset.cs" />
     <Compile Include="Assets\src\BuildingActions\SetStorageType.cs" />
     <Compile Include="Assets\src\BuildingActions\Stockpile.cs" />

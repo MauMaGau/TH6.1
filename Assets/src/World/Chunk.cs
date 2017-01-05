@@ -7,8 +7,9 @@
     using System.Runtime.Serialization.Formatters.Binary;
     using System.IO;
     using Item;
-    using Building.Test;
+    using Building.Power;
     using System.Linq;
+
     public class Chunk : MonoBehaviour
     {
         public Vector2 Pos;
@@ -361,7 +362,7 @@
 
         public void RemoveBuilding(Building building)
         {
-            Buildings.Remove(PowerLines.First(kvp => kvp.Value == building).Key);
+            Buildings.Remove(Buildings.First(kvp => kvp.Value == building).Key);
 
             for (int x = 0; x < building.ValueMap.GetLength(0); x++)
             {
