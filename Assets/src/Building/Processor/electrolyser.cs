@@ -1,4 +1,4 @@
-﻿namespace Mars.Building.Oxygen
+﻿namespace Mars.Building.Air
 {
     using Mars.Building.Processor;
     using Action;

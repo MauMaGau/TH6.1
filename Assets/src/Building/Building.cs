@@ -190,6 +190,9 @@
             States.Remove("off");
             States.Add("on");
 
+            SpriteValueMap[0, 0] = 1;
+            DrawOnNextTick(false);
+
             Enabled = true;
         }
 
@@ -197,6 +200,9 @@
         {
             States.Remove("on");
             States.Add("off");
+
+            SpriteValueMap[0, 0] = 2;
+            DrawOnNextTick(false);
 
             Enabled = false;
         }

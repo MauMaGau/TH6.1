@@ -1,4 +1,4 @@
-﻿namespace Mars.Building.Oxygen
+﻿namespace Mars.Building.Air
 {
     using Mine;
     using System.Collections.Generic;

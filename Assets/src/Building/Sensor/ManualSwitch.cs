@@ -27,9 +27,7 @@
                 {"Enable", typeof(Enable) },
             };
         }
-
-        public override void Update() {}
-
+        
         public override void Enable()
         {
             // turn on

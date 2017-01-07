@@ -38,17 +38,11 @@
 
         public override void Off()
         {
-            SpriteValueMap[0, 0] = 2;
-            DrawOnNextTick(false);
-
             base.Off();
         }
 
         public override void On()
         {
-            SpriteValueMap[0, 0] = 1;
-            DrawOnNextTick(false);
-
             base.On();
         }
     }

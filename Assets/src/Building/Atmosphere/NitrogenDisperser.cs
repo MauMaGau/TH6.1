@@ -1,4 +1,4 @@
-﻿namespace Mars.Building.Oxygen
+﻿namespace Mars.Building.Air
 {
     using Mars.World;
     using Mars.Subscriber;
@@ -8,9 +8,9 @@
     using System;
     using Action;
 
-    public class OxygenDisperser : Consumer, IFieldObserver
+    public class NitrogenDisperser : Consumer, IFieldObserver
     {
-        public static new string DisplayText = "Oxygen Disperser";
+        public static new string DisplayText = "Nitrogen Disperser";
         public int AirValue = 1;
         public static new bool IsMultiPlaceable { get { return false; } }
 
@@ -18,13 +18,13 @@
         protected bool CheckForFieldInNextTick;
         protected GameObject SoundGO;
         protected bool Alarm;
-        protected byte MaxOxygen = 255;
+        protected byte MaxNitrogen = 255;
 
-        public OxygenDisperser(int x, int y) : base(x, y)
+        public NitrogenDisperser(int x, int y) : base(x, y)
         {
-            PowerConsumedPerTick = 1;
+            ResourcesConsumedPerProcess.Add(new Resource(ResourceType.nitrogen, 1));
 
-            ResourcesConsumedPerProcess.Add(new Resource(ResourceType.oxygen, 1));
+            PowerConsumedPerTick = 1;
 
             ConsumeSpeed = 5;
         }
@@ -188,7 +188,7 @@
         {
             base.Consumed();
 
-            Field.AddValue(ResourceType.oxygen, 1);
+            Field.AddValue(ResourceType.nitrogen, 1);
         }
     }
 }

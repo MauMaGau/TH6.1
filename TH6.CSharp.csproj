@@ -13,11 +13,13 @@
     <TargetFrameworkIdentifier>.NETFramework</TargetFrameworkIdentifier>
     <TargetFrameworkVersion>v3.5</TargetFrameworkVersion>
     <TargetFrameworkProfile>Unity Subset v3.5</TargetFrameworkProfile>
-    <CompilerResponseFile></CompilerResponseFile>
+    <CompilerResponseFile>
+    </CompilerResponseFile>
     <UnityProjectType>Game:1</UnityProjectType>
     <UnityBuildTarget>StandaloneWindows64:19</UnityBuildTarget>
     <UnityVersion>5.4.1f1</UnityVersion>
-    <RootNamespace></RootNamespace>
+    <RootNamespace>
+    </RootNamespace>
     <LangVersion Condition=" '$(VisualStudioVersion)' != '10.0' ">4</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -63,6 +65,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Assets\src\Building\Atmosphere\CarbonScrubber.cs" />
     <Compile Include="Assets\src\Building\Building.cs" />
     <Compile Include="Assets\src\Building\BuildingPlacement.cs" />
     <Compile Include="Assets\src\Building\Components\Sensor.cs" />
@@ -73,9 +76,9 @@
     <Compile Include="Assets\src\Building\Mine\Mine.cs" />
     <Compile Include="Assets\src\Building\Mine\Regolith.cs" />
     <Compile Include="Assets\src\Building\MultiBuildingPlacement.cs" />
-    <Compile Include="Assets\src\Building\Oxygen\AirAlarm.cs" />
-    <Compile Include="Assets\src\Building\Oxygen\NitrogenDisperser.cs" />
-    <Compile Include="Assets\src\Building\Oxygen\OxygenDisperser.cs" />
+    <Compile Include="Assets\src\Building\Atmosphere\AirAlarm.cs" />
+    <Compile Include="Assets\src\Building\Atmosphere\NitrogenDisperser.cs" />
+    <Compile Include="Assets\src\Building\Atmosphere\OxygenDisperser.cs" />
     <Compile Include="Assets\src\Building\Power\Light.cs" />
     <Compile Include="Assets\src\Building\Power\PowerGenerator.cs" />
     <Compile Include="Assets\src\Building\Power\PowerLine.cs" />

@@ -63,6 +63,8 @@
 
         public override void Update()
         {
+            base.Update();
+
             if (Field == null)
             {
                 Field = World.GetField(PosX, PosY);
@@ -173,6 +175,9 @@
             building.Built();
 
             CircuitBroken = false;
+
+            SpriteValueMap[0, 0] = 1;
+            DrawOnNextTick(false);
         }
 
         protected void BreakCircuit()
@@ -190,6 +195,9 @@
             }
 
             CircuitBroken = true;
+
+            SpriteValueMap[0, 0] = 2;
+            DrawOnNextTick(false);
         }
     }
 }
