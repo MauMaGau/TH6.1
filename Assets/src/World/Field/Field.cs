@@ -105,8 +105,6 @@
         {
             byte take = 0;
 
-            Debug.Log(amount);
-
             if (!Values.ContainsKey(type))
             {
                 return take;

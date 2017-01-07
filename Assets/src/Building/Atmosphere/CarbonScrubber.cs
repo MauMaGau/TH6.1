@@ -99,6 +99,11 @@
         {
             base.Consumed();
 
+            if (Field == null)
+            {
+                return;
+            }
+
             Field.AddValue(ResourceType.oxygen, Field.TakeValue(ResourceType.carbondioxide, 1));
         }
     }
