@@ -49,18 +49,6 @@
             return Info;
         }
 
-        public override void Start()
-        {
-            BuildingActionTypes = new Dictionary<String, Type>()
-            {
-                {"Disable", typeof(Disable) },
-                {"Enable", typeof(Enable) },
-                {"Reset", typeof(Reset) },
-            };
-
-            base.Start();
-        }
-
         public override void Update()
         {
             base.Update();

@@ -295,6 +295,11 @@
                         PosY + y,
                         IsBuilt ? SpriteValueMap[x, y] : (byte)1
                     );
+
+                    if (Application.isEditor)
+                    {
+                        Chunk.DebugValues[PosX % Chunk.Size, PosY % Chunk.Size] = SpriteValueMap[x, y];
+                    }
                 }
             }
         }

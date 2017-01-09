@@ -1,7 +1,9 @@
 ﻿namespace Mars.Building.Consumer
 {
+    using Action;
     using Character.Action;
     using Mars.Building.Storage;
+    using System;
     using System.Collections.Generic;
     using UnityEngine;
     using World;
@@ -24,9 +26,33 @@
             }
         }
 
+        public override Dictionary<string, string> GetInfo()
+        {
+            base.GetInfo();
+
+            Info.Add("Enabled", Enabled.ToString());
+            Info.Add("States", String.Join(", ", States.ToArray()));
+            Info.Add("Has resource", HasResource.ToString());
+            Info.Add("User Disabled", UserDisabled.ToString());
+
+            return Info;
+        }
+
         public override void Built()
         {
             base.Built();
+        }
+
+        public override void Start()
+        {
+            BuildingActionTypes = new Dictionary<String, Type>()
+            {
+                {"Disable", typeof(Disable) },
+                {"Enable", typeof(Enable) },
+                {"Reset", typeof(Reset) },
+            };
+
+            base.Start();
         }
 
         public override void Update()

@@ -44,8 +44,6 @@
         public string[] ItemSpriteSheets;
         public string[] ResourceSpriteSheets;
 
-        public ResourceGenerator ResourceGenerator = new ResourceGenerator();
-
         void Awake()
         {
             SetPos();
@@ -274,8 +272,7 @@
                 {
                     Tiles[x, y].Value = 1;
                     Tiles[x, y].Resources = new Resource[3];
-                    Tiles[x, y].Resources[0].Type = (ResourceType)ResourceGenerator.TopLayer(x, y);
-                    Tiles[x, y].Resources[0].Amount = 255;
+                    Tiles[x, y].Resources[0] = new Resource(ResourceGenerator.TopLayer(x, y), 255);
                 }
             }
         }
