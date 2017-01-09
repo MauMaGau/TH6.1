@@ -1,9 +1,9 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio 2015
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TH6.CSharp", "TH6.CSharp.csproj", "{D85A24D8-96AD-E10D-09E6-22BB569E8C03}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TH6", "TH6.csproj", "{70AC7709-FC67-F96E-37DE-D3CB2D6E2CDB}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TH6.CSharp.Editor", "TH6.CSharp.Editor.csproj", "{FB5716C0-7151-3AD7-3C18-0DF5C7968623}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TH6.Editor", "TH6.Editor.csproj", "{898CA1FA-7703-4165-85CC-389C65066BB2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -11,14 +11,14 @@ Global
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{D85A24D8-96AD-E10D-09E6-22BB569E8C03}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{D85A24D8-96AD-E10D-09E6-22BB569E8C03}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{D85A24D8-96AD-E10D-09E6-22BB569E8C03}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{D85A24D8-96AD-E10D-09E6-22BB569E8C03}.Release|Any CPU.Build.0 = Release|Any CPU
-		{FB5716C0-7151-3AD7-3C18-0DF5C7968623}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{FB5716C0-7151-3AD7-3C18-0DF5C7968623}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{FB5716C0-7151-3AD7-3C18-0DF5C7968623}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{FB5716C0-7151-3AD7-3C18-0DF5C7968623}.Release|Any CPU.Build.0 = Release|Any CPU
+		{70AC7709-FC67-F96E-37DE-D3CB2D6E2CDB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{70AC7709-FC67-F96E-37DE-D3CB2D6E2CDB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{70AC7709-FC67-F96E-37DE-D3CB2D6E2CDB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{70AC7709-FC67-F96E-37DE-D3CB2D6E2CDB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{898CA1FA-7703-4165-85CC-389C65066BB2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{898CA1FA-7703-4165-85CC-389C65066BB2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{898CA1FA-7703-4165-85CC-389C65066BB2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{898CA1FA-7703-4165-85CC-389C65066BB2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

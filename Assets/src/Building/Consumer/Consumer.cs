@@ -39,7 +39,14 @@
             PowerLine powerLine = World.GetPowerLine(PosX, PosY);
             if (powerLine != null)
             {
-                Info.Add("Circuit", powerLine.Circuit.ToString());
+                if (powerLine.Circuit != null)
+                {
+                    Info.Add("Circuit", powerLine.Circuit.ToString());
+                }
+                else
+                {
+                    Info.Add("Circuit", "No Circuit");
+                }
             }
             else
             {
