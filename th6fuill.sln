@@ -1,0 +1,29 @@
+Microsoft Visual Studio Solution File, Format Version 11.00
+# Visual Studio 2008
+
+Project("{5D6ACA57-1B1D-5CBD-2765-E572738DFC57}") = "th6fuill", "Assembly-CSharp.csproj", "{1D09955A-42DB-C5C6-19EC-B4019F0E7318}"
+EndProject
+Project("{5D6ACA57-1B1D-5CBD-2765-E572738DFC57}") = "th6fuill", "Assembly-CSharp-Editor.csproj", "{A23FACED-7DAC-FAF5-5CA9-2F634518F7D5}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1D09955A-42DB-C5C6-19EC-B4019F0E7318}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1D09955A-42DB-C5C6-19EC-B4019F0E7318}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1D09955A-42DB-C5C6-19EC-B4019F0E7318}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1D09955A-42DB-C5C6-19EC-B4019F0E7318}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A23FACED-7DAC-FAF5-5CA9-2F634518F7D5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A23FACED-7DAC-FAF5-5CA9-2F634518F7D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A23FACED-7DAC-FAF5-5CA9-2F634518F7D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A23FACED-7DAC-FAF5-5CA9-2F634518F7D5}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(MonoDevelopProperties) = preSolution
+		StartupItem = Assembly-CSharp.csproj
+	EndGlobalSection
+EndGlobal

@@ -11,7 +11,7 @@
         public static new string DisplayText = "PowerLine";
         public static new bool IsMultiPlaceable { get { return true; } }
 
-        protected Circuit Circuit;
+        public Circuit Circuit;
 
         public PowerLine(int x, int y) : base(x, y)
         {

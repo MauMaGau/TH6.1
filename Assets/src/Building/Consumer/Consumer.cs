@@ -3,6 +3,7 @@
     using Action;
     using Character.Action;
     using Mars.Building.Storage;
+    using Power;
     using System;
     using System.Collections.Generic;
     using UnityEngine;
@@ -34,6 +35,16 @@
             Info.Add("States", String.Join(", ", States.ToArray()));
             Info.Add("Has resource", HasResource.ToString());
             Info.Add("User Disabled", UserDisabled.ToString());
+            Info.Add("Power", HasPower.ToString());
+            PowerLine powerLine = World.GetPowerLine(PosX, PosY);
+            if (powerLine != null)
+            {
+                Info.Add("Circuit", powerLine.Circuit.ToString());
+            }
+            else
+            {
+                Info.Add("Circuit", "No powerline");
+            }
 
             return Info;
         }
