@@ -18,6 +18,25 @@
 
         }
 
+        public override void Update()
+        {
+            if (Circuit != null || Circuit.Broken)
+            {
+                World.DebugField2.Add(new Vector2(PosX, PosY));
+            }
+            else
+            {
+                World.DebugField3.Add(new Vector2(PosX, PosY));
+            }
+
+            base.Update();
+
+            if (Circuit.Broken)
+            {
+                FindCircuit();
+            }
+        }
+
         public bool Consume(int power)
         {
             if (Circuit == null)
@@ -41,16 +60,14 @@
 
         public void CircuitBroken()
         {
-            Circuit brokenCircuit = Circuit;
-
             Circuit = null;
             
-            FindCircuit(brokenCircuit);
+            FindCircuit();
         }
 
-        private void FindCircuit(Circuit NotThisCircuit = null)
+        private void FindCircuit()
         {
-            if (Circuit != null)
+            if (Circuit != null && !Circuit.Broken)
             {
                 Debug.Log("Already have circuit");
                 return;
@@ -70,7 +87,7 @@
 
                         Circuit = neighbourPowerLine.Circuit;
 
-                        if (Circuit != null && Circuit != NotThisCircuit)
+                        if (Circuit != null && !Circuit.Broken)
                         {
                             Circuit.Join(this);
 
@@ -80,7 +97,7 @@
                     else
                     {
                         // Merge any other circuits we find with the first one
-                        if (neighbourPowerLine.Circuit != null && neighbourPowerLine.Circuit != NotThisCircuit && !neighbourPowerLine.UserDisabled)
+                        if (neighbourPowerLine.Circuit != null && !neighbourPowerLine.Circuit.Broken && !neighbourPowerLine.UserDisabled)
                         {
                             Circuit.Merge(neighbourPowerLine.Circuit);
                         }
@@ -100,6 +117,8 @@
         public void SwitchToCircuit(Circuit circuit)
         {
             Circuit = circuit;
+
+            Circuit.Join(this);
         }
 
         public override void Placed()
@@ -152,7 +171,12 @@
 
             Chunk.RemovePowerLine(this);
 
-            Circuit.Break(this);
+            if (Circuit != null)
+            {
+                Circuit.Break(this);
+            }
+
+            Circuit = null;
 
             DrawOnNextTick(true);
         }

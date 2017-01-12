@@ -11,6 +11,7 @@
         protected Tick Tick;
         protected Dictionary<float, int> PowerTickGeneration = new Dictionary<float, int>();
         protected List<PowerLine> PowerLines = new List<PowerLine>();
+        public bool Broken;
 
         public Circuit()
         {
@@ -20,6 +21,10 @@
 
         public void Join(PowerLine powerLine)
         {
+            if (PowerLines.Contains(powerLine))
+            {
+                Debug.Log("already heere");
+            }
             PowerLines.Add(powerLine);
         }
 
@@ -49,6 +54,21 @@
             }
 
             circuit.Remove();
+        }
+
+        public int PowerAmount()
+        {
+            foreach (PowerLine pLine in PowerLines)
+            {
+                World.DebugField.Add(new Vector2(pLine.PosX, pLine.PosY));
+            }
+
+            if (PowerTickGeneration.Count == 0)
+            {
+                return 0;
+            }
+
+            return PowerTickGeneration.OrderBy(x => x.Key).ToList()[PowerTickGeneration.Count - 1].Value;
         }
 
         public bool TakePower(int power)
@@ -87,6 +107,8 @@
         // Break the circuit (eg a powerline has been removed)
         public void Break(PowerLine removedPowerLine)
         {
+            Broken = true;
+
             PowerLines.Remove(removedPowerLine);
 
             foreach (PowerLine powerLine in PowerLines)

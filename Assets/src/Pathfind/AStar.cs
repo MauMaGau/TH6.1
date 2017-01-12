@@ -47,8 +47,6 @@
 
                 Closed.Add(new Vector2(current.X, current.Y), current);
 
-                World.DebugField.Add(new Vector2(current.X, current.Y));
-
                 safety++;
             }
 

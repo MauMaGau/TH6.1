@@ -530,6 +530,8 @@
 
         public Circuit CreateCircuit()
         {
+            Debug.Log("Circuit Created");
+
             Circuit circuit = new Circuit();
 
             Circuits.Add(circuit);
@@ -541,6 +543,8 @@
 
         public void RemoveCircuit(Circuit circuit)
         {
+            Debug.Log("Circuit Destroyed");
+
             Circuits.Remove(circuit);
 
             CircuitCount -= 1;
@@ -899,15 +903,36 @@
         {
             foreach(Vector2 pos in DebugField)
             {
-                Gizmos.color = new Color(1, 0, 0, 0.5f);
-                Gizmos.DrawCube(new Vector2(pos.x + 0.5f, pos.y + 0.5f), new Vector3(1, 1, 0));
+                //Gizmos.color = new Color(1, 0, 0, 0.5f);
+                //Gizmos.DrawCube(new Vector2(pos.x + 0.5f, pos.y + 0.5f), new Vector3(1, 1, 0));
+
+                Vector3 forward = transform.TransformDirection(Vector3.left) * 0.5f;
+                Debug.DrawRay(new Vector2(pos.x + 0.5f, pos.y + 0.5f), forward, Color.green, 0.5f);
             }
+
+            DebugField.Clear();
 
             foreach (Vector2 pos in DebugField2)
             {
-                Gizmos.color = new Color(0, 1, 0, 0.5f);
-                Gizmos.DrawCube(new Vector2(pos.x + 0.5f, pos.y + 0.5f), new Vector3(1, 1, 0));
+                //Gizmos.color = new Color(0, 1, 0, 0.5f);
+                //Gizmos.DrawCube(new Vector2(pos.x + 0.5f, pos.y + 0.5f), new Vector3(1, 1, 0));
+
+                Vector3 forward = transform.TransformDirection(Vector3.right) * 0.5f;
+                Debug.DrawRay(new Vector2(pos.x + 0.5f, pos.y + 0.5f), forward, Color.red, 0.5f);
             }
+
+            DebugField2.Clear();
+
+            foreach (Vector2 pos in DebugField3)
+            {
+                //Gizmos.color = new Color(0, 1, 0, 0.5f);
+                //Gizmos.DrawCube(new Vector2(pos.x + 0.5f, pos.y + 0.5f), new Vector3(1, 1, 0));
+
+                Vector3 forward = transform.TransformDirection(Vector3.right) * 0.5f;
+                Debug.DrawRay(new Vector2(pos.x + 0.5f, pos.y + 0.5f), forward, Color.yellow, 0.5f);
+            }
+
+            DebugField3.Clear();
 
             if (Application.isPlaying)
             {

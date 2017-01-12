@@ -396,7 +396,6 @@
 
         public void FieldDeleted()
         {
-            Debug.Log("Deleted");
             int i = 0;
 
             foreach (IFieldObserver observer in FieldObservers)

@@ -42,6 +42,7 @@
                 if (powerLine.Circuit != null)
                 {
                     Info.Add("Circuit", powerLine.Circuit.ToString());
+                    Info.Add("Power Level", powerLine.Circuit.PowerAmount().ToString());
                 }
                 else
                 {
