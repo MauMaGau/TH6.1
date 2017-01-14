@@ -138,10 +138,14 @@
 
                 if (IsOff() && HasPower)
                 {
+                    RemoveState("no-power");
+
                     On();
                 }
                 else if (IsOn() && !HasPower)
                 {
+                    AddState("no-power");
+
                     Off();
                 }
             }
@@ -175,6 +179,8 @@
         {
             UserDisabled = false;
 
+            RemoveState("user-disabled");
+
             On();
         }
 
@@ -182,27 +188,23 @@
         {
             UserDisabled = true;
 
+            AddState("user-disabled");
+
             Off();
         }
 
         public virtual void On()
         {
-            States.Remove("off");
-            States.Add("on");
-
-            SpriteValueMap[0, 0] = 1;
-            DrawOnNextTick(false);
+            RemoveState("off");
+            AddState("on");
 
             Enabled = true;
         }
 
         public virtual void Off()
         {
-            States.Remove("on");
-            States.Add("off");
-
-            SpriteValueMap[0, 0] = 2;
-            DrawOnNextTick(false);
+            RemoveState("on");
+            AddState("off");
 
             Enabled = false;
         }
@@ -302,6 +304,61 @@
                     }
                 }
             }
+        }
+
+        protected void AddState(string state)
+        {
+            if (!States.Contains(state))
+            {
+                States.Add(state);
+
+                UpdateIcon();
+            }
+        }
+
+        protected void RemoveState(string state)
+        {
+            States.Remove(state);
+
+            UpdateIcon();
+        }
+
+        protected void UpdateIcon()
+        {
+            if (States.Contains("needs-reset"))
+            {
+                SpriteValueMap[0, 0] = 6;
+                DrawOnNextTick(false);
+
+                return;
+            }
+
+            if (States.Contains("no-resource"))
+            {
+                SpriteValueMap[0, 0] = 4;
+                DrawOnNextTick(false);
+
+                return;
+            }
+
+            if (States.Contains("no-power"))
+            {
+                SpriteValueMap[0, 0] = 3;
+                DrawOnNextTick(false);
+
+                return;
+            }
+
+            if (States.Contains("user-disabled"))
+            {
+                SpriteValueMap[0, 0] = 2;
+                DrawOnNextTick(false);
+
+                return;
+            }
+
+            SpriteValueMap[0, 0] = 1;
+            DrawOnNextTick(false);
         }
 
         public void Offload()

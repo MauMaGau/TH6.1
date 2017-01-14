@@ -112,7 +112,7 @@
                 SpriteValueMap[0, 0] = 2;
                 DrawOnNextTick(false);
 
-                States.Add("needs-reset");
+                AddState("needs-reset");
             }
 
             Alarm = true;

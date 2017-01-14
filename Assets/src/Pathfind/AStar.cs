@@ -53,8 +53,6 @@
             //Debug.Log(safety);
 
             Path = getPath();
-
-            World.DebugField2 = Path;
         }
 
         private List<Vector2> getPath()

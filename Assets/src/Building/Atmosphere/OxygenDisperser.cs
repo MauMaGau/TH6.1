@@ -112,12 +112,18 @@
             audioSource.Play();
             audioSource.spatialBlend = 1;
 
-            if (!States.Contains("needs-reset"))
+
+            if (!Field.Contained && !States.Contains("needs-reset"))
             {
-                SpriteValueMap[0, 0] = 2;
+                SpriteValueMap[0, 0] = 6;
                 DrawOnNextTick(false);
 
-                States.Add("needs-reset");
+                AddState("needs-reset");
+            }
+
+            if (!HasResource)
+            {
+                AddState("no-resource");
             }
 
             Alarm = true;
@@ -129,9 +135,8 @@
 
             GameObject.Destroy(SoundGO);
 
-            SpriteValueMap[0, 0] = 1;
-
-            DrawOnNextTick(false);
+            RemoveState("no-resource");
+            RemoveState("needs-reset");
         }
 
         protected void FindOrCreateField()
@@ -166,14 +171,6 @@
             if (field == null)
             {
                 return;
-            }
-
-            if (States.Contains("needs-reset"))
-            {
-                SpriteValueMap[0, 0] = 1;
-                DrawOnNextTick(false);
-
-                States.Remove("needs-reset");
             }
         }
 

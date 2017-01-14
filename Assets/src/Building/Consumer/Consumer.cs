@@ -85,7 +85,16 @@
 
             if (Time.time > LastConsumeTime + ConsumeSpeed)
             {
-                Consume();
+                HasResource = Consume();
+
+                if (!HasResource)
+                {
+                    AddState("no-resource");
+                }
+                else
+                {
+                    RemoveState("no-resource");
+                }
             }
         }
 
@@ -107,7 +116,6 @@
 
             LastConsumeTime = Time.time;
 
-            HasResource = false;
             bool canConsume = true;
 
             foreach (Resource toConsume in ResourcesConsumedPerProcess)
@@ -170,8 +178,6 @@
             return canConsume;
         }
 
-        protected virtual void Consumed() {
-            HasResource = true;
-        }
+        protected virtual void Consumed() {}
     }
 }
