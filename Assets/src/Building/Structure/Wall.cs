@@ -39,6 +39,10 @@
 
             if (field != null)
             {
+                // Pathfind from nw to se
+                // if !path recreate nw
+                // create new se field
+                // split nw values to se values proportionally
                 RegisterObserver(field);
             }
 
