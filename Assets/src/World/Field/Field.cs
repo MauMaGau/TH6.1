@@ -191,6 +191,8 @@
 
         public void Equalize(Field otherField)
         {
+            Debug.Log("Equalizing");
+
             Dictionary<ResourceType, byte> currentValues = new Dictionary<ResourceType, byte>(Values);
 
             foreach (KeyValuePair<ResourceType, byte> kv in currentValues)
@@ -214,6 +216,7 @@
 
         public void Depressurise()
         {
+            Debug.Log("Despressurising");
             Dictionary<ResourceType, byte> currentValues = new Dictionary<ResourceType, byte>(Values);
 
             foreach (KeyValuePair<ResourceType, byte> kv in currentValues)

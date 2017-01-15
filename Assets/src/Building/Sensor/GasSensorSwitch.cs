@@ -7,8 +7,9 @@
     using Power;
     using UnityEngine;
     using World;
+    using Subscriber;
 
-    public class GasSensorSwitch : Building, IResourceSettable, INumberSettable
+    public class GasSensorSwitch : Building, IResourceSettable, INumberSettable, IFieldObserver
     {
         public static new string DisplayText = "Gas Sensor Switch";
         public static new bool IsMultiPlaceable { get { return false; } }
@@ -198,6 +199,16 @@
 
             SpriteValueMap[0, 0] = 2;
             DrawOnNextTick(false);
+        }
+
+        public void FieldCreated(Field field)
+        {
+            Field = field;
+        }
+
+        public void FieldDeleted(Field field)
+        {
+            Field = null;
         }
     }
 }

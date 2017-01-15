@@ -1,10 +1,10 @@
 ﻿namespace Mars.Building.Structure
 {
-    using UnityEngine;
-    using System.Collections;
-    using System;
     using World;
-    public class Door : Building
+    using Subscriber;
+    using System.Collections.Generic;
+
+    public class Door : Building, IWallPublisher
     {
         public static new string DisplayText = "Door";
         public static new bool IsMultiPlaceable { get { return false; } }
@@ -14,6 +14,8 @@
 
         protected Field NorthWestField;
         protected Field SouthEastField;
+
+        protected List<IWallObserver> Observers = new List<IWallObserver>();
 
         // Use this for initialization
         public Door(int x, int y) : base(x, y){}
@@ -27,6 +29,33 @@
             SpriteValueMap = new byte[1, 1] {
                 {1}
             };
+        }
+
+        public override void Built()
+        {
+            NorthWestField = World.GetField(PosX, PosY + 1);
+            SouthEastField = World.GetField(PosX, PosY - 1);
+
+            if (NorthWestField != null)
+            {
+                RegisterObserver(NorthWestField);
+            }
+
+            if (SouthEastField != null)
+            {
+                RegisterObserver(SouthEastField);
+            }
+
+            UpdateObservers();
+
+            base.Built();
+        }
+
+        public override void Removed()
+        {
+            UpdateObservers();
+
+            base.Removed();
         }
 
         public override void Update()
@@ -133,6 +162,32 @@
             }
 
             base.Draw();
+        }
+
+        public void RegisterObserver(IWallObserver observer)
+        {
+            if (!Observers.Contains(observer))
+            {
+                Observers.Add(observer);
+            }
+        }
+
+        public void UnsubscribeObserver(IWallObserver observer)
+        {
+            Observers.Remove(observer);
+        }
+
+        public void UpdateObservers()
+        {
+            foreach (IWallObserver observer in Observers)
+            {
+                UpdateObserver(observer);
+            }
+        }
+
+        public void UpdateObserver(IWallObserver observer)
+        {
+            observer.ObserverUpdate(this);
         }
     }
 }

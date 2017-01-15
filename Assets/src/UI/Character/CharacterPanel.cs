@@ -70,11 +70,11 @@
 
         public void Hide()
         {
-            ClearActionItems();
+            //ClearActionItems();
 
-            ClearInfoItems();
+            //ClearInfoItems();
 
-            ClearVitals();
+            //ClearVitals();
 
             gameObject.SetActive(false);
         }
