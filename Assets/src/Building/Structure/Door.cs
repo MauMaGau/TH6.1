@@ -8,12 +8,8 @@
     {
         public static new string DisplayText = "Door";
         public static new bool IsMultiPlaceable { get { return false; } }
-        protected bool Horizontal;
         protected bool IsOpen;
         protected bool HoldOpen;
-
-        protected Field NorthWestField;
-        protected Field SouthEastField;
 
         protected List<IWallObserver> Observers = new List<IWallObserver>();
 
@@ -33,17 +29,17 @@
 
         public override void Built()
         {
-            NorthWestField = World.GetField(PosX, PosY + 1);
-            SouthEastField = World.GetField(PosX, PosY - 1);
+            Field northWestField = NorthWestField();
+            Field southEastField = SouthEastField();
 
-            if (NorthWestField != null)
+            if (northWestField != null)
             {
-                RegisterObserver(NorthWestField);
+                RegisterObserver(northWestField);
             }
 
-            if (SouthEastField != null)
+            if (southEastField != null)
             {
-                RegisterObserver(SouthEastField);
+                RegisterObserver(southEastField);
             }
 
             UpdateObservers();
@@ -77,55 +73,49 @@
         {
             HoldOpen = true;
 
+            bool horizontal = Horizontal();
+
+            Field northWestField = NorthWestField();
+            Field southEastField = SouthEastField();
+
             if (!IsOpen)
             {
                 IsOpen = true;
 
                 DrawOnNextTick(false);
 
-                if (Horizontal)
+                if (southEastField == null)
                 {
-                    NorthWestField = World.GetField(PosX, PosY + 1);
-                    SouthEastField = World.GetField(PosX, PosY - 1);
-                }
-                else
-                {
-                    NorthWestField = World.GetField(PosX + 1, PosY);
-                    SouthEastField = World.GetField(PosX - 1, PosY);
-                }
+                    southEastField = new Field(PosX + (horizontal ? 0 : 1), PosY + (horizontal ? -1 : 0), World.AirBlockingTypes);
 
-                if (SouthEastField == null)
-                {
-                    SouthEastField = new Field(PosX + (Horizontal ? 0 : 1), PosY + (Horizontal ? -1 : 0), World.AirBlockingTypes);
-
-                    if (!SouthEastField.Contained)
+                    if (!southEastField.Contained)
                     {
-                        SouthEastField = null;
+                        southEastField = null;
                     }
                 }
 
-                if (NorthWestField == null)
+                if (northWestField == null)
                 {
-                    NorthWestField = new Field(PosX + (Horizontal ? 0 : 1), PosY + (Horizontal ? 1 : 0), World.AirBlockingTypes);
+                    northWestField = new Field(PosX + (horizontal ? 0 : -1), PosY + (horizontal ? 1 : 0), World.AirBlockingTypes);
 
-                    if (!NorthWestField.Contained)
+                    if (!northWestField.Contained)
                     {
-                        NorthWestField = null;
+                        northWestField = null;
                     }
                 }
             }
 
-            if (NorthWestField != null && SouthEastField != null)
+            if (northWestField != null && southEastField != null)
             {
-                NorthWestField.Equalize(SouthEastField);
+                northWestField.Equalize(southEastField);
             }
-            else if (NorthWestField == null)
+            else if (northWestField == null)
             {
-                SouthEastField.Depressurise();
+                southEastField.Depressurise();
             }
-            else if (SouthEastField == null)
+            else if (southEastField == null)
             {
-                NorthWestField.Depressurise();
+                northWestField.Depressurise();
             }
         }
 
@@ -140,24 +130,15 @@
         {
             if (!Deleted)
             {
-                int x = PosX;
-                int y = PosY;
-
-                bool r = World.IsWallConnecting(x + 1, y);
-                bool l = World.IsWallConnecting(x - 1, y);
-
-                if (r || l)
-                {
-                    Horizontal = true;
-                }
+                bool horizontal = Horizontal();
 
                 if (IsOpen)
                 {
-                    SpriteValueMap[0, 0] = (byte)(Horizontal ? 2 : 8);
+                    SpriteValueMap[0, 0] = (byte)(horizontal ? 2 : 8);
                 }
                 else
                 {
-                    SpriteValueMap[0, 0] = (byte)(Horizontal ? 1 : 7);
+                    SpriteValueMap[0, 0] = (byte)(horizontal ? 1 : 7);
                 }
             }
 

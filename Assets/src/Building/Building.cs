@@ -209,6 +209,50 @@
             Enabled = false;
         }
 
+        public bool Horizontal()
+        {
+            int x = PosX;
+            int y = PosY;
+
+            bool r = World.IsWallConnecting(x + 1, y);
+            bool l = World.IsWallConnecting(x - 1, y);
+
+            if (r || l)
+            {
+                return true;
+            }
+
+            return false;
+        }
+
+        public Field NorthWestField()
+        {
+            bool horizontal = Horizontal();
+
+            if (horizontal)
+            {
+                return World.GetField(PosX, PosY + 1);
+            }
+            else
+            {
+                return World.GetField(PosX + 1, PosY);
+            }
+        }
+
+        public Field SouthEastField()
+        {
+            bool horizontal = Horizontal();
+
+            if (horizontal)
+            {
+                return World.GetField(PosX, PosY - 1);
+            }
+            else
+            {
+                return World.GetField(PosX - 1, PosY);
+            }
+        }
+
         protected bool IsOn()
         {
             return States.Contains("on");

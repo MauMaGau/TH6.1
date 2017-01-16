@@ -7,7 +7,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
-
+    using Pathfind;
     public class Field : IFieldPublisher, IWallObserver
     {
         public Dictionary<ResourceType, byte> Values = new Dictionary<ResourceType, byte>();
@@ -36,17 +36,23 @@
 
             FieldObservers.Add(World);
 
+            Create(startX, startY);
+        }
+
+        public void Create(int startX, int startY)
+        {
             if (!Build(startX, startY))
             {
                 Delete();
-            } else
+            }
+            else
             {
                 Contained = true;
 
                 FieldCreated();
             }
         }
-        
+
         public byte ValueAmount(ResourceType type)
         {
             if (!Values.ContainsKey(type))
@@ -57,11 +63,21 @@
             return Values[type];
         }
 
+        public float ValuePerSquare(ResourceType type)
+        {
+            if (!ValuesPerSquare.ContainsKey(type))
+            {
+                return 0f;
+            }
+
+            return ValuesPerSquare[type];
+        }
+
         public float ValuePercent(ResourceType type)
         {
             if (!ValuesPerSquare.ContainsKey(type))
             {
-                return 0;
+                return 0f;
             }
 
             if (type == ResourceType.pressure)
@@ -130,6 +146,11 @@
             return take;
         }
 
+        public void SetValue(ResourceType type, byte amount)
+        {
+            Values[type] = amount;
+        }
+
         public bool IsBreathable()
         {
             if (ValuesPerSquare.ContainsKey(ResourceType.pressure) && ValuesPerSquare.ContainsKey(ResourceType.oxygen) && ValuesPerSquare[ResourceType.pressure] > 1)
@@ -189,28 +210,37 @@
             FieldDeleted();
         }
 
+        // TODO: This should be proportional to tile area of each field
         public void Equalize(Field otherField)
         {
             Debug.Log("Equalizing");
 
+            int totalArea = otherField.Members.Count() + Members.Count();
+            int thisPercentArea = (totalArea / Members.Count());
+            int otherPercentArea = (totalArea / otherField.Members.Count());
+
             Dictionary<ResourceType, byte> currentValues = new Dictionary<ResourceType, byte>(Values);
 
+            // Equalize all our resources...
             foreach (KeyValuePair<ResourceType, byte> kv in currentValues)
             {
-                if (otherField.ValueAmount(kv.Key) < ValueAmount(kv.Key) - 1)
-                {
-                    otherField.AddValue(kv.Key, TakeValue(kv.Key, 1));
-                }
+                float totalValuesPerSquare = ValuePerSquare(kv.Key) + otherField.ValuePerSquare(kv.Key);
+
+                otherField.SetValue(kv.Key, (byte)(otherPercentArea * totalValuesPerSquare));
+
+                SetValue(kv.Key, (byte)(thisPercentArea * totalValuesPerSquare));
             }
 
             currentValues = new Dictionary<ResourceType, byte>(otherField.Values);
 
+            // Equalize all their resources
             foreach (KeyValuePair<ResourceType, byte> kv in currentValues)
             {
-                if (ValueAmount(kv.Key) < otherField.ValueAmount(kv.Key) - 1)
-                {
-                    AddValue(kv.Key, otherField.TakeValue(kv.Key, 1));
-                }
+                float totalValuesPerSquare = ValuePerSquare(kv.Key) + otherField.ValuePerSquare(kv.Key);
+
+                otherField.SetValue(kv.Key, (byte)(otherPercentArea * totalValuesPerSquare));
+
+                SetValue(kv.Key, (byte)(thisPercentArea * totalValuesPerSquare));
             }
         }
 
@@ -444,7 +474,49 @@
          */
         public void ObserverUpdate(Building building)
         {
-            Delete();
+            Field nwf = building.NorthWestField();
+            Field sef = building.SouthEastField();
+            bool horizontal = building.Horizontal();
+
+            int nwX = building.PosX + (horizontal ? 0 : -1);
+            int nwY = building.PosY + (horizontal ? 1 : 0);
+            int seX = building.PosX + (horizontal ? 0 : 1);
+            int seY = building.PosY + (horizontal ? -1 : 0);
+
+            // If not surrounded by fields then recreate this field
+            if (nwf == null)
+            {
+                Create(nwX, nwY);
+
+                return;
+            }
+
+            if (sef == null)
+            {
+                Create(seX, seY);
+
+                return;
+            }
+
+            // Pathfind from nw to se
+            AStar pathfinder = new AStar(nwX, nwY, seX, seY);
+
+            List<Vector2> path = pathfinder.Path;
+
+            // if !path recreate nw
+            if (path == null)
+            {
+                // nwf and sef are seperated
+                // create new se field
+                sef = new Field(seX, seY, World.AirBlockingTypes);
+                // split nw values to se values proportionally
+                nwf.Equalize(sef);
+            }
+            else
+            {
+                // nwf and sef are still connected
+                Create(seX, seY);
+            }
         }
 
         public void SubscribeToWalls()
