@@ -42,16 +42,16 @@
                 RegisterObserver(field);
             }
 
-            UpdateObservers();
-
             base.Built();
+
+            UpdateObservers();
         }
 
         public override void Removed()
         {
-            UpdateObservers();
-
             base.Removed();
+
+            UpdateObservers();
         }
 
         public override void Draw()

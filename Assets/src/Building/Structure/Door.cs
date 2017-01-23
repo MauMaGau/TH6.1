@@ -105,7 +105,7 @@
                 }
             }
 
-            if (northWestField != null && southEastField != null)
+            if (northWestField != null && southEastField != null && northWestField != southEastField)
             {
                 northWestField.Equalize(southEastField);
             }

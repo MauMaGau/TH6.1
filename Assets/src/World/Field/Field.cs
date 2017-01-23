@@ -499,18 +499,25 @@
             }
 
             // Pathfind from nw to se
-            AStar pathfinder = new AStar(nwX, nwY, seX, seY);
+            AStar pathfinder = new AStar(nwX, nwY, seX, seY, false);
 
             List<Vector2> path = pathfinder.Path;
 
+            Debug.Log("Path null: " + path != null);
+
             // if !path recreate nw
-            if (path == null)
+            if (path != null)
             {
                 // nwf and sef are seperated
                 // create new se field
                 sef = new Field(seX, seY, World.AirBlockingTypes);
+
+                // Update nwf
+                Create(nwX, nwY);
+                
                 // split nw values to se values proportionally
                 nwf.Equalize(sef);
+
             }
             else
             {

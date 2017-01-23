@@ -46,8 +46,6 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-     <Compile Include="Assets\Pathfind\AStar.cs" />
-     <Compile Include="Assets\Pathfind\Waypoint.cs" />
      <Compile Include="Assets\src\Building\Atmosphere\AirAlarm.cs" />
      <Compile Include="Assets\src\Building\Atmosphere\CarbonScrubber.cs" />
      <Compile Include="Assets\src\Building\Atmosphere\NitrogenDisperser.cs" />
@@ -110,6 +108,8 @@
      <Compile Include="Assets\src\Items\Resource\Resource.cs" />
      <Compile Include="Assets\src\Items\Wearable\AWearble.cs" />
      <Compile Include="Assets\src\Items\Wearable\Airtank.cs" />
+     <Compile Include="Assets\src\Pathfind\AStar.cs" />
+     <Compile Include="Assets\src\Pathfind\Waypoint.cs" />
      <Compile Include="Assets\src\Subscriber\IFieldObserver.cs" />
      <Compile Include="Assets\src\Subscriber\IFieldPublisher.cs" />
      <Compile Include="Assets\src\Subscriber\IPublisher.cs" />

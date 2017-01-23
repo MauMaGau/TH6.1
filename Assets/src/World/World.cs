@@ -871,7 +871,10 @@
 
         public void FieldCreated(Field field)
         {
-            Fields.Add(field.Bounds, field);
+            if (!Fields.ContainsValue(field))
+            {
+                Fields.Add(field.Bounds, field);
+            }
 
             //foreach (Vector2 pos in field.Boundary)
             //{

@@ -11,15 +11,16 @@
         protected World World;
         protected List<Waypoint> Open;
         protected Dictionary<Vector2, Waypoint> Closed;
+        protected Waypoint Start;
         protected Waypoint End;
 
-        public AStar(int startX, int startY, int endX, int endY)
+        public AStar(int startX, int startY, int endX, int endY, bool allowAir = true)
         {
             World = GameObject.Find("Mars").GetComponent<World>();
             Open = new List<Waypoint>();
             Closed = new Dictionary<Vector2, Waypoint>();
 
-            Waypoint Start = new Waypoint(startX, startY);
+            Start = new Waypoint(startX, startY);
             End = new Waypoint(endX, endY);
             
             if (Start.Equals(End))
@@ -40,7 +41,7 @@
 
                 Open.RemoveAt(bestOpen);
 
-                if (CheckNeighbours(current))
+                if (CheckNeighbours(current, allowAir))
                 {
                     break;
                 }
@@ -68,14 +69,19 @@
 
                 t = t.parent;
             }
-
+            Debug.Log(path.Count);
+            if (path.Count < 1)
+            {
+                return null;
+            }
+            
             path.Reverse();
 
             return path;
         }
 
         // home is the current tile we're checking
-        private bool CheckNeighbours(Waypoint home)
+        private bool CheckNeighbours(Waypoint home, bool allowAir = true)
         {
             // Create and check each neighbour (x, y, g)
             foreach (Vector3 neighbour in Neighbours(home))
@@ -101,10 +107,20 @@
                     continue;
                 }
 
-                // If neighbour is unwalkable or out of bounds, ignore it
-                if (!World.CanWalk((int)neighbour.x, (int)neighbour.y))
+                // If neighbour is unwalkable `or out of bounds, ignore it
+                if (allowAir)
                 {
-                    continue;
+                    if (!World.CanWalk((int)neighbour.x, (int)neighbour.y))
+                    {
+                        continue;
+                    }
+                }
+                else
+                {
+                    if (World.IsBlockingAir((int)neighbour.x, (int)neighbour.y))
+                    {
+                        continue;
+                    }
                 }
 
                 // If neighbour is on open list, if new F is lower than neighbour F, add home as parent and set new F
