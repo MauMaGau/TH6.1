@@ -51,6 +51,23 @@
             }
         }
 
+        public void MergeValues(Field field)
+        {
+            foreach(KeyValuePair<ResourceType, float> kv in field.Values)
+            {
+                if (!Values.ContainsKey(kv.Key))
+                {
+                    Values.Add(kv.Key, kv.Value);
+                }
+                else
+                {
+                    Values[kv.Key] += kv.Value;
+                }
+            }
+
+            UpdatePressure();
+        }
+
         public float ValueAmount(ResourceType type)
         {
             if (!Values.ContainsKey(type))
@@ -445,6 +462,11 @@
 
         public void FieldCreated()
         {
+            if (FieldObservers == null)
+            {
+                return;
+            }
+
             foreach (IFieldObserver observer in FieldObservers)
             {
                 observer.FieldCreated(this);
@@ -453,13 +475,14 @@
 
         public void FieldDeleted()
         {
-            int i = 0;
+            if (FieldObservers == null)
+            {
+                return;
+            }
 
             foreach (IFieldObserver observer in FieldObservers)
             {
                 observer.FieldDeleted(this);
-
-                i++;
             }
         }
 
@@ -507,17 +530,22 @@
             int seX = building.PosX + (horizontal ? 0 : 1);
             int seY = building.PosY + (horizontal ? -1 : 0);
 
-            // If not surrounded by fields then recreate this field
+            if (nwf == null && sef == null)
+            {
+                Debug.LogError("Why are they both null - where's this field?!");
+            }
+
+            // If not surrounded by fields then recreate this field and we're done
             if (nwf == null)
             {
-                Create(nwX, nwY);
+                sef.Create(nwX, nwY);
 
                 return;
             }
 
             if (sef == null)
             {
-                Create(seX, seY);
+                nwf.Create(seX, seY);
 
                 return;
             }
@@ -531,11 +559,18 @@
             if (path.Count < 1)
             {
                 // nwf and sef are seperated
-                // create new se field
-                sef = new Field(seX, seY, World.AirBlockingTypes);
+                if (nwf == sef)
+                {
+                    // create new se field
+                    sef = new Field(seX, seY, World.AirBlockingTypes);
+                }
+                else
+                {
+                    sef.Create(seX, seY);
+                }
 
                 // Update nwf
-                Create(nwX, nwY);
+                nwf.Create(nwX, nwY);
                 
                 // split nw values to se values proportionally
                 nwf.Equalize(sef);
@@ -544,12 +579,15 @@
             else
             {
                 // nwf and sef are still connected
-                if (nwf != sef)
+                if (!nwf.Equals(sef))
                 {
+                    // If they're two different fields merge and delete one
+                    nwf.MergeValues(sef);
+
                     sef.Delete();
                 }
 
-                Create(nwX, nwY);
+                nwf.Create(nwX, nwY);
             }
         }
 

@@ -889,7 +889,22 @@
 
         public void FieldDeleted(Field field)
         {
-            Fields.Remove(field.Bounds);
+            Vector2[] key = null;
+
+            foreach (KeyValuePair<Vector2[], Field> kv1 in Fields)
+            {
+                if (kv1.Value.Equals(field))
+                {
+                    key = kv1.Key;
+
+                    break;
+                }
+            }
+
+            if (key != null)
+            {
+                Fields.Remove(key);
+            }
 
             foreach (Vector2 pos in field.Boundary)
             {

@@ -109,11 +109,11 @@
             {
                 northWestField.Equalize(southEastField);
             }
-            else if (northWestField == null)
+            else if (northWestField == null && southEastField != null)
             {
                 southEastField.Depressurise();
             }
-            else if (southEastField == null)
+            else if (southEastField == null && northWestField != null)
             {
                 northWestField.Depressurise();
             }
