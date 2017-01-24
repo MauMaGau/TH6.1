@@ -42,16 +42,16 @@
                 RegisterObserver(southEastField);
             }
 
-            UpdateObservers();
-
             base.Built();
+
+            UpdateObservers();
         }
 
         public override void Removed()
         {
-            UpdateObservers();
-
             base.Removed();
+
+            UpdateObservers();
         }
 
         public override void Update()
@@ -160,7 +160,7 @@
 
         public void UpdateObservers()
         {
-            foreach (IWallObserver observer in Observers)
+            foreach (IWallObserver observer in new List<IWallObserver>(Observers))
             {
                 UpdateObserver(observer);
             }

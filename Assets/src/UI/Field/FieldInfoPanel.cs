@@ -60,7 +60,7 @@
 
                 if (kv.Key == ResourceType.pressure)
                 {
-                    Amounts[kv.Key].text = kv.Value.ToString();
+                    Amounts[kv.Key].text = kv.Value > 0 ? kv.Value.ToString() : "0";
 
                     if (kv.Value < 1 || kv.Value > 2)
                     {
@@ -71,7 +71,7 @@
                         Amounts[kv.Key].color = Color.green;
                     }
                 }
-                else if (field.ValuesPerSquare.ContainsKey(ResourceType.pressure))
+                else if (kv.Value > 0)
                 {
                     Amounts[kv.Key].text = field.ValuePercent(kv.Key).ToString() + "%";
                 }

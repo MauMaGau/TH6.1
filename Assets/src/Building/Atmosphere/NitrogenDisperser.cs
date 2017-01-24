@@ -163,6 +163,8 @@
                 return;
             }
 
+            Field = field;
+
             if (States.Contains("needs-reset"))
             {
                 SpriteValueMap[0, 0] = 1;

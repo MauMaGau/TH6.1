@@ -10,7 +10,7 @@
     using Pathfind;
     public class Field : IFieldPublisher, IWallObserver
     {
-        public Dictionary<ResourceType, byte> Values = new Dictionary<ResourceType, byte>();
+        public Dictionary<ResourceType, float> Values = new Dictionary<ResourceType, float>();
         public Dictionary<ResourceType, float> ValuesPerSquare = new Dictionary<ResourceType, float>();
         public List<Vector2> Boundary;
         public List<Vector2> Members;
@@ -21,7 +21,7 @@
         protected Dictionary<Vector2, List<int>> PartiallyChecked;
         protected World World;
         protected List<Chunk> Chunks;
-        protected List<IFieldObserver> FieldObservers = new List<IFieldObserver>();
+        protected List<IFieldObserver> FieldObservers;
         protected byte[] EdgeTypes;
 
         protected Vector2 CurrentTile;
@@ -33,8 +33,6 @@
             EdgeTypes = edgeTypes;
 
             World = GameObject.Find("Mars").GetComponent<World>();
-
-            FieldObservers.Add(World);
 
             Create(startX, startY);
         }
@@ -53,7 +51,7 @@
             }
         }
 
-        public byte ValueAmount(ResourceType type)
+        public float ValueAmount(ResourceType type)
         {
             if (!Values.ContainsKey(type))
             {
@@ -88,9 +86,9 @@
             return ((ValuesPerSquare[type] / ValuesPerSquare[ResourceType.pressure]) * 100);
         }
 
-        public int AddValue(ResourceType type, byte amount)
+        public float AddValue(ResourceType type, float amount)
         {
-            byte leftover = 0;
+            float leftover = 0;
 
             if (!Values.ContainsKey(type))
             {
@@ -110,16 +108,16 @@
                 Values[type] = 255;
             }
 
-            ValuesPerSquare[type] = (float)Values[type] / MembersCount;
+            ValuesPerSquare[type] = Values[type] / MembersCount;
 
             UpdatePressure();
 
             return leftover;
         }
 
-        public byte TakeValue(ResourceType type, byte amount)
+        public float TakeValue(ResourceType type, byte amount)
         {
-            byte take = 0;
+            float take = 0;
 
             if (!Values.ContainsKey(type))
             {
@@ -139,16 +137,25 @@
                 Values[type] = 0;
             }
 
-            ValuesPerSquare[type] = (float)Values[type] / MembersCount;
+            ValuesPerSquare[type] = Values[type] / MembersCount;
 
             UpdatePressure();
 
             return take;
         }
 
-        public void SetValue(ResourceType type, byte amount)
+        public void SetValue(ResourceType type, float amount)
         {
-            Values[type] = amount;
+            if (!Values.ContainsKey(type))
+            {
+                Values.Add(type, amount);
+            }
+            else
+            {
+                Values[type] = amount;
+            }
+
+            ValuesPerSquare[type] = Values[type] / MembersCount;
         }
 
         public bool IsBreathable()
@@ -215,41 +222,54 @@
         {
             Debug.Log("Equalizing");
 
-            int totalArea = otherField.Members.Count() + Members.Count();
-            int thisPercentArea = (totalArea / Members.Count());
-            int otherPercentArea = (totalArea / otherField.Members.Count());
+            if (otherField == this)
+            {
+                Debug.LogError("Same field");
+            }
 
-            Dictionary<ResourceType, byte> currentValues = new Dictionary<ResourceType, byte>(Values);
+            int thisArea = Members.Count();
+            int otherArea = otherField.Members.Count();
+
+            Dictionary<ResourceType, float> currentValues = new Dictionary<ResourceType, float>(Values);
+
+            foreach (KeyValuePair<ResourceType, float> kv in otherField.Values)
+            {
+                if (!currentValues.ContainsKey(kv.Key))
+                {
+                    currentValues.Add(kv.Key, kv.Value);
+                }
+                else
+                {
+                    currentValues[kv.Key] += kv.Value;
+                }
+            }
 
             // Equalize all our resources...
-            foreach (KeyValuePair<ResourceType, byte> kv in currentValues)
+            foreach (KeyValuePair<ResourceType, float> kv in currentValues)
             {
-                float totalValuesPerSquare = ValuePerSquare(kv.Key) + otherField.ValuePerSquare(kv.Key);
+                if (kv.Key == ResourceType.pressure)
+                {
+                    continue;
+                }
 
-                otherField.SetValue(kv.Key, (byte)(otherPercentArea * totalValuesPerSquare));
+                float totalValuePerSquare = kv.Value / (thisArea + otherArea);
 
-                SetValue(kv.Key, (byte)(thisPercentArea * totalValuesPerSquare));
+                otherField.SetValue(kv.Key, otherArea * totalValuePerSquare);
+
+                SetValue(kv.Key, thisArea * totalValuePerSquare);
             }
 
-            currentValues = new Dictionary<ResourceType, byte>(otherField.Values);
 
-            // Equalize all their resources
-            foreach (KeyValuePair<ResourceType, byte> kv in currentValues)
-            {
-                float totalValuesPerSquare = ValuePerSquare(kv.Key) + otherField.ValuePerSquare(kv.Key);
-
-                otherField.SetValue(kv.Key, (byte)(otherPercentArea * totalValuesPerSquare));
-
-                SetValue(kv.Key, (byte)(thisPercentArea * totalValuesPerSquare));
-            }
+            UpdatePressure();
+            otherField.UpdatePressure();
         }
 
         public void Depressurise()
         {
             Debug.Log("Despressurising");
-            Dictionary<ResourceType, byte> currentValues = new Dictionary<ResourceType, byte>(Values);
+            Dictionary<ResourceType, float> currentValues = new Dictionary<ResourceType, float>(Values);
 
-            foreach (KeyValuePair<ResourceType, byte> kv in currentValues)
+            foreach (KeyValuePair<ResourceType, float> kv in currentValues)
             {
                 TakeValue(kv.Key, 1);
             }
@@ -389,6 +409,10 @@
 
         public void AddObservers()
         {
+            FieldObservers = new List<IFieldObserver>();
+
+            FieldObservers.Add(World);
+
             foreach (Chunk chunk in Chunks)
             {
                 foreach (KeyValuePair<Vector2, Building> building in chunk.Buildings)
@@ -503,10 +527,8 @@
 
             List<Vector2> path = pathfinder.Path;
 
-            Debug.Log("Path null: " + path != null);
-
             // if !path recreate nw
-            if (path != null)
+            if (path.Count < 1)
             {
                 // nwf and sef are seperated
                 // create new se field
@@ -522,7 +544,12 @@
             else
             {
                 // nwf and sef are still connected
-                Create(seX, seY);
+                if (nwf != sef)
+                {
+                    sef.Delete();
+                }
+
+                Create(nwX, nwY);
             }
         }
 

@@ -69,12 +69,7 @@
 
                 t = t.parent;
             }
-            Debug.Log(path.Count);
-            if (path.Count < 1)
-            {
-                return null;
-            }
-            
+                        
             path.Reverse();
 
             return path;
