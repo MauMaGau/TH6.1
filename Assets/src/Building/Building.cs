@@ -235,7 +235,7 @@
             }
             else
             {
-                return World.GetField(PosX + 1, PosY);
+                return World.GetField(PosX - 1, PosY);
             }
         }
 
@@ -249,7 +249,7 @@
             }
             else
             {
-                return World.GetField(PosX - 1, PosY);
+                return World.GetField(PosX + 1, PosY);
             }
         }
 
