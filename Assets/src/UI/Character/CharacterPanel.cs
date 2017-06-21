@@ -2,6 +2,7 @@
 {
     using Building.Action;
     using Mars.Character;
+    using Mars.Character.Stat;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -52,11 +53,20 @@
             UpdateActionPanel();
 
             UpdateInfoPanel();
+
+            UpdateVitals();
         }
 
         public void SetCharacter(Character character)
         {
             Character = character;
+
+            ClearVitals();
+
+            foreach (KeyValuePair<Type, AStat> kv in Character.Stats)
+            {
+                AddVital(kv.Value.Label, kv.Value);
+            }
         }
 
         public void Show()
@@ -79,18 +89,21 @@
             gameObject.SetActive(false);
         }
 
-        public GameObject AddVital(string label, Vital vital)
+        protected GameObject AddVital(string label, AStat stat)
         {
+            GameObject vitalGO = GameObject.Instantiate(VitalPrefab, VitalPanel.transform) as GameObject;
+
+            Vital vital = new Vital(stat, vitalGO);
             Vitals.Add(vital);
 
-            //VitalPanel.transform.GetComponent<RectTransform>().sizeDelta = new Vector2(1, 0.3f * Vitals.Count);
-
-            GameObject vitalGO = GameObject.Instantiate(VitalPrefab, VitalPanel.transform) as GameObject;
+            VitalPanel.transform.GetComponent<RectTransform>().sizeDelta = new Vector2(1, 0.3f * Vitals.Count);
 
             vitalGO.transform.localPosition = new Vector2(0, 0);
             vitalGO.transform.localScale = new Vector3(1, 1, 1);
 
             vitalGO.transform.Find("Label").GetComponent<Text>().text = label;
+
+            vital.GO = vitalGO;
 
             return vitalGO;
         }
@@ -214,6 +227,14 @@
             InfoRows.Add(keyText, valText);
 
             return GO;
+        }
+
+        protected void UpdateVitals()
+        {
+            foreach (Vital vital in Vitals)
+            {
+                vital.Update();
+            }
         }
     }
 }

@@ -1,37 +1,41 @@
 ﻿namespace Mars.UI.Character
 {
+    using Mars.Character.Stat;
     using UnityEngine;
     using UnityEngine.UI;
 
     public class Vital
     {
-        protected GameObject GO;
+        public GameObject GO;
+        protected AStat Stat;
         protected float Value;
         protected Image VitalImage;
 
-        public Vital(string label)
+        public Vital(AStat stat, GameObject go)
         {
             CharacterPanel CharacterPanel = GameObject.Find("Canvas").GetComponent<UICanvas>().CharacterPanel;
 
-            GO = CharacterPanel.AddVital(label, this);
+            Stat = stat;
+
+            GO = go;
 
             VitalImage = GO.transform.Find("Bar").GetComponent<Image>();
         }
 
-        public void Update(float value)
+        public void Update()
         {
             if (GO == null || GO.activeSelf == false)
             {
                 return;
             }
 
-            Value = value;
-            VitalImage.fillAmount = value / 100;
+            Value = Stat.Value;
+            VitalImage.fillAmount = Value / 100;
 
-            if (value < 25)
+            if (Value < 25)
             {
                 VitalImage.color = Color.red;
-            } else if (value < 50)
+            } else if (Value < 50)
             {
                 VitalImage.color = Color.yellow;
             }

@@ -1,6 +1,7 @@
 ﻿namespace Mars.Item.Wearable
 {
     using Mars.Character;
+    using Mars.Character.Stat;
     using System;
     using System.Collections.Generic;
     using System.Linq;
@@ -9,9 +10,8 @@
     using UnityEngine;
     public class Airtank : AWearable
     {
-        protected int MaxAir = 10;
+        protected int MaxAir = 200;
         protected float CurrentAir = 100;
-        protected Vital Vital;
 
         public Airtank() : base()
         {
@@ -22,33 +22,24 @@
 
         public override void Update()
         {
-            if (!Character.CanBreathe && Time.time > Character.LastBreath + Character.BreathingRate)
+            if (CurrentAir < 1)
             {
-                if (CurrentAir < 1)
-                {
-                    Character.CanBreathe = false;
-                }
-                else
-                {
-                    Character.LastBreath = Time.time;
-
-                    Character.CanBreathe = true;
-
-                    CurrentAir -= 1;
-                }
+                return;
             }
 
-            Vital.Update(CurrentAir);
+            Respiration Respiration = Character.Stats[typeof(Respiration)] as Respiration;
+
+            if (Respiration.Value < 99)
+            {
+                CurrentAir -= Respiration.ChangePerTick;
+                Respiration.Value = 100;
+            }
 
             base.Update();
         }
 
         public override void Don(Character character)
         {
-            Vital = new Vital("O2");
-
-            character.CanBreathe = true;
-
             base.Don(character);
         }
     }

@@ -15,9 +15,8 @@
             World.RemoveItem(this);
 
             Character = character;
-
-            //character.AddWearable(this);
         }
+
         public virtual void Doff(int posX, int posY)
         {
             PosX = posX;

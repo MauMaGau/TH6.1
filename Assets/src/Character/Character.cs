@@ -3,6 +3,8 @@
     using Mars.World;
     using Mars.Building.Structure;
     using Mars.Character.Action;
+    using Mars.Character.Stat;
+    using Mars.UI.Character;
     using UnityEngine;
     using System.Collections;
     using System.Collections.Generic;
@@ -13,7 +15,8 @@
     using Item;
     public class Character : MonoBehaviour
     {
-        public int MoveSpeed;
+        public Dictionary<Type, AStat> Stats = new Dictionary<Type, AStat>();
+        public Dictionary<Type, Vital> Vitals = new Dictionary<Type, Vital>();
         public Component.CharacterController CharacterController;
         public List<Type> CharacterActionTypes = new List<Type>();
 
@@ -26,7 +29,6 @@
 
         public int BreathingRate = 10;
         public float LastBreath;
-        public bool CanBreathe = true;
 
         // Use this for initialization
         void Start()
@@ -41,44 +43,32 @@
             {
                 typeof(Move),
             };
+
+            // Add default stats
+            Stats.Add(typeof(Hunger), new Hunger());
+            Stats.Add(typeof(Speed), new Speed());
+            Stats.Add(typeof(Respiration), new Respiration());
         }
 
         // Update is called once per frame
         void Update()
         {
-            if (Actions.Count > 0)
-            {
-                if (Actions.First().Started)
-                {
-                    if (Actions.First().Run())
-                    {
-                        Actions.RemoveAt(0);
-                    }
-                }
-                else
-                {
-                    Actions.First().Start();
-                }
-            }
+            RunActions();
 
-            if (World.IsDoor((int)transform.position.x, (int)transform.position.y))
-            {
-                Door door = World.GetBuilding((int)transform.position.x, (int)transform.position.y) as Door;
+            UpdateStats();
 
-                door.Open();
-            }
+            AutoOpenDoor();
 
-            Breathe();
+            BreatheInField();
 
-            foreach (AWearable wearable in Wearables)
-            {
-                wearable.Update();
-            }
+            UpdateWearables();
 
-            if (!CanBreathe)
+            if (Stats[typeof(Respiration)].Value < 1)
             {
                 NoAir();
             }
+
+            UpdateVitals();
         }
 
         public void AddAction(Action.AAction action)
@@ -139,7 +129,7 @@
             CarriedItemGO.SetActive(false);
         }
 
-        public void Breathe()
+        public void BreatheInField()
         {
             if (Time.time < LastBreath + BreathingRate)
             {
@@ -150,15 +140,11 @@
 
             if (field == null)
             {
-                CanBreathe = false;
-
                 return;
             }
 
             if (!field.IsBreathable())
             {
-                CanBreathe = false;
-
                 return;
             }
             Debug.Log("Breathe");
@@ -167,7 +153,7 @@
             field.TakeValue(ResourceType.oxygen, 1);
             field.AddValue(ResourceType.carbondioxide, 1);
 
-            CanBreathe = true;
+            Stats[typeof(Respiration)].Value += 1;
         }
 
         public void LowAir()
@@ -185,6 +171,55 @@
             Info.Clear();
 
             return Info;
+        }
+
+        protected void RunActions()
+        {
+            if (Actions.Count > 0)
+            {
+                if (Actions.First().Started)
+                {
+                    if (Actions.First().Run())
+                    {
+                        Actions.RemoveAt(0);
+                    }
+                }
+                else
+                {
+                    Actions.First().Start();
+                }
+            }
+        }
+
+        protected void UpdateStats()
+        {
+            foreach (KeyValuePair<Type, AStat> kv in Stats)
+            {
+                kv.Value.Update();
+            }
+        }
+
+        protected void UpdateWearables()
+        {
+            foreach (AWearable wearable in Wearables)
+            {
+                wearable.Update();
+            }
+        }
+
+        protected void AutoOpenDoor()
+        {
+            if (World.IsDoor((int)transform.position.x, (int)transform.position.y))
+            {
+                Door door = World.GetBuilding((int)transform.position.x, (int)transform.position.y) as Door;
+
+                door.Open();
+            }
+        }
+
+        protected void UpdateVitals()
+        {
+
         }
     }
 }
