@@ -20,18 +20,18 @@
             Value = value;
         }
 
-        public void Update()
+        public virtual void Update()
         {
             Value += ChangePerTick;
 
-            if (Value > 100)
+            if (Value > 100f)
             {
-                Value = 100;
+                Value = 100f;
             }
 
-            if (Value < 0)
+            if (Value < 0f)
             {
-                Value = 0;
+                Value = 0f;
             }
         }
     }

@@ -8,11 +8,15 @@
     using System.Linq;
     using System.Text;
     using UnityEngine;
-    public class SeekAir : Behaviour
+    public class SeekAir : ABehaviour
     {
 
         public SeekAir(Character character) : base(character)
         {
+            if (character.CurrentBehaviour != null && character.CurrentBehaviour.GetType() == this.GetType() && !System.Object.ReferenceEquals(character.CurrentBehaviour, this))
+            {
+                return;
+            }
             World World = GameObject.Find("Mars").GetComponent<World>();
 
             Vector2? nearestAirN = World.NearestAir((int)character.transform.position.x, (int)character.transform.position.y);
@@ -27,8 +31,21 @@
 
             Vector2 nearestAir = nearestAirN.GetValueOrDefault();
 
-            float distanceAir = Mathf.Sqrt(Mathf.Pow(nearestAir.x - character.transform.position.x, 2) + Mathf.Pow(nearestAir.y - character.transform.position.y, 2));
-            float distanceAirtank = Mathf.Sqrt(Mathf.Pow(nearestAirtank.PosX - character.transform.position.x, 2) + Mathf.Pow(nearestAirtank.PosY - character.transform.position.y, 2));
+            float distanceAir = 10000;
+            float distanceAirtank = 10000;
+
+            if (nearestAir != null)
+            {
+                distanceAir = Mathf.Sqrt(Mathf.Pow(nearestAir.x - character.transform.position.x, 2) + Mathf.Pow(nearestAir.y - character.transform.position.y, 2));
+
+            }
+
+            if (nearestAirtank != null)
+            {
+                distanceAirtank = Mathf.Sqrt(Mathf.Pow(nearestAirtank.PosX - character.transform.position.x, 2) + Mathf.Pow(nearestAirtank.PosY - character.transform.position.y, 2));
+            }
+
+            character.CancelAllActions();
 
             if (distanceAir < distanceAirtank)
             {
@@ -36,7 +53,9 @@
                     character,
                     (int)nearestAir.x,
                     (int)nearestAir.y,
-                    null
+                    new Callback(BehaviourEnded),
+                    new Callback(BehaviourEnded),
+                    World.HasAir
                 ));
             } else
             {
@@ -44,11 +63,26 @@
                     character,
                     nearestAirtank,
                     nearestAirtank.PosX,
-                    nearestAirtank.PosY
+                    nearestAirtank.PosY,
+                    new Callback(BehaviourEnded),
+                    new Callback(BehaviourEnded)
                 ));
             }
 
-            
+            BehaviourStarted();
+        }
+
+        protected override void BehaviourStarted()
+        {
+            Character.CurrentBehaviour = this;
+        }
+
+        protected override void BehaviourEnded()
+        {
+            if (System.Object.ReferenceEquals(Character.CurrentBehaviour, this))
+            {
+                Character.CurrentBehaviour = null;
+            }
         }
     }
 }

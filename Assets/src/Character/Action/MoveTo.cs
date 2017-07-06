@@ -2,27 +2,32 @@
 {
     using Pathfind;
     using Mars.Character.Component;
+    using Mars.UI.Helper;
     using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
     using UnityEngine;
+
     class MoveTo : AAction
     {
         protected int EndX;
         protected int EndY;
         protected List<Vector2> Path;
-        protected Callback DoOnComplete;
         protected bool WaitOne = true;
+        protected Path UIPath;
+        protected Mars.Pathfind.AStar.Callback Condition;
 
-        public MoveTo(Character character, int endX, int endY, Callback doOnComplete) : base ((int)character.transform.position.x, (int)character.transform.position.y)
+        public MoveTo(Character character, int endX, int endY, Callback doOnComplete, Callback doOnCancel, Mars.Pathfind.AStar.Callback condition = null) : base ((int)character.transform.position.x, (int)character.transform.position.y, doOnComplete, doOnCancel)
         {
+            Character = character;
             EndX = endX;
             EndY = endY;
-
             DoOnComplete = doOnComplete;
+            DoOnCancel = doOnCancel;
+            Condition = condition;
 
-            Character = character;
+
         }
 
         public override bool Run()
@@ -31,9 +36,11 @@
 
             if (Path == null && !WaitOne)
             {
-                AStar pathfinder = new AStar((int)Character.transform.position.x, (int)Character.transform.position.y, EndX, EndY);
+                AStar pathfinder = new AStar((int)Character.transform.position.x, (int)Character.transform.position.y, EndX, EndY, true, Condition);
 
                 Path = pathfinder.Path;
+
+                UIPath = new Path(Path.ToArray());
             }
 
             if (WaitOne)
@@ -59,6 +66,11 @@
                     DoOnComplete();
                 }
 
+                if (UIPath != null)
+                {
+                    UIPath.Destroy();
+                }
+
                 return true;
             }
 
@@ -69,10 +81,27 @@
                 if(Character.CharacterController.MoveTo((int)destx.x, (int)destx.y))
                 {
                     Path.RemoveAt(0);
+
+                    if (UIPath != null)
+                    {
+                        UIPath.Destroy();
+                    }
+
+                    UIPath = new Path(Path.ToArray());
                 }
             }
 
             return false;
+        }
+
+        public override void Cancel()
+        {
+            if (UIPath != null)
+            {
+                UIPath.Destroy();
+            }
+
+            base.Cancel();
         }
     }
 }

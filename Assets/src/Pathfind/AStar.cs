@@ -4,18 +4,23 @@
     using UnityEngine;
     using System.Collections;
     using System.Collections.Generic;
+
     public class AStar
     {
         public List<Vector2> Path = new List<Vector2>();
+        public delegate bool Callback(int x, int y);
 
         protected World World;
         protected List<Waypoint> Open;
         protected Dictionary<Vector2, Waypoint> Closed;
         protected Waypoint Start;
         protected Waypoint End;
+        protected Callback Condition;
 
-        public AStar(int startX, int startY, int endX, int endY, bool allowAir = true)
+        public AStar(int startX, int startY, int endX, int endY, bool allowAir = true, Callback condition = null)
         {
+            Condition = condition;
+
             World = GameObject.Find("Mars").GetComponent<World>();
             Open = new List<Waypoint>();
             Closed = new Dictionary<Vector2, Waypoint>();
@@ -26,6 +31,13 @@
             if (Start.Equals(End))
             {
                 return;
+            }
+
+            if (allowAir && !World.CanWalk(endX, endY))
+            {
+                Vector2 nearestEnd = nearestWalkable(startX, startY, endX, endY);
+
+                End = new Waypoint((int)nearestEnd.x, (int)nearestEnd.y);
             }
 
             Open.Add(Start);
@@ -50,8 +62,6 @@
 
                 safety++;
             }
-
-            //Debug.Log(safety);
 
             Path = getPath();
         }
@@ -81,6 +91,21 @@
             // Create and check each neighbour (x, y, g)
             foreach (Vector3 neighbour in Neighbours(home))
             {
+                // If neighbour meets condition
+                if (Condition != null && Condition((int)neighbour.x, (int)neighbour.y))
+                {
+                    End = new Waypoint((int)neighbour.x, (int)neighbour.y);
+
+                    End.parent = home;
+
+                    if (!Closed.ContainsKey(new Vector2(End.X, End.Y)))
+                    {
+                        Closed.Add(new Vector2(End.X, End.Y), End);
+                    }
+
+                    return true;
+                }
+
                 // If neighbour is target, add target to closed list
                 if (neighbour.x == End.X && neighbour.y == End.Y)
                 {
@@ -204,6 +229,42 @@
             }
 
             return index;
+        }
+
+        private Vector2 nearestWalkable(int startX, int startY, int endX, int endY, bool requireAir = false)
+        {
+            // Prefer breathable tiles
+            Vector2? nearestAirn = World.NearestAir(endX, endY);
+            Vector2? nearestWalkablen = World.NearestWalkableNeighbour(endX, endY, startX, startY);
+
+            if (nearestAirn != null)
+            {
+                Vector2 nearestAir = nearestAirn.GetValueOrDefault();
+
+                if (nearestWalkablen == null)
+                {
+                    return nearestAir;
+                }
+                else
+                {
+                    Vector2 nearestWalkable = nearestWalkablen.GetValueOrDefault();
+
+                    float airWalkDistance = SpacialUtility.CheapDistance(nearestAir.x, nearestAir.y, nearestWalkable.x, nearestWalkable.y);
+
+                    if (requireAir || airWalkDistance < 10)
+                    {
+                        return nearestAir;
+                    }
+                    else
+                    {
+                        return nearestWalkable;
+                    }
+                }
+            }
+            else
+            {
+                return nearestWalkablen.GetValueOrDefault();
+            }
         }
 
     }

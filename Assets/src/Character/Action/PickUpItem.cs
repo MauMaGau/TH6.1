@@ -19,7 +19,7 @@
         protected bool IsPickingUp = false;
         protected AAction MoveJob;
 
-        public PickUpItem(Character character, AItem item, int posX, int posY) : base(posX, posY)
+        public PickUpItem(Character character, AItem item, int posX, int posY, Callback doOnComplete, Callback doOnCancel) : base(posX, posY, doOnComplete, doOnCancel)
         {
             Character = character;
             Item = item;
@@ -38,7 +38,7 @@
 
             Vector2 end = endN.GetValueOrDefault();
 
-            MoveJob = new MoveTo(Character, (int)end.x, (int)end.y, new Callback(PickUp));
+            MoveJob = new MoveTo(Character, (int)end.x, (int)end.y, new Callback(PickUp), new Callback(DoOnCancel));
 
             Character.AddActionBefore(this, MoveJob);
 
@@ -56,6 +56,11 @@
             {
                 Character.AddWearable(Item as AWearable);
 
+                if (DoOnComplete != null)
+                {
+                    DoOnComplete();
+                }
+
                 return true;
             }
 
@@ -64,7 +69,7 @@
 
         public override void Cancel()
         {
-            Character.CancelAction(MoveJob);
+            Character.RemoveAction(MoveJob);
 
             base.Cancel();
         }

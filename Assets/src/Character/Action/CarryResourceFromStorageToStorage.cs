@@ -20,7 +20,7 @@
         protected World World;
 
         // Set resource amount to 0 to take all
-        public CarryResourceFromStorageToStorage(Mars.World.Resource resource, Storage from, Storage to, int posX, int posY) : base(posX, posY)
+        public CarryResourceFromStorageToStorage(Mars.World.Resource resource, Storage from, Storage to, int posX, int posY) : base(posX, posY, null, null)
         {
             Resource = resource;
             From = from;
@@ -40,7 +40,7 @@
 
             Vector2 end = endN.GetValueOrDefault();
 
-            MoveJob = new MoveTo(Character, (int)end.x, (int)end.y, new Callback(PickUp));
+            MoveJob = new MoveTo(Character, (int)end.x, (int)end.y, new Callback(PickUp), new Callback(Cancel));
 
             Character.AddActionBefore(this, MoveJob);
 
@@ -84,7 +84,7 @@
 
                 Vector2 end = endN.GetValueOrDefault();
 
-                CarryJob = new MoveTo(Character, (int)end.x, (int)end.y, new Callback(GiveResourceItemToStorage));
+                CarryJob = new MoveTo(Character, (int)end.x, (int)end.y, new Callback(GiveResourceItemToStorage), new Callback(Cancel));
 
                 Character.AddAction(CarryJob);
 
@@ -103,14 +103,14 @@
 
             if (MoveJob != null)
             {
-                Character.CancelAction(MoveJob);
+                Character.RemoveAction(MoveJob);
             }
 
             if (CarryJob != null)
             {
                 Character.DropItem();
 
-                Character.CancelAction(CarryJob);
+                Character.RemoveAction(CarryJob);
             }
 
             base.Cancel();

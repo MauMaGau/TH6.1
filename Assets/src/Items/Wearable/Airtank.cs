@@ -27,13 +27,16 @@
                 return;
             }
 
-            Respiration Respiration = Character.Stats[typeof(Respiration)] as Respiration;
+            Respiration respiration = Character.Stats[typeof(Respiration)] as Respiration;
+            AirAvailable airAvailable = Character.Stats[typeof(AirAvailable)] as AirAvailable;
 
-            if (Respiration.Value < 99)
+            if (respiration.Value < 99)
             {
-                CurrentAir -= Respiration.ChangePerTick;
-                Respiration.Value = 100;
+                CurrentAir += respiration.ChangePerTick;
+                respiration.Value = 100;
             }
+
+            airAvailable.Value += CurrentAir;
 
             base.Update();
         }

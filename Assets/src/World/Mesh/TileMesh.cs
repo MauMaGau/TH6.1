@@ -84,7 +84,8 @@
                     switch (ValueType)
                     {
                         case ("terrain"):
-                            value = TileMap[x, y].Value;
+                            value = (byte)Random.Range(0,255);
+                            //value = TileMap[x, y].Value;
                             break;
                         case ("building"):
                             value = TileMap[x, y].BuildingSpriteValue;

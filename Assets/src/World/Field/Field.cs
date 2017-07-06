@@ -21,7 +21,7 @@
         protected Dictionary<Vector2, List<int>> PartiallyChecked;
         protected World World;
         protected List<Chunk> Chunks;
-        protected List<IFieldObserver> FieldObservers;
+        protected List<IFieldObserver> FieldObservers = new List<IFieldObserver>();
         protected byte[] EdgeTypes;
 
         protected Vector2 CurrentTile;
@@ -100,6 +100,11 @@
                 return ValuesPerSquare[ResourceType.pressure];
             }
 
+            if (!ValuesPerSquare.ContainsKey(ResourceType.pressure))
+            {
+                UpdatePressure();
+            }
+
             return ((ValuesPerSquare[type] / ValuesPerSquare[ResourceType.pressure]) * 100);
         }
 
@@ -175,9 +180,16 @@
             ValuesPerSquare[type] = Values[type] / MembersCount;
         }
 
+        public void SetPercentPerSquare(ResourceType type, float amount)
+        {
+            amount = amount * MembersCount;
+
+            SetValue(type, amount);
+        }
+
         public bool IsBreathable()
         {
-            if (ValuesPerSquare.ContainsKey(ResourceType.pressure) && ValuesPerSquare.ContainsKey(ResourceType.oxygen) && ValuesPerSquare[ResourceType.pressure] > 1)
+            if (ValuesPerSquare.ContainsKey(ResourceType.pressure) && ValuesPerSquare.ContainsKey(ResourceType.oxygen) && ValuesPerSquare[ResourceType.pressure] > 0.8f)
             {
                 return ValuePercent(ResourceType.oxygen) > 10 && ValuePercent(ResourceType.oxygen) < 30;
             }
@@ -300,7 +312,7 @@
             // Is a wall
             byte value = World.GetTileBuildingValue(x, y);
 
-            if (value == 10 || value == 11 || value == 12)
+            if (World.AirBlockingTypes.Contains(value))
             {
                 Boundary.Add(new Vector2(x, y));
 
@@ -426,8 +438,6 @@
 
         public void AddObservers()
         {
-            FieldObservers = new List<IFieldObserver>();
-
             FieldObservers.Add(World);
 
             foreach (Chunk chunk in Chunks)

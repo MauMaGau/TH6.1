@@ -17,7 +17,7 @@
         protected World World;
         protected int Layer;
 
-        public Survey(int posX, int posY, int layer) : base(posX, posY)
+        public Survey(int posX, int posY, int layer) : base(posX, posY, null, null)
         {
             Layer = layer;
         }
@@ -35,7 +35,7 @@
 
             Vector2 end = endN.GetValueOrDefault();
 
-            MoveJob = new MoveTo(Character, (int)end.x, (int)end.y, new Callback(DoSurvey));
+            MoveJob = new MoveTo(Character, (int)end.x, (int)end.y, new Callback(DoSurvey), new Callback(Cancel));
 
             Character.AddActionBefore(this, MoveJob);
 
@@ -63,7 +63,7 @@
 
         public override void Cancel()
         {
-            Character.CancelAction(MoveJob);
+            Character.RemoveAction(MoveJob);
 
             base.Cancel();
         }

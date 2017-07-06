@@ -16,7 +16,7 @@
         protected bool IsDoingBuild = false;
         protected AAction MoveJob;
 
-        public Build(Building building, int posX, int posY) : base(posX, posY)
+        public Build(Building building, int posX, int posY) : base(posX, posY, null, null)
         {
             Building = building;
         }
@@ -34,7 +34,7 @@
 
             Vector2 end = endN.GetValueOrDefault();
 
-            MoveJob = new MoveTo(Character, (int)end.x, (int)end.y, new Callback(DoBuild));
+            MoveJob = new MoveTo(Character, (int)end.x, (int)end.y, new Callback(DoBuild), new Callback(Cancel));
 
             Character.AddActionBefore(this, MoveJob);
 
@@ -60,7 +60,7 @@
 
         public override void Cancel()
         {
-            Character.CancelAction(MoveJob);
+            Character.RemoveAction(MoveJob);
 
             base.Cancel();
         }

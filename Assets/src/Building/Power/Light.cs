@@ -52,5 +52,34 @@
             base.Off();
         }
 
+        public override Dictionary<string, string> GetInfo()
+        {
+            base.GetInfo();
+
+            Info.Add("Enabled", Enabled.ToString());
+            Info.Add("States", String.Join(", ", States.ToArray()));
+            Info.Add("User Disabled", UserDisabled.ToString());
+            Info.Add("Power", HasPower.ToString());
+            PowerLine powerLine = World.GetPowerLine(PosX, PosY);
+            if (powerLine != null)
+            {
+                if (powerLine.Circuit != null)
+                {
+                    Info.Add("Circuit", powerLine.Circuit.ToString());
+                    Info.Add("Power Level", powerLine.Circuit.PowerAmount().ToString());
+                }
+                else
+                {
+                    Info.Add("Circuit", "No Circuit");
+                }
+            }
+            else
+            {
+                Info.Add("Circuit", "No powerline");
+            }
+
+            return Info;
+        }
+
     }
 }

@@ -63,22 +63,26 @@
                 World.DebugField.Add(new Vector2(pLine.PosX, pLine.PosY));
             }
 
-            if (PowerTickGeneration.Count == 0)
+            float currentTick = Tick.CurrentBuildingTick();
+
+            if (!PowerTickGeneration.ContainsKey(currentTick))
             {
                 return 0;
             }
 
-            return PowerTickGeneration.OrderBy(x => x.Key).ToList()[PowerTickGeneration.Count - 1].Value;
+            return PowerTickGeneration[currentTick];
         }
 
         public bool TakePower(int power)
         {
-            if (PowerTickGeneration.Count == 0)
+            float currentTick = Tick.PreviousLastBuildingUpdate();
+
+            if (!PowerTickGeneration.ContainsKey(currentTick))
             {
                 return false;
             }
 
-            int lastTickPower = PowerTickGeneration.OrderBy(x => x.Key).ToList()[PowerTickGeneration.Count - 1].Value;
+            int lastTickPower = PowerTickGeneration[currentTick];
 
             if (lastTickPower >= power)
             {
@@ -102,6 +106,7 @@
             {
                 PowerTickGeneration.Add(currentTick, power);
             }
+            Debug.Log(PowerTickGeneration[currentTick]);
         }
 
         // Break the circuit (eg a powerline has been removed)

@@ -13,11 +13,15 @@
         public int PosY;
         public bool Started;
         public Character Character;
+        protected Callback DoOnComplete;
+        protected Callback DoOnCancel;
 
-        public AAction(int posX, int posY)
+        public AAction(int posX, int posY, Callback doOnComplete, Callback doOnCancel)
         {
             PosX = posX;
             PosY = posY;
+            DoOnComplete = doOnComplete;
+            DoOnCancel = doOnCancel;
         }
 
         public virtual void Start()
@@ -32,9 +36,14 @@
 
         public virtual void Cancel()
         {
+            if (DoOnCancel != null)
+            {
+                DoOnCancel();
+            }
+
             if (Character != null)
             {
-                Character.CancelAction(this);
+                Character.RemoveAction(this);
             }
         }
     }

@@ -152,7 +152,7 @@
             else
             {
                 Field field = new Field(PosX, PosY, World.AirBlockingTypes);
-
+                
                 field.RegisterObserver(this);
 
                 Field = field;

@@ -289,6 +289,11 @@
                 return;
             }
 
+            if (!Enabled || UserDisabled)
+            {
+                return;
+            }
+
             PowerLine powerLine = World.GetPowerLine(PosX, PosY);
 
             if (powerLine == null)

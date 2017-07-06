@@ -4,6 +4,7 @@
     using Mars.Building.Structure;
     using Mars.Character.Action;
     using Mars.Character.Stat;
+    using Mars.Character.Behaviour;
     using Mars.UI.Character;
     using UnityEngine;
     using System.Collections;
@@ -16,7 +17,6 @@
     public class Character : MonoBehaviour
     {
         public Dictionary<Type, AStat> Stats = new Dictionary<Type, AStat>();
-        public Dictionary<Type, Vital> Vitals = new Dictionary<Type, Vital>();
         public Component.CharacterController CharacterController;
         public List<Type> CharacterActionTypes = new List<Type>();
 
@@ -27,8 +27,7 @@
         protected GameObject CarriedItemGO;
         protected Dictionary<string, string> Info = new Dictionary<string, string>();
 
-        public int BreathingRate = 10;
-        public float LastBreath;
+        public ABehaviour CurrentBehaviour;
 
         // Use this for initialization
         void Start()
@@ -48,6 +47,7 @@
             Stats.Add(typeof(Hunger), new Hunger());
             Stats.Add(typeof(Speed), new Speed());
             Stats.Add(typeof(Respiration), new Respiration());
+            Stats.Add(typeof(AirAvailable), new AirAvailable());
         }
 
         // Update is called once per frame
@@ -59,16 +59,22 @@
 
             AutoOpenDoor();
 
-            BreatheInField();
+            if (Stats[typeof(Respiration)].Value < 99f)
+            {
+                BreatheInField();
+            }
 
             UpdateWearables();
+
+            if (Stats[typeof(Respiration)].Value < 95)
+            {
+                LowAir();
+            }
 
             if (Stats[typeof(Respiration)].Value < 1)
             {
                 NoAir();
             }
-
-            UpdateVitals();
         }
 
         public void AddAction(Action.AAction action)
@@ -86,9 +92,27 @@
             return Actions.Count;
         }
 
-        public void CancelAction(AAction action)
+        /**
+         * This is called by the action - if you want to cancel an action call action.cancel()
+         */
+        public void RemoveAction(AAction action)
         {
             Actions.Remove(action);
+        }
+
+        public void CancelAllActions()
+        {
+            List<AAction> actions = new List<AAction>();
+
+            foreach (AAction action in Actions)
+            {
+                actions.Add(action);
+            }
+
+            foreach (AAction action in actions)
+            {
+                action.Cancel();
+            }
         }
 
         public void AddWearable(AWearable wearable)
@@ -129,36 +153,34 @@
             CarriedItemGO.SetActive(false);
         }
 
-        public void BreatheInField()
+        public bool BreatheInField()
         {
-            if (Time.time < LastBreath + BreathingRate)
-            {
-                return;
-            }
-
             Field field = World.GetField((int)transform.position.x, (int)transform.position.y);
 
             if (field == null)
             {
-                return;
+                return false;
             }
 
             if (!field.IsBreathable())
             {
-                return;
+                return false;
             }
-            Debug.Log("Breathe");
-            LastBreath = Time.time;
-
+            
             field.TakeValue(ResourceType.oxygen, 1);
             field.AddValue(ResourceType.carbondioxide, 1);
 
             Stats[typeof(Respiration)].Value += 1;
+
+            return true;
         }
 
         public void LowAir()
         {
-            new Behaviour.SeekAir(this);
+            if (!BreatheInField())
+            {
+                new Behaviour.SeekAir(this);
+            }
         }
 
         public void NoAir()
@@ -169,6 +191,18 @@
         public virtual Dictionary<string, string> GetInfo()
         {
             Info.Clear();
+
+            if (CurrentBehaviour != null)
+            {
+                Info.Add("Behaviour", CurrentBehaviour.ToString());
+            }
+
+            int i = 0;
+            foreach (AAction action in Actions)
+            {
+                Info.Add("Action " + i, action.ToString());
+                i++;
+            }
 
             return Info;
         }
@@ -193,6 +227,9 @@
 
         protected void UpdateStats()
         {
+            // Reset airavailable value each tick so airtanks can update it
+            Stats[typeof(AirAvailable)].Value = 0;
+
             foreach (KeyValuePair<Type, AStat> kv in Stats)
             {
                 kv.Value.Update();
@@ -215,11 +252,6 @@
 
                 door.Open();
             }
-        }
-
-        protected void UpdateVitals()
-        {
-
         }
     }
 }

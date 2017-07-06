@@ -21,7 +21,7 @@
         {
             PowerConsumedPerTick = 1;
 
-            ConsumeSpeed = 5;
+            ConsumeSpeed = 1;
         }
 
         public override void SetTileValues()
