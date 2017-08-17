@@ -13,7 +13,7 @@
 
         public Vital(AStat stat, GameObject go)
         {
-            CharacterPanel CharacterPanel = GameObject.Find("Canvas").GetComponent<UICanvas>().CharacterPanel;
+            CharacterPanel CharacterPanel = GameObject.Find("Canvas").transform.Find("CharacterPanel").GetComponent<CharacterPanel>();
 
             Stat = stat;
 

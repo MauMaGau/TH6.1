@@ -27,6 +27,7 @@
             {
                 //actually move the character.
                 Character.transform.position = Vector3.MoveTowards(Character.transform.position, new Vector2(x5, y5), speed * Time.deltaTime);
+                Character.transform.right = x5 >= Character.transform.position.x ? new Vector2(1, 0) : new Vector2(-1, 0);
             }
             else
             {

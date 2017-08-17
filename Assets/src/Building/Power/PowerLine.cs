@@ -69,7 +69,6 @@
         {
             if (Circuit != null && !Circuit.Broken)
             {
-                Debug.Log("Already have circuit");
                 return;
             }
 

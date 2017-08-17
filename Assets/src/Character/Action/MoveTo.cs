@@ -1,7 +1,7 @@
 ﻿namespace Mars.Character.Action
 {
     using Pathfind;
-    using Mars.Character.Component;
+    using Mars.Character.Behaviour;
     using Mars.UI.Helper;
     using System;
     using System.Collections.Generic;
@@ -26,8 +26,6 @@
             DoOnComplete = doOnComplete;
             DoOnCancel = doOnCancel;
             Condition = condition;
-
-
         }
 
         public override bool Run()
@@ -41,6 +39,12 @@
                 Path = pathfinder.Path;
 
                 UIPath = new Path(Path.ToArray());
+
+                // If destination has no air find an o2 tank first
+                if (!Character.HasAirTank() && !World.World.Instance.HasAir(EndX, EndY))
+                {
+                    Character.SetBehaviour(new SeekAirTank(Character));
+                }
             }
 
             if (WaitOne)

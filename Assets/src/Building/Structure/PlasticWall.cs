@@ -11,7 +11,7 @@
         public override void SetTileValues()
         {
             ValueMap = new byte[1, 1] {
-                {13}
+                {11}
             };
 
             SpriteValueMap = new byte[1, 1] {

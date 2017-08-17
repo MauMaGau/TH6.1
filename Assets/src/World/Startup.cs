@@ -120,7 +120,7 @@
 
         protected void CreateDoor(int x, int y)
         {
-            Building wall = new Door(shipX + x, shipY + y);
+            Building wall = new PlasticDoor(shipX + x, shipY + y);
             wall.Chunk = World.GetChunk((shipX + x) / Chunk.Size, (shipY + y) / Chunk.Size);
             wall.RequireBuilding = false;
             wall.Placed();

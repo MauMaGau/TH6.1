@@ -531,12 +531,14 @@
         }
 
         // draws tile values
+        #if UNITY_EDITOR
         public void OnDrawGizmos()
         {
             if (Tiles == null)
             {
                 return;
             }
+
             for (int x = 0; x < Size; x++)
             {
                 for (int y = 0; y < Size; y++)
@@ -555,6 +557,7 @@
                 }
             }
         }
+        #endif
 
         protected string MakeId()
         {
@@ -578,9 +581,14 @@
             serializableChunk.Tiles = Tiles;
             serializableChunk.Pos = id;
 
+            serializableChunk.Buildings = new SerializableBuilding[Buildings.Count];
+
+            int i = 0;
             foreach (KeyValuePair<Vector2, Building> building in Buildings)
             {
-                serializableChunk.Buildings.Add(building.Value.Serialize());
+                serializableChunk.Buildings[i] = building.Value.Serialize();
+
+                i++;
             }
 
             bf.Serialize(file, serializableChunk);
@@ -620,7 +628,7 @@
         {
             public string Pos;
             public Tile[,] Tiles;
-            public List<SerializableBuilding> Buildings = new List<SerializableBuilding>();
+            public SerializableBuilding[] Buildings;
         }
     }
 }

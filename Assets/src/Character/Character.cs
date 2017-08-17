@@ -77,6 +77,16 @@
             }
         }
 
+        public void SetBehaviour(ABehaviour behaviour)
+        {
+            CurrentBehaviour = behaviour;
+        }
+
+        public void SetCurrentAction(Action.AAction action)
+        {
+            Actions.Insert(0, action);
+        }
+
         public void AddAction(Action.AAction action)
         {
             Actions.Add(action);
@@ -153,6 +163,18 @@
             CarriedItemGO.SetActive(false);
         }
 
+        public bool HasAirTank()
+        {
+            foreach (AWearable wearable in Wearables)
+            {
+                if (wearable.GetType() == typeof(Airtank))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public bool BreatheInField()
         {
             Field field = World.GetField((int)transform.position.x, (int)transform.position.y);
@@ -209,19 +231,21 @@
 
         protected void RunActions()
         {
-            if (Actions.Count > 0)
+            if (Actions.Count == 0)
             {
-                if (Actions.First().Started)
+                return;
+            }
+
+            if (Actions.First().Started)
+            {
+                if (Actions.First().Run())
                 {
-                    if (Actions.First().Run())
-                    {
-                        Actions.RemoveAt(0);
-                    }
+                    Actions.RemoveAt(0);
                 }
-                else
-                {
-                    Actions.First().Start();
-                }
+            }
+            else
+            {
+                Actions.First().Start();
             }
         }
 

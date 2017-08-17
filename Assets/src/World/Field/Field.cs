@@ -249,8 +249,6 @@
         // TODO: This should be proportional to tile area of each field
         public void Equalize(Field otherField)
         {
-            Debug.Log("Equalizing");
-
             if (otherField == this)
             {
                 Debug.LogError("Same field");
@@ -295,7 +293,6 @@
 
         public void Depressurise()
         {
-            Debug.Log("Despressurising");
             Dictionary<ResourceType, float> currentValues = new Dictionary<ResourceType, float>(Values);
 
             foreach (KeyValuePair<ResourceType, float> kv in currentValues)

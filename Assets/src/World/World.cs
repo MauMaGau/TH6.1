@@ -11,8 +11,9 @@
     using Item.Wearable;
     using Building.Power;
     using System.Linq;
+    using Mars.Utility;
 
-    public class World : MonoBehaviour, IFieldObserver
+    public class World : Singleton<World>, IFieldObserver
     {
         public GameObject PFChunk;
 
@@ -541,8 +542,6 @@
 
         public Circuit CreateCircuit()
         {
-            Debug.Log("Circuit Created");
-
             Circuit circuit = new Circuit();
 
             Circuits.Add(circuit);
@@ -554,8 +553,6 @@
 
         public void RemoveCircuit(Circuit circuit)
         {
-            Debug.Log("Circuit Destroyed");
-
             Circuits.Remove(circuit);
 
             CircuitCount -= 1;
@@ -1231,9 +1228,9 @@
         protected void SetBuildingSpriteSheets()
         {
             MovementBlockingTypes = new byte[3] {10, 11, 13};
-            AirBlockingTypes = new byte[4] {10, 11, 12, 13};
-            WallConnectingTypes = new byte[4] {10, 11, 12, 13};
-            DoorTypes = new byte[1] { 12 };
+            AirBlockingTypes = new byte[5] {10, 11, 12, 13, 14};
+            WallConnectingTypes = new byte[5] {10, 11, 12, 13, 14};
+            DoorTypes = new byte[2] {12, 14};
             BuildingPlaceholderValue = 1;
             BuildingPlaceholderSpriteValue = 1;
 
@@ -1242,6 +1239,7 @@
             BuildingSpriteSheets[11] = "Sprites/wall/PlasticWallIso";
             BuildingSpriteSheets[12] = "Sprites/door";
             BuildingSpriteSheets[13] = "Sprites/wall/plastic";
+            BuildingSpriteSheets[14] = "Sprites/wall/plasticDoorIso";
             BuildingSpriteSheets[20] = "Sprites/AirGen";
             BuildingSpriteSheets[30] = "Sprites/AirAlarm";
             BuildingSpriteSheets[40] = "Sprites/PowerGenerator";

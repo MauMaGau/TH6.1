@@ -6,12 +6,11 @@ namespace Mars.UI
 
     public class UICanvas : MonoBehaviour
     {
-        public CharacterPanel CharacterPanel;
+        //public CharacterPanel CharacterPanel;
 
         public void Start()
         {
-            CharacterPanel = GameObject.Find("CharacterPanel").GetComponent<CharacterPanel>();
-
+            //CharacterPanel = GameObject.Find("CharacterPanel").GetComponent<CharacterPanel>();
         }
     }
 }

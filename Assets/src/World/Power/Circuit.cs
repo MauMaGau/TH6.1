@@ -106,7 +106,6 @@
             {
                 PowerTickGeneration.Add(currentTick, power);
             }
-            Debug.Log(PowerTickGeneration[currentTick]);
         }
 
         // Break the circuit (eg a powerline has been removed)

@@ -25,7 +25,7 @@
                 i++;
             }
 
-            lineRenderer.numPositions = path3.Length;
+            lineRenderer.positionCount = path3.Length;
             lineRenderer.SetPositions(path3);
             lineRenderer.sortingLayerName = "UIObjects";
         }
