@@ -249,7 +249,7 @@
                 {
                     Vector2 nearestWalkable = nearestWalkablen.GetValueOrDefault();
 
-                    float airWalkDistance = SpacialUtility.CheapDistance(nearestAir.x, nearestAir.y, nearestWalkable.x, nearestWalkable.y);
+                    float airWalkDistance = Utility.CheapDistance(nearestAir.x, nearestAir.y, nearestWalkable.x, nearestWalkable.y);
 
                     if (requireAir || airWalkDistance < 10)
                     {

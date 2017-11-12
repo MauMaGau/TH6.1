@@ -2,7 +2,7 @@
 {
     using Mars.Character.Action;
     using Mars.World;
-    using System;
+    using Mars.Character.JobOrder;
     using UnityEngine;
     using World.Power;
 
@@ -26,7 +26,7 @@
             }
             else
             {
-                World.DebugField3.Add(new Vector2(PosX, PosY));
+                //World.DebugField3.Add(new Vector2(PosX, PosY));
             }
 
             base.Update();
@@ -130,11 +130,9 @@
             {
                 Chunk.PlacePowerLine(this);
 
-                AAction job = new Build(this, PosX, PosY);
+                BuildOrder = new ConstructBuilding(this);
 
-                JobsPending.Add(job);
-
-                World.JobQueue.AddJob(job);
+                World.JobQueue.AddJob(BuildOrder);
             }
         }
 
@@ -155,10 +153,7 @@
         {
             Deleted = true;
             
-            foreach (AAction job in JobsPending)
-            {
-                World.JobQueue.CancelJob(job);
-            }
+            World.JobQueue.CancelJob(BuildOrder);
 
             for (int x = 0; x < SpriteValueMap.GetLength(0); x++)
             {

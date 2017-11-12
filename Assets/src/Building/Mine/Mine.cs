@@ -5,7 +5,7 @@
     using System.Collections.Generic;
     using UnityEngine;
     using World;
-    public abstract class Mine : Storage
+    public abstract class AMine : Storage
     {
         public static new string DisplayText = "AbstractMine";
         public static new bool IsMultiPlaceable { get { return false; } }
@@ -18,7 +18,7 @@
         protected bool CanMine = false;
         protected bool MineFromTile = true;
 
-        public Mine(int x, int y) : base(x, y)
+        public AMine(int x, int y) : base(x, y)
         {
             MaxStoredAmount = 1;
         }

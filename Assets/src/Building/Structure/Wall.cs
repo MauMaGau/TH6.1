@@ -45,6 +45,8 @@
             base.Built();
 
             UpdateObservers();
+
+            PopulateRooms();
         }
 
         public override void Removed()

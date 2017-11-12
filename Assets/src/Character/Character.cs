@@ -14,11 +14,16 @@
     using DialogActions;
     using Item.Wearable;
     using Item;
+    using Mars.Item.Resource;
+
     public class Character : MonoBehaviour
     {
         public Dictionary<Type, AStat> Stats = new Dictionary<Type, AStat>();
         public Component.CharacterController CharacterController;
         public List<Type> CharacterActionTypes = new List<Type>();
+        public Inventory Inventory = new Inventory();
+        public List<Behaviour2> Behaviours = new List<Behaviour2>();
+
 
         protected World World;
         protected List<Action.AAction> Actions = new List<Action.AAction>();
@@ -53,7 +58,7 @@
         // Update is called once per frame
         void Update()
         {
-            RunActions();
+            //RunActions();
 
             UpdateStats();
 
@@ -66,65 +71,117 @@
 
             UpdateWearables();
 
-            if (Stats[typeof(Respiration)].Value < 95)
+            if (Stats[typeof(Respiration)].Value < 95 && Stats[typeof(Respiration)].Value >= 1)
             {
                 LowAir();
+
+                return;
             }
 
             if (Stats[typeof(Respiration)].Value < 1)
             {
                 NoAir();
+
+                return;
+            }
+
+            if (Stats[typeof(Hunger)].Value < 95)
+            {
+                LowFood();
+
+                return;
+            }
+
+            if (Behaviours.Count() > 0)
+            {
+                Behaviours.First().Update();
             }
         }
 
-        public void SetBehaviour(ABehaviour behaviour)
+        public void AddBehaviour(Behaviour2 behaviour)
         {
-            CurrentBehaviour = behaviour;
+            int i = 0;
+            bool inserted = false;
+
+            behaviour.AddCharacter(this);
+
+            // If the behaviour has a higher priority than an existing behaviour, add it before
+            foreach (Behaviour2 currentBehaviour in Behaviours)
+            {
+                if (behaviour.Priority > currentBehaviour.Priority)
+                {
+                    Behaviours.Insert(i, behaviour);
+
+                    // If we've changed the current behaviour, cancel the running behaviour
+                    if (i == 0 && Behaviours.Count() > 1)
+                    {
+                        Behaviours[1].Cancel();
+                    }
+
+                    inserted = true;
+                }
+
+                i++;
+            }
+
+            // If there are no lower priority behaviours, add this behaviour to the end
+            if (!inserted)
+            {
+                Behaviours.Add(behaviour);
+            }
         }
 
-        public void SetCurrentAction(Action.AAction action)
-        {
-            Actions.Insert(0, action);
-        }
+        //public void SetBehaviour(ABehaviour behaviour)
+        //{
+        //    CurrentBehaviour = behaviour;
+        //}
 
-        public void AddAction(Action.AAction action)
-        {
-            Actions.Add(action);
-        }
+        //public void SetCurrentAction(Action.AAction action)
+        //{
+        //    Actions.Insert(0, action);
+        //}
 
-        public void AddActionBefore(AAction beforeMe, AAction action)
-        {
-            Actions.Insert(Actions.IndexOf(beforeMe), action);
-        }
+        //public void AddAction(Action.AAction action)
+        //{
+        //    Actions.Add(action);
+        //}
 
-        public int ActionsPending()
-        {
-            return Actions.Count;
-        }
+        //public void AddActionBefore(AAction beforeMe, AAction action)
+        //{
+        //    Actions.Insert(Actions.IndexOf(beforeMe), action);
+        //}
+
+        //public int ActionsPending()
+        //{
+        //    return Actions.Count;
+        //}
 
         /**
          * This is called by the action - if you want to cancel an action call action.cancel()
          */
-        public void RemoveAction(AAction action)
-        {
-            Actions.Remove(action);
-        }
+        //public void RemoveAction(AAction action)
+        //{
+        //    Actions.Remove(action);
+        //}
 
-        public void CancelAllActions()
-        {
-            List<AAction> actions = new List<AAction>();
+        //public void CancelAllActions()
+        //{
+        //    List<AAction> actions = new List<AAction>();
 
-            foreach (AAction action in Actions)
-            {
-                actions.Add(action);
-            }
+        //    foreach (AAction action in Actions)
+        //    {
+        //        actions.Add(action);
+        //    }
 
-            foreach (AAction action in actions)
-            {
-                action.Cancel();
-            }
-        }
+        //    foreach (AAction action in actions)
+        //    {
+        //        action.Cancel();
+        //    }
+        //}
 
+        /**
+         * @deprecated
+         */
         public void AddWearable(AWearable wearable)
         {
             Wearables.Add(wearable);
@@ -207,8 +264,40 @@
 
         public void NoAir()
         {
-            //Debug.Log("I'm out of air. oh dear.");
+            if (!BreatheInField())
+            {
+                new Behaviour.SeekAir(this);
+            }
         }
+
+        public void LowFood()
+        {
+            SolidResource food = new SolidResource();
+
+            if (!Inventory.Has(food))
+            {
+                AddBehaviour(new SeekFood(this));
+            }
+
+            AddBehaviour(new Eat(this));
+        }
+
+        //public bool Eat()
+        //{
+        //    SolidResource food = new SolidResource();
+
+        //    if (!Inventory.Has(food))
+        //    {
+        //        return false;
+        //    }
+        //    // Take from inventory
+        //    Inventory.RemoveResource(food.ResourceCarried);
+
+        //    // Reduce hunger
+        //    Stats[typeof(Stat.Hunger)].Value = 100;
+
+        //    return true;
+        //}
 
         public virtual Dictionary<string, string> GetInfo()
         {
@@ -217,6 +306,25 @@
             if (CurrentBehaviour != null)
             {
                 Info.Add("Behaviour", CurrentBehaviour.ToString());
+            }
+
+            foreach (AItem item in Inventory.GetItems())
+            {
+                if (item.GetType().IsSubclassOf(typeof(Item.Resource.Resource)))
+                {
+                    Item.Resource.Resource resource = item as Item.Resource.Resource;
+
+                    if (Info.ContainsKey(resource.ResourceCarried.Type.ToString()))
+                    {
+                        Info[resource.ResourceCarried.Type.ToString()] = (Convert.ToInt32(Info[resource.ResourceCarried.Type.ToString()]) + resource.ResourceCarried.Amount).ToString();
+                    } else
+                    {
+                        Info.Add(resource.ResourceCarried.Type.ToString(), resource.ResourceCarried.Amount.ToString());
+                    }
+                } else
+                {
+                    Info.Add(item.ToString(), item.Value.ToString());
+                }
             }
 
             int i = 0;

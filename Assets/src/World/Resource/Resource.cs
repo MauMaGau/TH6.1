@@ -18,5 +18,44 @@
         {
             Type = type;
         }
+
+        public bool IsGaseous()
+        {
+            return (byte)Type >= 200;
+        }
+
+        public byte AddAmount(byte amount)
+        {
+            if (Amount + amount <= 255)
+            {
+                Amount += amount;
+
+                return 0;
+            } else
+            {
+                byte leftover = (byte)(255 - (Amount - amount));
+
+                Amount = 255;
+
+                return leftover; 
+            }
+        }
+
+        public byte RemoveAmount(byte amount)
+        {
+            if (Amount - amount >= 0)
+            {
+                Amount -= amount;
+
+                return 0;
+            } else
+            {
+                byte leftover = (byte)(amount - Amount);
+
+                Amount = 0;
+
+                return leftover;
+            }
+        }
     }
 }

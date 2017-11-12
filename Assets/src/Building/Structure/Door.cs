@@ -29,6 +29,7 @@
 
         public override void Built()
         {
+
             Field northWestField = NorthWestField();
             Field southEastField = SouthEastField();
 
@@ -45,6 +46,8 @@
             base.Built();
 
             UpdateObservers();
+
+            PopulateRooms();
         }
 
         public override void Removed()

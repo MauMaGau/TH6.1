@@ -7,6 +7,7 @@
     using System.Collections.Generic;
     using UI.Build;
     using UI.Character;
+
     public class SelectItem : MonoBehaviour
     {
         public const int TerrainLayer = 8;
@@ -116,26 +117,6 @@
 
             DialogOpen = false;
         }
-
-        //protected void UpdateInfoPanel(Vector2 pos, bool active)
-        //{
-        //    Building building = World.GetBuilding((int)pos.x, (int)pos.y);
-
-        //    if (building == null)
-        //    {
-        //        BuildingInfoPanelGO.SetActive(false);
-
-        //        return;
-        //    }
-
-        //    Dictionary<string, string> info = building.GetInfo();
-
-        //    BuildingInfoPanel.SetInfo(info);
-
-        //    BuildingInfoPanelGO.transform.position = new Vector2(pos.x, pos.y - 3);
-
-        //    BuildingInfoPanelGO.SetActive(active);
-        //}
 
         protected void UpdateFieldPanel(Vector2 pos)
         {

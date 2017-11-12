@@ -29,6 +29,8 @@
         protected GameObject VitalPrefab;
         protected List<Vital> Vitals = new List<Vital>();
 
+        protected GameObject AmountPrefab;
+        protected GameObject LabelPrefab;
 
         public void Start()
         {
@@ -39,6 +41,9 @@
             InfoPanel = Panel.transform.Find("CharacterInfoPanel").gameObject;
             InfoRowPrefab = Resources.Load("Prefabs/UI/Build/BuildingInfoRow") as GameObject;
             VitalPanel = Panel.transform.Find("CharacterVitalPanel").gameObject;
+
+            LabelPrefab = Resources.Load("Prefabs/UI/Elements/DisplayValueLabel") as GameObject;
+            AmountPrefab = Resources.Load("Prefabs/UI/Elements/DisplayValue") as GameObject;
 
             gameObject.SetActive(false);
         }
@@ -184,7 +189,8 @@
         {
             foreach (KeyValuePair<Text, Text> oldInfo in InfoRows)
             {
-                Destroy(oldInfo.Key.transform.parent.gameObject);
+                Destroy(oldInfo.Key.transform.gameObject);
+                Destroy(oldInfo.Value.transform.gameObject);
             }
 
             InfoRows.Clear();
@@ -210,23 +216,39 @@
             Vitals.Clear();
         }
 
-        protected GameObject CreateInfoRow(string key, string val)
+        protected void CreateInfoRow(string key, string val)
         {
-            GameObject GO = GameObject.Instantiate(InfoRowPrefab, new Vector3(), Quaternion.identity) as GameObject;
+            GameObject label = Instantiate(LabelPrefab, InfoPanel.transform, false) as GameObject;
+            label.transform.localPosition = new Vector3(0, 0, 0);
+            label.transform.localScale = new Vector3(1, 1, 1);
 
-            GO.transform.SetParent(InfoPanel.transform);
-            GO.transform.localScale = new Vector3(1, 1, 1);
-            GO.transform.localPosition = new Vector2(0, 0);
+            GameObject amount = Instantiate(AmountPrefab, InfoPanel.transform, false) as GameObject;
+            amount.transform.localPosition = new Vector3(0, 0, 0);
+            amount.transform.localScale = new Vector3(1, 1, 1);
 
-            Text keyText = GO.transform.Find("Key").GetComponent<Text>();
-            Text valText = GO.transform.Find("Val").GetComponent<Text>();
+            Text labelText = label.GetComponent<Text>();
+            Text amountText = amount.GetComponent<Text>();
 
-            keyText.text = key;
-            valText.text = val;
+            labelText.text = key;
+            amountText.text = val;
 
-            InfoRows.Add(keyText, valText);
+            InfoRows.Add(labelText, amountText);
 
-            return GO;
+            //GameObject GO = GameObject.Instantiate(InfoRowPrefab, new Vector3(), Quaternion.identity) as GameObject;
+
+            //GO.transform.SetParent(InfoPanel.transform);
+            //GO.transform.localScale = new Vector3(1, 1, 1);
+            //GO.transform.localPosition = new Vector2(0, 0);
+
+            //Text keyText = GO.transform.Find("Key").GetComponent<Text>();
+            //Text valText = GO.transform.Find("Val").GetComponent<Text>();
+
+            //keyText.text = key;
+            //valText.text = val;
+
+            //InfoRows.Add(keyText, valText);
+
+            //return GO;
         }
 
         protected void UpdateVitals()

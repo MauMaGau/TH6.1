@@ -1,6 +1,7 @@
 ﻿namespace Mars.World
 {
     using Mars.Building;
+    using Mars.Time;
     using UnityEngine;
     using System;
     using System.Collections.Generic;
@@ -16,7 +17,7 @@
         public Tile[,] Tiles;
         public int[,] DebugValues;
         public static int Size = 64;
-        public int TileSize;
+        public const int TileSize = 1;
         public Dictionary<Vector2, Building> Buildings = new Dictionary<Vector2, Building>(); // List of buildings in world space
         public Dictionary<Vector2, PowerLine> PowerLines = new Dictionary<Vector2, PowerLine>(); // List of powerlines in world space
         public Dictionary<Vector2, AItem> Items = new Dictionary<Vector2, AItem>(); // List of items in world space
@@ -270,7 +271,7 @@
             {
                 for (int y = 0; y < Size; y++)
                 {
-                    Tiles[x, y].Value = 1;
+                    Tiles[x, y].Value = (byte)UnityEngine.Random.Range(0, 200);
                     Tiles[x, y].Resources = new Resource[3];
                     Tiles[x, y].Resources[0] = new Resource(ResourceGenerator.TopLayer(x, y), 255);
                 }

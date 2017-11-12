@@ -46,7 +46,19 @@
 
             Info.Add("Type", DisplayText);
 
+            if (Field != null)
+            {
+                Info.Add("Field", Field.ID.ToString());
+            }
+
             return Info;
+        }
+
+        public override void Built()
+        {
+            CheckForFieldInNextTick = true;
+
+            base.Built();
         }
 
         public override void Start()

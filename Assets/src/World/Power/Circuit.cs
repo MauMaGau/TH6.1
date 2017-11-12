@@ -1,5 +1,6 @@
 ﻿namespace Mars.World.Power
 {
+    using Mars.Time;
     using Building.Power;
     using System.Collections.Generic;
     using System.Linq;

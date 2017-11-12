@@ -4,6 +4,8 @@
     using System.Collections.Generic;
     using UnityEngine;
     using World;
+    using UnityEngine.UI;
+
     public abstract class Storage : Building
     {
         public static new string DisplayText = "AbstractStorage";
@@ -18,8 +20,11 @@
         protected bool ShouldStockpile;
         protected float LastAskedTime;
         protected int AskSpeed = 5;
+        protected GameObject ProgressBar;
+        protected Image ProgressBarImage;
+        protected Text ProgressBarLabel;
 
-        public Storage(int x, int y) : base(x, y) {}
+        public Storage(int x, int y) : base(x, y) { }
 
         public override void Start()
         {
@@ -30,12 +35,16 @@
         {
             World.Storages.Add(this);
 
+            CreateUIOverlay();
+
             base.Built();
         }
 
         public override void Update()
         {
             base.Update();
+
+            UpdateUIOverlay();
 
             if (ShouldStockpile && Time.time > LastAskedTime + AskSpeed)
             {
@@ -51,7 +60,7 @@
         public bool ToggleStockpile()
         {
             ShouldStockpile = !ShouldStockpile;
-            
+
             if (ShouldStockpile == false)
             {
                 foreach (CarryResourceFromStorageToStorage job in PickUpJobs)
@@ -94,7 +103,7 @@
                     return have.Amount;
                 }
             }
-            
+
             return 0;
         }
 
@@ -155,7 +164,7 @@
                         return resource.Amount;
                     }
 
-                        alreadyHaveResourceType = true;
+                    alreadyHaveResourceType = true;
 
                     if (have.Amount + resource.Amount < MaxStoredAmount)
                     {
@@ -226,7 +235,7 @@
 
             foreach (Storage storage in storages)
             {
-                if (SpacialUtility.IsNeighbour(PosX, PosY, storage.PosX, storage.PosY))
+                if (Utility.IsNeighbour(PosX, PosY, storage.PosX, storage.PosY))
                 {
                     amount += storage.HaveResourceType(resource.Type);
                 }
@@ -253,7 +262,7 @@
 
             foreach (Storage storage in storages)
             {
-                if (SpacialUtility.IsNeighbour(PosX, PosY, storage.PosX, storage.PosY))
+                if (Utility.IsNeighbour(PosX, PosY, storage.PosX, storage.PosY))
                 {
                     Resource taken = storage.TakeResource(resource);
 
@@ -313,7 +322,7 @@
                 CarryResourceFromStorageToStorage job = new CarryResourceFromStorageToStorage(required, storage, this, PosX, PosY);
 
                 PickUpJobs.Add(job);
-                
+
                 World.JobQueue.AddJob(job);
 
                 StoragesScheduledForPickup.Add(storage);
@@ -337,7 +346,7 @@
 
                 if (nearestStorage != null)
                 {
-                    if (SpacialUtility.IsNeighbour(PosX, PosY, nearestStorage.PosX, nearestStorage.PosY))
+                    if (Utility.IsNeighbour(PosX, PosY, nearestStorage.PosX, nearestStorage.PosY))
                     {
                         // Transfer to neighbour
                         nearestStorage.AddResource(TakeResource(have, true));
@@ -352,6 +361,33 @@
                     }
                 }
             }
+        }
+
+        protected void CreateUIOverlay()
+        {
+            ProgressBar = Utility.BuildFromPrefab("Prefabs/UI/Elements/ProgressBar", World.Instance.Reference.Canvas.transform);
+            ProgressBarImage = ProgressBar.transform.Find("Bar").GetComponent<Image>();
+            ProgressBarLabel = ProgressBar.transform.Find("Label").GetComponent<Text>();
+        }
+
+        protected void UpdateUIOverlay()
+        {
+            if (!Utility.IsOnScreen())
+            {
+                return;
+            }
+
+            if (HaveResources.Count < 1)
+            {
+                return;
+            }
+
+            float percent = Utility.PercentageOf(HaveResources[0].Amount, 255);
+
+            ProgressBarImage.fillAmount = percent;
+            ProgressBarLabel.text = (string)(HaveResources[0].Type).ToString() + " " + percent + "%";
+
+            ProgressBar.transform.position = new Vector2(PosX + 0.5f, PosY + 0.25f);
         }
     }
 }

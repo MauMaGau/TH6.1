@@ -6,10 +6,7 @@
     using System.Collections.Generic;
     using System.Runtime.Serialization.Formatters.Binary;
     using System.IO;
-    using UnityEngine.UI;
-    using Components;
-    using Character.Action;
-    using Action;
+    using Mars.Character.JobOrder;
     using Power;
 
     public abstract class Building
@@ -43,13 +40,13 @@
         public bool Deleted;
         public Dictionary<String, Type> BuildingActionTypes = new Dictionary<String, Type>();
         public bool IsBuilt;
-        public bool Enabled;
+        public bool Enabled = false;
         public bool UserDisabled;
         public List<String> States = new List<string>();
         public bool RequireBuilding = true;
 
         protected bool DoDrawOnNextTick;
-        protected List<AAction> JobsPending = new List<AAction>();
+        protected JobOrder BuildOrder;
         protected Dictionary<string, string> Info = new Dictionary<string, string>();
 
         // Power
@@ -104,11 +101,9 @@
             {
                 Chunk.PlaceBuilding(this);
 
-                AAction job = new Build(this, PosX, PosY);
+                BuildOrder = new ConstructBuilding(this);
 
-                JobsPending.Add(job);
-
-                World.JobQueue.AddJob(job);
+                World.JobQueue.AddJob(BuildOrder);
             }
         }
 
@@ -157,10 +152,7 @@
         {
             Deleted = true;
 
-            foreach (AAction job in JobsPending)
-            {
-                World.JobQueue.CancelJob(job);
-            }
+            World.JobQueue.CancelJob(BuildOrder);
 
             for (int x = 0; x < SpriteValueMap.GetLength(0); x++)
             {
@@ -250,6 +242,20 @@
             else
             {
                 return World.GetField(PosX + 1, PosY);
+            }
+        }
+
+        protected void PopulateRooms()
+        {
+            if (Horizontal())
+            {
+                Room.Create(PosX, PosY + 1);
+                Room.Create(PosX, PosY - 1);
+            }
+            else
+            {
+                Room.Create(PosX - 1, PosY);
+                Room.Create(PosX + 1, PosY);
             }
         }
 
@@ -406,8 +412,11 @@
                 return;
             }
 
-            SpriteValueMap[0, 0] = 1;
-            DrawOnNextTick(false);
+            if (SpriteValueMap[0, 0] != 1)
+            {
+                SpriteValueMap[0, 0] = 1;
+                DrawOnNextTick(false);
+            }
         }
 
         public void Offload()

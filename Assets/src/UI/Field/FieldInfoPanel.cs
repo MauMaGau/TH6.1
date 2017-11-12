@@ -2,7 +2,7 @@
 {
     using Mars.World;
     using UnityEngine;
-    using System.Collections;
+    using System;
     using Input.Build;
     using UnityEngine.UI;
     using System.Collections.Generic;
@@ -60,7 +60,7 @@
 
                 if (kv.Key == ResourceType.pressure)
                 {
-                    Amounts[kv.Key].text = kv.Value > 0 ? kv.Value.ToString() : "0";
+                    Amounts[kv.Key].text = kv.Value > 0 ? Math.Round(field.ValuePercent(kv.Key), 2).ToString() : "0";
 
                     if (kv.Value < 1 || kv.Value > 2)
                     {
@@ -73,7 +73,7 @@
                 }
                 else if (kv.Value > 0)
                 {
-                    Amounts[kv.Key].text = field.ValuePercent(kv.Key).ToString() + "%";
+                    Amounts[kv.Key].text = Math.Round(field.ValuePercent(kv.Key), 2).ToString() + "%";
                 }
 
                 if (kv.Key == ResourceType.oxygen)
@@ -92,8 +92,8 @@
 
         protected void Awake()
         {
-            LabelPrefab = Resources.Load("Prefabs/UI/Field/ResourceLabel") as GameObject;
-            AmountPrefab = Resources.Load("Prefabs/UI/Field/ResourceAmount") as GameObject;
+            LabelPrefab = Resources.Load("Prefabs/UI/Elements/DisplayValueLabel") as GameObject;
+            AmountPrefab = Resources.Load("Prefabs/UI/Elements/DisplayValue") as GameObject;
         }
     }
 }

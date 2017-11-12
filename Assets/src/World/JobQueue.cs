@@ -1,7 +1,7 @@
 ﻿namespace Mars.World
 {
     using Mars.Character;
-    using Mars.Character.Action;
+    using Mars.Character.JobOrder;
     using UnityEngine;
     using System;
     using System.Collections.Generic;
@@ -11,23 +11,21 @@
     public class JobQueue
     {
 
-        public List<AAction> Jobs = new List<AAction>();
-        public List<AAction> AssignedJobs = new List<AAction>(); // TODO: Ensure this isnt an ever-growing list
+        public List<JobOrder> Jobs = new List<JobOrder>();
+        public List<JobOrder> AssignedJobs = new List<JobOrder>(); // TODO: Ensure this isnt an ever-growing list
 
 
         public void Update()
         {
-            List<AAction> jobsToRemove = new List<AAction>();
+            List<JobOrder> jobsToRemove = new List<JobOrder>();
 
-            foreach (AAction job in Jobs)
+            foreach (JobOrder job in Jobs)
             {
                 Character character = FindBestCharacterForJob((int)job.PosX, (int)job.PosY);
 
                 if (character != null)
                 {
-                    job.Character = character;
-
-                    character.AddAction(job);
+                    job.Assign(character);
 
                     AssignedJobs.Add(job);
 
@@ -35,18 +33,18 @@
                 }
             }
 
-            foreach (AAction job in jobsToRemove)
+            foreach (JobOrder job in jobsToRemove)
             {
                 Jobs.Remove(job);
             }
         }
 
-        public void AddJob(AAction action)
+        public void AddJob(JobOrder action)
         {
             Jobs.Add(action);
         }
 
-        public void CancelJob(AAction action)
+        public void CancelJob(JobOrder action)
         {
             if (Jobs.Contains(action))
             {
@@ -74,7 +72,7 @@
 
                 int distance = (int)Mathf.Sqrt(Mathf.Pow(characterGO.transform.position.x - x, 2) + Mathf.Pow(characterGO.transform.position.y - y, 2));
 
-                int availability = character.ActionsPending();
+                int availability = character.Behaviours.Count();
 
                 if (availability > 0)
                 {

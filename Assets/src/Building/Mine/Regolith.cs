@@ -1,10 +1,9 @@
-﻿namespace Mars.Building.Air
+﻿namespace Mars.Building.Mine
 {
-    using Mine;
     using System.Collections.Generic;
     using World;
 
-    public class Regolith : Mine
+    public class Regolith : AMine
     {
         public static new string DisplayText = "Regolith Mine";
         public static new bool IsMultiPlaceable { get { return false; } }

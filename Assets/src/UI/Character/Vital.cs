@@ -1,5 +1,6 @@
 ﻿namespace Mars.UI.Character
 {
+    using Mars.World;
     using Mars.Character.Stat;
     using UnityEngine;
     using UnityEngine.UI;
@@ -13,7 +14,7 @@
 
         public Vital(AStat stat, GameObject go)
         {
-            CharacterPanel CharacterPanel = GameObject.Find("Canvas").transform.Find("CharacterPanel").GetComponent<CharacterPanel>();
+            CharacterPanel CharacterPanel = World.Instance.Reference.Canvas.transform.Find("CharacterPanel").GetComponent<CharacterPanel>();
 
             Stat = stat;
 

@@ -38,6 +38,8 @@
             Character character = characterGO.GetComponent<Character>();
 
             Airtank airtank = new Airtank();
+            airtank.PosX = shipX + 7;
+            airtank.PosY = shipY + 7;
 
             airtank.Doff(shipX + 7, shipY + 7);
         }
@@ -66,7 +68,7 @@
                 { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
                 { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
                 { 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 1},
-                { 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0},
+                { 0, 1, 0, 0, 0, 0, 0, 0, 0, 13,0, 1, 0},
                 { 0, 1, 1, 1, 3, 0, 0, 0, 0, 1, 2, 1, 0},
                 { 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0},
             };
@@ -97,6 +99,7 @@
                             case (10): CreateO2Switch(x, y); CreatePowerLine(x, y); break;
                             case (11): CreateNSwitch(x, y); CreatePowerLine(x, y); break;
                             case (12): CreatePSwitch(x, y); CreatePowerLine(x, y); break;
+                            case (13): CreateWall(x, y); CreatePowerLine(x, y); break; // create last wall to force room detection
                         }
                     }
                 }

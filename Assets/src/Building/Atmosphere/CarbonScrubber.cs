@@ -41,6 +41,11 @@
 
             Info.Add("Type", DisplayText);
 
+            if (Field != null)
+            {
+                Info.Add("Field", Field.ID.ToString());
+            }
+
             return Info;
         }
 
@@ -63,20 +68,25 @@
             {
                 return;
             }
+
+            Field existingField = World.GetField(PosX, PosY);
+
+            if (existingField != null && existingField != Field)
+            {
+                if (Field != null)
+                {
+                    Field.UnsubscribeObserver(this);
+                }
+
+                Field = existingField;
+
+                Field.RegisterObserver(this);
+            }
         }
 
         public override void Built()
         {
             base.Built();
-
-            Field existingField = World.GetField(PosX, PosY);
-
-            if (existingField != null)
-            {
-                Field = existingField;
-
-                Field.RegisterObserver(this);
-            }
         }
 
 
@@ -104,7 +114,7 @@
                 return;
             }
 
-            Field.AddValue(ResourceType.oxygen, Field.TakeValue(ResourceType.carbondioxide, 1));
+            Field.AddValue(ResourceType.oxygen, Field.TakeValue(ResourceType.carbondioxide, 20));
         }
     }
 }

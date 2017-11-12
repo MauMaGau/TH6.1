@@ -1,5 +1,6 @@
 ﻿namespace Mars.Character.Action
 {
+    using Mars.World;
     using Pathfind;
     using Mars.Character.Behaviour;
     using Mars.UI.Helper;
@@ -9,7 +10,7 @@
     using System.Text;
     using UnityEngine;
 
-    class MoveTo : AAction
+    class MoveTo : Action2
     {
         protected int EndX;
         protected int EndY;
@@ -18,14 +19,24 @@
         protected Path UIPath;
         protected Mars.Pathfind.AStar.Callback Condition;
 
-        public MoveTo(Character character, int endX, int endY, Callback doOnComplete, Callback doOnCancel, Mars.Pathfind.AStar.Callback condition = null) : base ((int)character.transform.position.x, (int)character.transform.position.y, doOnComplete, doOnCancel)
+        public MoveTo(Character character, int endX, int endY, Mars.Pathfind.AStar.Callback condition = null) : base (character)
         {
             Character = character;
-            EndX = endX;
-            EndY = endY;
-            DoOnComplete = doOnComplete;
-            DoOnCancel = doOnCancel;
             Condition = condition;
+
+            // Find nearest walkable tile to end
+            Vector2? endN = World.Instance.NearestWalkableNeighbour(endX, endY, (int)Character.transform.position.x, (int)Character.transform.position.y);
+
+            if (endN == null)
+            {
+                Debug.Log("Cannot find a path");
+                return;
+            }
+
+            Vector2 end = endN.GetValueOrDefault();
+
+            EndX = (int)end.x;
+            EndY = (int)end.y;
         }
 
         public override bool Run()
@@ -41,9 +52,9 @@
                 UIPath = new Path(Path.ToArray());
 
                 // If destination has no air find an o2 tank first
-                if (!Character.HasAirTank() && !World.World.Instance.HasAir(EndX, EndY))
+                if (!Character.HasAirTank() && !World.Instance.HasAir(EndX, EndY))
                 {
-                    Character.SetBehaviour(new SeekAirTank(Character));
+                    Character.AddBehaviour(new SeekAirTank(Character));
                 }
             }
 
@@ -65,11 +76,6 @@
                 dest = Path.First();
             } else
             {
-                if (DoOnComplete != null)
-                {
-                    DoOnComplete();
-                }
-
                 if (UIPath != null)
                 {
                     UIPath.Destroy();
@@ -98,14 +104,14 @@
             return false;
         }
 
-        public override void Cancel()
-        {
-            if (UIPath != null)
-            {
-                UIPath.Destroy();
-            }
+        //public override void Cancel()
+        //{
+        //    if (UIPath != null)
+        //    {
+        //        UIPath.Destroy();
+        //    }
 
-            base.Cancel();
-        }
+        //    base.Cancel();
+        //}
     }
 }

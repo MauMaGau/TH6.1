@@ -17,6 +17,8 @@
         public int MembersCount;
         public Vector2[] Bounds;
         public bool Contained; // If the build was successful and we have a steady (contained) field @TODO this should be replaced by the field uninstantiating
+        public int ID = World.Instance.Reference.Random.Next();
+
         protected List<Vector2> Checked;
         protected Dictionary<Vector2, List<int>> PartiallyChecked;
         protected World World;

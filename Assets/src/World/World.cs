@@ -15,6 +15,8 @@
 
     public class World : Singleton<World>, IFieldObserver
     {
+        public Reference Reference;
+
         public GameObject PFChunk;
 
         /* 2,0 2,1 2,2
@@ -37,12 +39,14 @@
          * 
          */
         public Dictionary<Vector2[], Field> Fields;
+        public Dictionary<Vector2[], Room> Rooms;
 
         public bool DebugMode = false;
         public List<Vector2> DebugField;
         public List<Vector2> DebugField2;
         public List<Vector2> DebugField3;
         public int FieldCount;
+        public int RoomCount;
 
         public List<Circuit> Circuits;
         public int CircuitCount;
@@ -53,6 +57,9 @@
         public byte[] AirBlockingTypes;
         public byte[] WallConnectingTypes;
         public byte[] DoorTypes;
+
+        public const int TerrainLayer = 8;
+        public const int CharacterLayer = 9;
 
         public byte BuildingPlaceholderValue;
         public byte BuildingPlaceholderSpriteValue;
@@ -96,6 +103,9 @@
         // Use this for initialization
         public void Awake()
         {
+            Reference = new Reference();
+            Reference.Init();
+
             SetBuildingSpriteSheets();
             SetSecondarySpriteSheets();
             SetItemSpriteSheets();
@@ -103,6 +113,7 @@
 
             LoadedChunks = new Dictionary<Vector2, Chunk>();
             Fields = new Dictionary<Vector2[], Field>();
+            Rooms = new Dictionary<Vector2[], Room>();
             Circuits = new List<Circuit>();
             Storages = new List<Mars.Building.Storage.Storage>();
             ActiveChunks = new Chunk[3, 3];
@@ -135,6 +146,7 @@
         void Update()
         {
             FieldCount = Fields.Count;
+            RoomCount = Rooms.Count;
             CircuitCount = Circuits.Count;
 
             JobQueue.Update();
@@ -326,7 +338,7 @@
                     {
                         if (item.Value.GetType() == itemType)
                         {
-                            float distance = SpacialUtility.CheapDistance(x, y, item.Key.x, item.Key.y);
+                            float distance = Utility.CheapDistance(x, y, item.Key.x, item.Key.y);
 
                             if (distance < minDistance)
                             {
@@ -345,7 +357,7 @@
             return Storages
                 .Where(s => !(s.PosX == x && s.PosY == y))
                 .Where(s => includeStockpiles || !s.IsStockpiling())
-                .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY)).FirstOrDefault();
+                .OrderBy(s => Utility.CheapDistance(x, y, s.PosX, s.PosY)).FirstOrDefault();
         }
 
         public Mars.Building.Storage.Storage NearestStorageHaving(int x, int y, ResourceType type, byte amount = 1, bool includeStockpiles = false)
@@ -356,12 +368,19 @@
                 return null;
             }
 
-            return Storages
-                .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY))
+            Mars.Building.Storage.Storage storage = Storages
+                .OrderBy(s => Utility.CheapDistance(x, y, s.PosX, s.PosY))
                 .Where(s => !(s.PosX == x && s.PosY == y))
                 .Where(s => (s.HaveResourceType(type) >= amount))
                 .Where(s => includeStockpiles || !s.IsStockpiling())
                 .FirstOrDefault();
+
+            if (storage == null || storage.Equals(default(Mars.Building.Storage.Storage)))
+            {
+                return null;
+            }
+
+            return storage;
         }
 
         public List<Mars.Building.Storage.Storage> StoragesInRangeHaving(int x, int y, ResourceType type, byte amount = 1, int radius = 1, bool includeStockpiles = false)
@@ -373,8 +392,8 @@
             }
 
             return Storages
-                .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY) - s.HaveResourceType(type))
-                .Where(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY) <= radius)
+                .OrderBy(s => Utility.CheapDistance(x, y, s.PosX, s.PosY) - s.HaveResourceType(type))
+                .Where(s => Utility.CheapDistance(x, y, s.PosX, s.PosY) <= radius)
                 .Where(s => !(s.PosX == x && s.PosY == y))
                 .Where(s => (s.HaveResourceType(type) >= amount))
                 .Where(s => includeStockpiles || !s.IsStockpiling())
@@ -390,7 +409,7 @@
             }
 
             return Storages
-                .OrderBy(s => SpacialUtility.CheapDistance(x, y, s.PosX, s.PosY))
+                .OrderBy(s => Utility.CheapDistance(x, y, s.PosX, s.PosY))
                 .Where(s => !(s.PosX == x && s.PosY == y))
                 .Where(s => (s.WantResourceType(type)))
                 .Where(s => includeStockpiles || !s.IsStockpiling())
@@ -406,7 +425,7 @@
             {
                 if (CanWalk((int)neighbour.x, (int)neighbour.y))
                 {
-                    float distance = SpacialUtility.CheapDistance(neighbour.x, neighbour.y, currentX, currentY);
+                    float distance = Utility.CheapDistance(neighbour.x, neighbour.y, currentX, currentY);
 
                     if (distance < minDistance)
                     {
@@ -534,6 +553,19 @@
                 if (field.Value.Members.Contains(new Vector2(x, y)))
                 {
                     return field.Value;
+                }
+            }
+
+            return null;
+        }
+
+        public Room GetRoom(int x, int y)
+        {
+            foreach (KeyValuePair<Vector2[], Room> room in Rooms)
+            {
+                if (room.Value.Members.Contains(new Vector2(x, y)))
+                {
+                    return room.Value;
                 }
             }
 
@@ -883,16 +915,6 @@
             {
                 Fields.Add(field.Bounds, field);
             }
-
-            //foreach (Vector2 pos in field.Boundary)
-            //{
-            //    DebugField.Add(pos);
-            //}
-
-            //foreach (Vector2 pos in field.Members)
-            //{
-            //    DebugField2.Add(pos);
-            //}
         }
 
         public void FieldDeleted(Field field)
@@ -951,14 +973,14 @@
 
             foreach (Vector2 pos in DebugField3)
             {
-                //Gizmos.color = new Color(0, 1, 0, 0.5f);
-                //Gizmos.DrawCube(new Vector2(pos.x + 0.5f, pos.y + 0.5f), new Vector3(1, 1, 0));
+                Gizmos.color = new Color(0, 1, 0, 0.5f);
+                Gizmos.DrawCube(new Vector2(pos.x + 0.5f, pos.y + 0.5f), new Vector3(1, 1, 0));
 
                 Vector3 forward = transform.TransformDirection(Vector3.right) * 0.5f;
                 Debug.DrawRay(new Vector2(pos.x + 0.5f, pos.y + 0.5f), forward, Color.yellow, 0.5f);
             }
 
-            DebugField3.Clear();
+            //DebugField3.Clear();
 
             if (Application.isPlaying)
             {
@@ -966,7 +988,22 @@
                 {
                     foreach (Vector2 pos in field.Value.Members)
                     {
-                        Gizmos.color = new Color(0, 0, 1, 0.5f);
+                        //Gizmos.color = new Color(0, 0, 1, 0.5f);
+                        //Gizmos.DrawCube(new Vector2(pos.x + 0.5f, pos.y + 0.5f), new Vector3(1, 1, 0));
+                    }
+
+                    foreach (Vector2 pos in field.Value.Boundary)
+                    {
+                        //Gizmos.color = new Color(0, 1, 0, 0.5f);
+                        //Gizmos.DrawCube(new Vector2(pos.x + 0.5f, pos.y + 0.5f), new Vector3(1, 1, 0));
+                    }
+                }
+
+                foreach (KeyValuePair<Vector2[], Room> field in Rooms)
+                {
+                    foreach (Vector2 pos in field.Value.Members)
+                    {
+                        Gizmos.color = new Color(0, 1, 0, 0.5f);
                         Gizmos.DrawCube(new Vector2(pos.x + 0.5f, pos.y + 0.5f), new Vector3(1, 1, 0));
                     }
 
@@ -1249,6 +1286,7 @@
             BuildingSpriteSheets[70] = "Sprites/Storage/SolidStorage";
             BuildingSpriteSheets[80] = "Sprites/Processor/SoilOven";
             BuildingSpriteSheets[90] = "Sprites/Switch/ManualSwitch";
+            BuildingSpriteSheets[100] = "Sprites/Food/Hydroponic";
         }
 
         protected void SetSecondarySpriteSheets()
