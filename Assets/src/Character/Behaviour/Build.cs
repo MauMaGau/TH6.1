@@ -9,7 +9,7 @@
     {
         protected Building Building;
 
-        public Build (Building building) : base(building.PosX, building.PosY)
+        public Build (Building building) : base()
         {
             Building = building;
         }

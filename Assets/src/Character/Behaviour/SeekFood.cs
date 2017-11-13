@@ -1,17 +1,13 @@
 ﻿namespace Mars.Character.Behaviour
 {
-    using UnityEngine;
     using Action;
     using Mars.World;
-    using System.Collections.Generic;
     using Mars.Building.Storage;
-    using Mars.Item;
+    using UnityEngine;
     using System;
 
     public class SeekFood : Behaviour2
     {
-        protected AAction MoveJob;
-        protected bool IsPickingUp = false;
         protected Resource Food;
         protected Storage NearestStorage;
 

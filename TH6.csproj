@@ -190,22 +190,23 @@
     <Compile Include="Assets\src\BuildingActions\SetStorageType.cs" />
     <Compile Include="Assets\src\BuildingActions\Stockpile.cs" />
     <Compile Include="Assets\src\Camera\Build\Control.cs" />
-    <Compile Include="Assets\src\Character\Action\AAction.cs" />
+    <Compile Include="Assets\src\Character\Action\Action2.cs" />
     <Compile Include="Assets\src\Character\Action\Construct.cs" />
-    <Compile Include="Assets\src\Character\Action\TakeResourceFromStorage.cs" />
-    <Compile Include="Assets\src\Character\Behaviour\Build.cs" />
-    <Compile Include="Assets\src\Character\Action\CarryResourceFromStorageToStorage.cs" />
     <Compile Include="Assets\src\Character\Action\Devour.cs" />
     <Compile Include="Assets\src\Character\Action\MoveTo.cs" />
     <Compile Include="Assets\src\Character\Action\PickUpItem.cs" />
-    <Compile Include="Assets\src\Character\Action\Survey.cs" />
-    <Compile Include="Assets\src\Character\Action\Action2.cs" />
-    <Compile Include="Assets\src\Character\Behaviour\Behaviour.cs" />
+    <Compile Include="Assets\src\Character\Action\PutResourceInStorage.cs" />
+    <Compile Include="Assets\src\Character\Action\SurveyLayer.cs" />
+    <Compile Include="Assets\src\Character\Action\TakeResourceFromStorage.cs" />
     <Compile Include="Assets\src\Character\Behaviour\Behaviour2.cs" />
+    <Compile Include="Assets\src\Character\Behaviour\Build.cs" />
+    <Compile Include="Assets\src\Character\Behaviour\CarryResourceFromStorageToStorage.cs" />
     <Compile Include="Assets\src\Character\Behaviour\Eat.cs" />
-    <Compile Include="Assets\src\Character\Behaviour\SeekFood.cs" />
+    <Compile Include="Assets\src\Character\Behaviour\Goto.cs" />
     <Compile Include="Assets\src\Character\Behaviour\SeekAir.cs" />
     <Compile Include="Assets\src\Character\Behaviour\SeekAirTank.cs" />
+    <Compile Include="Assets\src\Character\Behaviour\SeekFood.cs" />
+    <Compile Include="Assets\src\Character\Behaviour\Survey.cs" />
     <Compile Include="Assets\src\Character\Character.cs" />
     <Compile Include="Assets\src\Character\Components\CharacterController.cs" />
     <Compile Include="Assets\src\Character\DialogActions\CharacterAction.cs" />
@@ -213,6 +214,8 @@
     <Compile Include="Assets\src\Character\Inventory.cs" />
     <Compile Include="Assets\src\Character\JobOrder\ConstructBuilding.cs" />
     <Compile Include="Assets\src\Character\JobOrder\JobOrder.cs" />
+    <Compile Include="Assets\src\Character\JobOrder\SurveyTile.cs" />
+    <Compile Include="Assets\src\Character\JobOrder\TransportResource.cs" />
     <Compile Include="Assets\src\Character\Stat\AirAvailable.cs" />
     <Compile Include="Assets\src\Character\Stat\AStat.cs" />
     <Compile Include="Assets\src\Character\Stat\Hunger.cs" />
@@ -227,9 +230,9 @@
     <Compile Include="Assets\src\Input\Global\HighlightRoom.cs" />
     <Compile Include="Assets\src\Input\Global\SelectItem.cs" />
     <Compile Include="Assets\src\Items\AItem.cs" />
-    <Compile Include="Assets\src\Items\Resource\SolidResource.cs" />
     <Compile Include="Assets\src\Items\Resource\GaseousResource.cs" />
     <Compile Include="Assets\src\Items\Resource\Resource.cs" />
+    <Compile Include="Assets\src\Items\Resource\SolidResource.cs" />
     <Compile Include="Assets\src\Items\Wearable\Airtank.cs" />
     <Compile Include="Assets\src\Items\Wearable\AWearble.cs" />
     <Compile Include="Assets\src\Pathfind\AStar.cs" />
@@ -248,8 +251,8 @@
     <Compile Include="Assets\src\UI\Building\BuildingPanel.cs" />
     <Compile Include="Assets\src\UI\Character\CharacterPanel.cs" />
     <Compile Include="Assets\src\UI\Character\Vital.cs" />
-    <Compile Include="Assets\src\UI\Elements\DisplayValues\PercentageDisplayValue.cs" />
     <Compile Include="Assets\src\UI\Elements\DisplayValues\DisplayValue.cs" />
+    <Compile Include="Assets\src\UI\Elements\DisplayValues\PercentageDisplayValue.cs" />
     <Compile Include="Assets\src\UI\Elements\KeyValueTable.cs" />
     <Compile Include="Assets\src\UI\Elements\NumberInputPanel.cs" />
     <Compile Include="Assets\src\UI\Field\FieldInfoPanel.cs" />
@@ -275,9 +278,9 @@
     <Compile Include="Assets\src\World\Resource\Resource.cs" />
     <Compile Include="Assets\src\World\Resource\ResourceGenerator.cs" />
     <Compile Include="Assets\src\World\Resource\ResourceType.cs" />
-    <Compile Include="Assets\src\World\Utility.cs" />
     <Compile Include="Assets\src\World\Startup.cs" />
     <Compile Include="Assets\src\World\Tile.cs" />
+    <Compile Include="Assets\src\World\Utility.cs" />
     <Compile Include="Assets\src\World\World.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -295,7 +298,6 @@
     <None Include="Assets\Demigiant\readme_DOTweenPro.txt" />
     <None Include="Assets\DoozyUI\Readme.txt" />
   </ItemGroup>
-  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="GenerateTargetFrameworkMonikerAttribute" />
 </Project>

@@ -32,12 +32,16 @@
             {
                 Init(Character);
 
+                Started = true;
+
                 return;
             }
 
             if (Actions.Count() < 1)
             {
                 Character.Behaviours.RemoveAt(0);
+
+                return;
             }
 
             if (Actions.First().Update())

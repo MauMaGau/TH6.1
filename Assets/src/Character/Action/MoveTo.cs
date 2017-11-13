@@ -54,7 +54,7 @@
                 // If destination has no air find an o2 tank first
                 if (!Character.HasAirTank() && !World.Instance.HasAir(EndX, EndY))
                 {
-                    Character.AddBehaviour(new SeekAirTank(Character));
+                    Character.AddBehaviour(new SeekAirTank());
                 }
             }
 

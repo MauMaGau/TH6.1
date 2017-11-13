@@ -40,8 +40,8 @@ MonoBehaviour:
     y: 0
     width: 211
     height: 674
-  m_MinSize: {x: 202, y: 221}
-  m_MaxSize: {x: 4002, y: 4021}
+  m_MinSize: {x: 200, y: 200}
+  m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 18}
   m_Panes:
   - {fileID: 18}
@@ -67,10 +67,10 @@ MonoBehaviour:
     y: 30
     width: 1920
     height: 1077
-  m_MinSize: {x: 683, y: 492}
-  m_MaxSize: {x: 18008, y: 14042}
+  m_MinSize: {x: 681, y: 492}
+  m_MaxSize: {x: 18002, y: 14042}
   vertical: 0
-  controlID: 72
+  controlID: 142
 --- !u!114 &4
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -89,8 +89,8 @@ MonoBehaviour:
     y: 0
     width: 470
     height: 1077
-  m_MinSize: {x: 277, y: 71}
-  m_MaxSize: {x: 4002, y: 4021}
+  m_MinSize: {x: 275, y: 50}
+  m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 17}
   m_Panes:
   - {fileID: 17}
@@ -116,10 +116,10 @@ MonoBehaviour:
     y: 674
     width: 1450
     height: 403
-  m_MinSize: {x: 336, y: 271}
-  m_MaxSize: {x: 14006, y: 10021}
+  m_MinSize: {x: 332, y: 271}
+  m_MaxSize: {x: 14002, y: 10021}
   vertical: 0
-  controlID: 128
+  controlID: 109
 --- !u!114 &6
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -138,8 +138,8 @@ MonoBehaviour:
     y: 0
     width: 1154
     height: 403
-  m_MinSize: {x: 104, y: 121}
-  m_MaxSize: {x: 4004, y: 4021}
+  m_MinSize: {x: 100, y: 100}
+  m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 19}
   m_Panes:
   - {fileID: 19}
@@ -168,7 +168,7 @@ MonoBehaviour:
     y: 0
     width: 1920
     height: 1127
-  m_MinSize: {x: 950, y: 542}
+  m_MinSize: {x: 950, y: 300}
   m_MaxSize: {x: 10000, y: 10000}
 --- !u!114 &8
 MonoBehaviour:
@@ -232,9 +232,9 @@ MonoBehaviour:
     width: 1450
     height: 1077
   m_MinSize: {x: 406, y: 492}
-  m_MaxSize: {x: 14006, y: 14042}
+  m_MaxSize: {x: 14002, y: 14042}
   vertical: 1
-  controlID: 48
+  controlID: 12
 --- !u!114 &11
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -258,7 +258,7 @@ MonoBehaviour:
   m_MinSize: {x: 406, y: 221}
   m_MaxSize: {x: 8006, y: 4021}
   vertical: 0
-  controlID: 49
+  controlID: 13
 --- !u!114 &12
 MonoBehaviour:
   m_ObjectHideFlags: 52
@@ -277,8 +277,8 @@ MonoBehaviour:
     y: 0
     width: 1239
     height: 674
-  m_MinSize: {x: 204, y: 221}
-  m_MaxSize: {x: 4004, y: 4021}
+  m_MinSize: {x: 200, y: 200}
+  m_MaxSize: {x: 4000, y: 4000}
   m_ActualView: {fileID: 14}
   m_Panes:
   - {fileID: 14}
@@ -422,8 +422,7 @@ MonoBehaviour:
     m_ScenePaths: []
     m_ShowAllHits: 0
     m_SearchArea: 0
-    m_Folders:
-    - Assets/src/Character
+    m_Folders: []
   m_ViewMode: 0
   m_StartGridSize: 16
   m_LastFolders: []
@@ -434,7 +433,7 @@ MonoBehaviour:
     scrollPos: {x: 0, y: 0}
     m_SelectedIDs: ee230000
     m_LastClickedID: 9198
-    m_ExpandedIDs: 00000000fe2b0000262c00002e2c00004a2c0000682c0000742c0000782c0000842c0000922c00009a2c0000de2c0000f62c00002a2d00002e2d0000462d0000562d00005e2d0000602d0000982d0000aa2d00000c2e0000282e0000622e00000a2f0000162f0000242f0000782f0000be2f00002630000038300000543000009e300000c63000002a3100008e3100000232000006320000543200006032000076320000583300005a33000098330000b0350000b2350000
+    m_ExpandedIDs: 00000000a0280000c0280000ca280000102900001c29000048290000602900006829000072290000b8290000d8290000f22900008c2a0000a22a0000cc2a0000d42a0000342b00004a2c0000602c00007a2c0000cc2c00000a2d00008a2d00002e2e0000442e0000482e0000862e0000b62e0000ba2e00000e2f00001a2f0000482f00008a2f0000f42f0000fa2f0000a8300000de3000007a31000080310000e8310000fe3100001a3200006233000064330000c43300001c3500001e350000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -459,10 +458,10 @@ MonoBehaviour:
       m_Icon: {fileID: 0}
       m_ResourceFile: 
   m_AssetTreeState:
-    scrollPos: {x: 0, y: 1396}
+    scrollPos: {x: 0, y: 1896}
     m_SelectedIDs: 
     m_LastClickedID: 0
-    m_ExpandedIDs: 00000000fe2b0000262c00002e2c00004a2c0000682c0000742c0000782c0000842c0000922c00009a2c0000de2c0000f62c00002a2d00002e2d0000462d0000562d00005e2d0000602d0000882d0000982d0000aa2d00000c2e0000282e0000622e00000a2f0000162f0000242f0000782f0000be2f00002630000038300000543000009e300000c63000002a3100008e310000ac3100000232000006320000543200006032000076320000583300005a33000098330000b0350000b2350000
+    m_ExpandedIDs: 00000000a0280000c0280000ca280000fc280000102900001c29000048290000602900006829000072290000b8290000d8290000f22900008c2a0000a22a0000cc2a0000d42a0000342b00004a2c0000602c00007a2c0000cc2c00000a2d00008a2d00002e2e0000442e0000482e0000862e0000b62e0000ba2e00000e2f00001a2f0000482f00008a2f0000f42f0000fa2f0000a8300000de3000007a31000080310000e8310000fe3100001a3200006233000064330000c43300001c3500001e350000
     m_RenameOverlay:
       m_UserAcceptedRename: 0
       m_Name: 
@@ -652,8 +651,8 @@ MonoBehaviour:
     height: 653
   m_TreeViewState:
     scrollPos: {x: 0, y: 0}
-    m_SelectedIDs: f0050000
-    m_LastClickedID: 0
+    m_SelectedIDs: 367fc5ff
+    m_LastClickedID: -3834058
     m_ExpandedIDs: 1afcffff00000000
     m_RenameOverlay:
       m_UserAcceptedRename: 0

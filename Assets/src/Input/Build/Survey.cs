@@ -190,7 +190,7 @@
                     int posX = (int)from.x + (to.x > from.x ? x : -x);
                     int posY = (int)from.y + (to.y > from.y ? y : -y);
 
-                    World.JobQueue.AddJob(new Mars.Character.Action.Survey(posX, posY, Layer));
+                    World.JobQueue.AddJob(new Mars.Character.JobOrder.SurveyTile(posX, posY, Layer));
 
                     World.SetTileItemValue(posX, posY, 3);
                     World.SetTileItemSpriteValue(posX, posY, 1);

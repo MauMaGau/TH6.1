@@ -46,6 +46,12 @@
 
         public void CancelJob(JobOrder action)
         {
+            if (action == null)
+            {
+                Debug.LogWarning("Action not instantiated");
+                return;
+            }
+
             if (Jobs.Contains(action))
             {
                 Jobs.Remove(action);

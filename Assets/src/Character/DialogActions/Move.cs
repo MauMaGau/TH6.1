@@ -1,11 +1,7 @@
 ﻿namespace Mars.Character.DialogActions
 {
-    using Action;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
     using UI.Character;
+    using Mars.Character.Behaviour;
     using UnityEngine;
     using UnityEngine.UI;
 
@@ -51,12 +47,9 @@
 
         protected void OnWorldClick()
         {
-            Character.AddAction(new MoveTo(
-                Character,
+            Character.AddBehaviour(new Goto(
                 (int)Camera.main.ScreenToWorldPoint(Input.mousePosition).x,
-                (int)Camera.main.ScreenToWorldPoint(Input.mousePosition).y,
-                null,
-                null
+                (int)Camera.main.ScreenToWorldPoint(Input.mousePosition).y
             ));
         }
     }

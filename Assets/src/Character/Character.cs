@@ -26,13 +26,10 @@
 
 
         protected World World;
-        protected List<Action.AAction> Actions = new List<Action.AAction>();
         protected List<AWearable> Wearables = new List<AWearable>();
         protected AItem CarriedItem;
         protected GameObject CarriedItemGO;
         protected Dictionary<string, string> Info = new Dictionary<string, string>();
-
-        public ABehaviour CurrentBehaviour;
 
         // Use this for initialization
         void Start()
@@ -58,7 +55,10 @@
         // Update is called once per frame
         void Update()
         {
-            //RunActions();
+            if (Behaviours.Count() > 0)
+            {
+                Behaviours.First().Update();
+            }
 
             UpdateStats();
 
@@ -91,17 +91,12 @@
 
                 return;
             }
-
-            if (Behaviours.Count() > 0)
-            {
-                Behaviours.First().Update();
-            }
         }
 
         public void AddBehaviour(Behaviour2 behaviour)
         {
             int i = 0;
-            bool inserted = false;
+            int insertAt = 0;
 
             behaviour.AddCharacter(this);
 
@@ -110,24 +105,19 @@
             {
                 if (behaviour.Priority > currentBehaviour.Priority)
                 {
-                    Behaviours.Insert(i, behaviour);
-
-                    // If we've changed the current behaviour, cancel the running behaviour
-                    if (i == 0 && Behaviours.Count() > 1)
-                    {
-                        Behaviours[1].Cancel();
-                    }
-
-                    inserted = true;
+                    insertAt = i;
                 }
 
                 i++;
             }
 
             // If there are no lower priority behaviours, add this behaviour to the end
-            if (!inserted)
+            Behaviours.Insert(insertAt, behaviour);
+
+            // If we've changed the current behaviour, cancel the running behaviour
+            if (insertAt == 0 && Behaviours.Count() > 1)
             {
-                Behaviours.Add(behaviour);
+                Behaviours[1].Cancel();
             }
         }
 
@@ -258,7 +248,7 @@
         {
             if (!BreatheInField())
             {
-                new Behaviour.SeekAir(this);
+                AddBehaviour(new SeekAir());
             }
         }
 
@@ -266,7 +256,7 @@
         {
             if (!BreatheInField())
             {
-                new Behaviour.SeekAir(this);
+                AddBehaviour(new SeekAir());
             }
         }
 
@@ -276,10 +266,10 @@
 
             if (!Inventory.Has(food))
             {
-                AddBehaviour(new SeekFood(this));
+                AddBehaviour(new SeekFood());
             }
 
-            AddBehaviour(new Eat(this));
+            AddBehaviour(new Eat());
         }
 
         //public bool Eat()
@@ -303,11 +293,6 @@
         {
             Info.Clear();
 
-            if (CurrentBehaviour != null)
-            {
-                Info.Add("Behaviour", CurrentBehaviour.ToString());
-            }
-
             foreach (AItem item in Inventory.GetItems())
             {
                 if (item.GetType().IsSubclassOf(typeof(Item.Resource.Resource)))
@@ -328,33 +313,13 @@
             }
 
             int i = 0;
-            foreach (AAction action in Actions)
+            foreach (Behaviour2 behaviour in Behaviours)
             {
-                Info.Add("Action " + i, action.ToString());
+                Info.Add("Behaviour " + i, behaviour.GetType().Name.ToString());
                 i++;
             }
 
             return Info;
-        }
-
-        protected void RunActions()
-        {
-            if (Actions.Count == 0)
-            {
-                return;
-            }
-
-            if (Actions.First().Started)
-            {
-                if (Actions.First().Run())
-                {
-                    Actions.RemoveAt(0);
-                }
-            }
-            else
-            {
-                Actions.First().Start();
-            }
         }
 
         protected void UpdateStats()

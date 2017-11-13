@@ -5,6 +5,7 @@
     using UnityEngine;
     using World;
     using UnityEngine.UI;
+    using Character.JobOrder;
 
     public abstract class Storage : Building
     {
@@ -16,7 +17,6 @@
         protected byte MaxStoredAmount = 1;
         protected byte ResourcesScheduledForPickup = 0;
         protected List<Storage> StoragesScheduledForPickup = new List<Storage>();
-        protected List<CarryResourceFromStorageToStorage> PickUpJobs = new List<CarryResourceFromStorageToStorage>();
         protected bool ShouldStockpile;
         protected float LastAskedTime;
         protected int AskSpeed = 5;
@@ -63,13 +63,6 @@
 
             if (ShouldStockpile == false)
             {
-                foreach (CarryResourceFromStorageToStorage job in PickUpJobs)
-                {
-                    job.Cancel();
-                }
-
-                PickUpJobs.Clear();
-
                 StoragesScheduledForPickup.Clear();
             }
 
@@ -319,11 +312,7 @@
                     continue;
                 }
 
-                CarryResourceFromStorageToStorage job = new CarryResourceFromStorageToStorage(required, storage, this, PosX, PosY);
-
-                PickUpJobs.Add(job);
-
-                World.JobQueue.AddJob(job);
+                World.JobQueue.AddJob(new TransportResource(required, storage, this));
 
                 StoragesScheduledForPickup.Add(storage);
 
@@ -353,9 +342,7 @@
                     }
                     else
                     {
-                        AAction job = new CarryResourceFromStorageToStorage(new Resource(have.Type, 0), this, nearestStorage, PosX, PosY);
-
-                        World.JobQueue.AddJob(job);
+                        World.JobQueue.AddJob(new TransportResource(new Resource(have.Type, 0), nearestStorage, this));
 
                         ResourcesScheduledForPickup = HaveResourceType(have.Type);
                     }
