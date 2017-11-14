@@ -2,19 +2,15 @@
 {
     using Mars.World;
     using Mars.Building.Structure;
-    using Mars.Character.Action;
     using Mars.Character.Stat;
     using Mars.Character.Behaviour;
-    using Mars.UI.Character;
     using UnityEngine;
-    using System.Collections;
     using System.Collections.Generic;
     using System.Linq;
     using System;
     using DialogActions;
     using Item.Wearable;
     using Item;
-    using Mars.Item.Resource;
 
     public class Character : MonoBehaviour
     {
@@ -23,6 +19,7 @@
         public List<Type> CharacterActionTypes = new List<Type>();
         public Inventory Inventory = new Inventory();
         public List<Behaviour2> Behaviours = new List<Behaviour2>();
+        public int PosX, PosY;
 
 
         protected World World;
@@ -55,6 +52,9 @@
         // Update is called once per frame
         void Update()
         {
+            PosX = (int)transform.position.x;
+            PosY = (int)transform.position.y;
+
             if (Behaviours.Count() > 0)
             {
                 Behaviours.First().Update();
@@ -64,110 +64,74 @@
 
             AutoOpenDoor();
 
-            if (Stats[typeof(Respiration)].Value < 99f)
-            {
-                BreatheInField();
-            }
-
             UpdateWearables();
-
-            if (Stats[typeof(Respiration)].Value < 95 && Stats[typeof(Respiration)].Value >= 1)
-            {
-                LowAir();
-
-                return;
-            }
-
-            if (Stats[typeof(Respiration)].Value < 1)
-            {
-                NoAir();
-
-                return;
-            }
-
-            if (Stats[typeof(Hunger)].Value < 95)
-            {
-                LowFood();
-
-                return;
-            }
         }
 
         public void AddBehaviour(Behaviour2 behaviour)
         {
+            if (!behaviour.AllowMultiple() && HasBehaviourType(behaviour.GetType()))
+            {
+                return;
+            }
+
             int i = 0;
-            int insertAt = 0;
+            bool addtoEnd = true;
 
             behaviour.AddCharacter(this);
 
             // If the behaviour has a higher priority than an existing behaviour, add it before
             foreach (Behaviour2 currentBehaviour in Behaviours)
             {
-                if (behaviour.Priority > currentBehaviour.Priority)
+                if (behaviour.Priority() < currentBehaviour.Priority())
                 {
-                    insertAt = i;
+                    addtoEnd = false;
+                    break;
                 }
 
                 i++;
             }
 
             // If there are no lower priority behaviours, add this behaviour to the end
-            Behaviours.Insert(insertAt, behaviour);
-
-            // If we've changed the current behaviour, cancel the running behaviour
-            if (insertAt == 0 && Behaviours.Count() > 1)
+            if (addtoEnd)
             {
-                Behaviours[1].Cancel();
+                Behaviours.Add(behaviour);
+            } else
+            {
+                Behaviours.Insert(i, behaviour);
             }
         }
 
-        //public void SetBehaviour(ABehaviour behaviour)
-        //{
-        //    CurrentBehaviour = behaviour;
-        //}
+        public void RemoveBehaviour(Behaviour2 behaviour)
+        {
+            Behaviours.Remove(behaviour);
+        }
 
-        //public void SetCurrentAction(Action.AAction action)
-        //{
-        //    Actions.Insert(0, action);
-        //}
+        public void ClearBehaviours()
+        {
+            List<Behaviour2> toCancel = new List<Behaviour2>();
+            foreach (Behaviour2 behaviour in Behaviours)
+            {
+                toCancel.Add(behaviour);
+            }
 
-        //public void AddAction(Action.AAction action)
-        //{
-        //    Actions.Add(action);
-        //}
+            foreach (Behaviour2 behaviour in toCancel)
+            {
+                behaviour.Cancel();
+            }
+        }
 
-        //public void AddActionBefore(AAction beforeMe, AAction action)
-        //{
-        //    Actions.Insert(Actions.IndexOf(beforeMe), action);
-        //}
+        public bool HasBehaviourType(Type type)
+        {
+            foreach (Behaviour2 behaviour in Behaviours)
+            {
+                if (behaviour.GetType() == type)
+                {
+                    return true;
+                }
+            }
 
-        //public int ActionsPending()
-        //{
-        //    return Actions.Count;
-        //}
-
-        /**
-         * This is called by the action - if you want to cancel an action call action.cancel()
-         */
-        //public void RemoveAction(AAction action)
-        //{
-        //    Actions.Remove(action);
-        //}
-
-        //public void CancelAllActions()
-        //{
-        //    List<AAction> actions = new List<AAction>();
-
-        //    foreach (AAction action in Actions)
-        //    {
-        //        actions.Add(action);
-        //    }
-
-        //    foreach (AAction action in actions)
-        //    {
-        //        action.Cancel();
-        //    }
-        //}
+            return false;
+        }
 
         /**
          * @deprecated
@@ -222,56 +186,6 @@
             return false;
         }
 
-        public bool BreatheInField()
-        {
-            Field field = World.GetField((int)transform.position.x, (int)transform.position.y);
-
-            if (field == null)
-            {
-                return false;
-            }
-
-            if (!field.IsBreathable())
-            {
-                return false;
-            }
-            
-            field.TakeValue(ResourceType.oxygen, 1);
-            field.AddValue(ResourceType.carbondioxide, 1);
-
-            Stats[typeof(Respiration)].Value += 1;
-
-            return true;
-        }
-
-        public void LowAir()
-        {
-            if (!BreatheInField())
-            {
-                AddBehaviour(new SeekAir());
-            }
-        }
-
-        public void NoAir()
-        {
-            if (!BreatheInField())
-            {
-                AddBehaviour(new SeekAir());
-            }
-        }
-
-        public void LowFood()
-        {
-            SolidResource food = new SolidResource();
-
-            if (!Inventory.Has(food))
-            {
-                AddBehaviour(new SeekFood());
-            }
-
-            AddBehaviour(new Eat());
-        }
-
         //public bool Eat()
         //{
         //    SolidResource food = new SolidResource();
@@ -295,9 +209,9 @@
 
             foreach (AItem item in Inventory.GetItems())
             {
-                if (item.GetType().IsSubclassOf(typeof(Item.Resource.Resource)))
+                if (item.GetType().IsSubclassOf(typeof(Item.Resource.ResourceContainer)))
                 {
-                    Item.Resource.Resource resource = item as Item.Resource.Resource;
+                    Item.Resource.ResourceContainer resource = item as Item.Resource.ResourceContainer;
 
                     if (Info.ContainsKey(resource.ResourceCarried.Type.ToString()))
                     {
@@ -329,7 +243,7 @@
 
             foreach (KeyValuePair<Type, AStat> kv in Stats)
             {
-                kv.Value.Update();
+                kv.Value.Update(this);
             }
         }
 

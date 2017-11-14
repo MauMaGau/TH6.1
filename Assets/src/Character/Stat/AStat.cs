@@ -1,10 +1,5 @@
 ﻿namespace Mars.Character.Stat
 {
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
-
     public class AStat
     {
         public string Label = "unnamed stat";
@@ -20,7 +15,7 @@
             Value = value;
         }
 
-        public virtual void Update()
+        public virtual void Update(Character character)
         {
             Value += ChangePerTick;
 

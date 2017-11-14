@@ -19,5 +19,7 @@ namespace Mars.Character.Action
 
             return true;
         }
+
+        public override void Cancel() { }
     }
 }

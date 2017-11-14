@@ -4,12 +4,21 @@
     using Mars.World;
     using Mars.Building.Storage;
     using UnityEngine;
-    using System;
 
     public class SeekFood : Behaviour2
     {
         protected Resource Food;
         protected Storage NearestStorage;
+
+        public override bool AllowMultiple()
+        {
+            return false;
+        }
+
+        public override int Priority()
+        {
+            return 2;
+        }
 
         public override void Init(Character character)
         {
@@ -26,11 +35,6 @@
             {
                 Debug.Log("Cannot find food!");
             }
-        }
-
-        public override void Cancel()
-        {
-            throw new NotImplementedException();
         }
     }
 }

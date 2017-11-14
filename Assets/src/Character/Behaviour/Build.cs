@@ -17,11 +17,7 @@
         public override void Init(Character character)
         {
             Actions.Add(new MoveTo(character, Building.PosX, Building.PosY));
-        }
-
-        public override void Cancel()
-        {
-            throw new NotImplementedException();
+            Actions.Add(new Construct(character, Building));
         }
     }
 }

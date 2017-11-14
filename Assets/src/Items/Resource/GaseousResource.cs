@@ -1,9 +1,9 @@
 ﻿namespace Mars.Item.Resource
 {
 
-    public class GaseousResource : Resource
+    public class GaseousResourceContainer : ResourceContainer
     {
-        public GaseousResource() : base()
+        public GaseousResourceContainer() : base()
         {
             Value = 2;
             SpriteValue = 1;

@@ -33,5 +33,7 @@
 
             return true;
         }
+
+        public override void Cancel() { }
     }
 }

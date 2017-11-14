@@ -13,10 +13,6 @@
         protected Mars.World.Resource Resource;
         protected Storage From;
         protected Storage To;
-        protected Mars.Item.Resource.Resource ResourceItem;
-        protected List<Vector2> Path;
-        protected bool IsPickingUp = false;
-        protected World World;
 
         // Set resource amount to 0 to take all
         public CarryResourceFromStorageToStorage(Mars.World.Resource resource, Storage from, Storage to) : base()
@@ -29,7 +25,7 @@
         public override void Init(Character character)
         {
             // Nearest tile to From
-            Vector2? startN = World.NearestWalkableNeighbour(From.PosX, From.PosY, (int)Character.transform.position.x, (int)Character.transform.position.y);
+            Vector2? startN = World.Instance.NearestWalkableNeighbour(From.PosX, From.PosY, (int)Character.transform.position.x, (int)Character.transform.position.y);
 
             if (startN == null)
             {
@@ -40,7 +36,7 @@
             // Nearest tile to To
             Vector2 start = startN.GetValueOrDefault();
 
-            Vector2? endN = World.NearestWalkableNeighbour(To.PosX, To.PosY, (int)Character.transform.position.x, (int)Character.transform.position.y);
+            Vector2? endN = World.Instance.NearestWalkableNeighbour(To.PosX, To.PosY, (int)Character.transform.position.x, (int)Character.transform.position.y);
 
             if (endN == null)
             {
@@ -54,11 +50,6 @@
             Actions.Add(new TakeResourceFromStorage(Character, Resource, From));
             Actions.Add(new MoveTo(Character, (int)end.x, (int)end.y));
             Actions.Add(new PutResourceInStorage(Character, Resource, To));
-        }
-
-        public override void Cancel()
-        {
-            throw new NotImplementedException();
         }
     }
 }

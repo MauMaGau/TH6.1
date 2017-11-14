@@ -104,14 +104,12 @@
             return false;
         }
 
-        //public override void Cancel()
-        //{
-        //    if (UIPath != null)
-        //    {
-        //        UIPath.Destroy();
-        //    }
-
-        //    base.Cancel();
-        //}
+        public override void Cancel()
+        {
+            if (UIPath != null)
+            {
+                UIPath.Destroy();
+            }
+        }
     }
 }

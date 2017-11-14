@@ -7,10 +7,18 @@
 
     public class Eat : Behaviour2
     {
+        public override bool AllowMultiple()
+        {
+            return false;
+        }
+
+        public override int Priority()
+        {
+            return 3;
+        }
+
         public override void Init(Character character)
         {
-            Priority = 3;
-
             if (character.Stats[typeof(Hunger)].Value > 25)
             {
                 // Find nearest table
@@ -19,11 +27,6 @@
             }
 
             Actions.Add(new Devour(Character));
-        }
-
-        public override void Cancel()
-        {
-            throw new NotImplementedException();
         }
     }
 }

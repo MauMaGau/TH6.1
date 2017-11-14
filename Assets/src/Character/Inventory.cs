@@ -30,12 +30,12 @@
             // Look for existing resource containers
             foreach (AItem item in Items)
             {
-                if (!item.GetType().IsSubclassOf(typeof(Mars.Item.Resource.Resource)))
+                if (!item.GetType().IsSubclassOf(typeof(Mars.Item.Resource.ResourceContainer)))
                 {
                     continue;
                 }
 
-                Item.Resource.Resource inventoryResource = item as Item.Resource.Resource;
+                Item.Resource.ResourceContainer inventoryResource = item as Item.Resource.ResourceContainer;
 
                 // If the container contains the same resource
                 if (inventoryResource.ResourceCarried.Type == resource.Type && inventoryResource.ResourceCarried.Amount < 255)
@@ -58,7 +58,7 @@
             {
                 if (resource.IsGaseous())
                 {
-                    Item.Resource.Resource container = new Item.Resource.GaseousResource();
+                    Item.Resource.ResourceContainer container = new Item.Resource.GaseousResourceContainer();
                     container.ResourceCarried = new World.Resource(resource.Type, resource.Amount);
 
                     Add(container);
@@ -73,7 +73,7 @@
                     }
                 } else
                 {
-                    Item.Resource.Resource container = new Item.Resource.SolidResource();
+                    Item.Resource.ResourceContainer container = new Item.Resource.SolidResourceContainer();
                     container.ResourceCarried = new World.Resource(resource.Type, resource.Amount);
 
                     Add(container);
@@ -105,12 +105,12 @@
             // Look for existing resource containers
             foreach (AItem item in Items)
             {
-                if (!item.GetType().IsSubclassOf(typeof(Mars.Item.Resource.Resource)))
+                if (!item.GetType().IsSubclassOf(typeof(Mars.Item.Resource.ResourceContainer)))
                 {
                     continue;
                 }
 
-                Item.Resource.Resource inventoryResource = item as Item.Resource.Resource;
+                Item.Resource.ResourceContainer inventoryResource = item as Item.Resource.ResourceContainer;
 
                 // If the container contains the same resource
                 if (inventoryResource.ResourceCarried.Type == resource.Type && inventoryResource.ResourceCarried.Amount < 255)
@@ -142,19 +142,19 @@
 
         public bool Has(AItem item)
         {
-            if (item.GetType() == typeof(Mars.Item.Resource.SolidResource))
+            if (item.GetType() == typeof(Mars.Item.Resource.SolidResourceContainer))
             {
-                foreach (AItem aitem in Items)
+                foreach (AItem carriedItem in Items)
                 {
-                    if (aitem.GetType() != typeof(Mars.Item.Resource.SolidResource))
+                    if (carriedItem.GetType() != typeof(Mars.Item.Resource.SolidResourceContainer))
                     {
                         continue;
                     }
 
-                    Item.Resource.SolidResource resource = aitem as Item.Resource.SolidResource;
-                    Item.Resource.SolidResource itemResource = item as Item.Resource.SolidResource;
+                    Item.Resource.SolidResourceContainer carriedResourceContainer = carriedItem as Item.Resource.SolidResourceContainer;
+                    Item.Resource.SolidResourceContainer itemResource = item as Item.Resource.SolidResourceContainer;
 
-                    if (resource.ResourceCarried.Type == itemResource.ResourceCarried.Type)
+                    if (carriedResourceContainer.ResourceCarried.Type == itemResource.ResourceCarried.Type)
                     {
                         return true;
                     }

@@ -3,17 +3,17 @@
     using Action;
     using Item.Wearable;
     using Mars.World;
-    using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
     using UnityEngine;
+
     public class SeekAir : Behaviour2
     {
+        public override int Priority()
+        {
+            return 1;
+        }
+
         public override void Init(Character character)
         {
-            Priority = 1;
-
             // Find nearest air (building or item)
             Vector2? nearestAirN = World.Instance.NearestAir((int)character.transform.position.x, (int)character.transform.position.y);
             Airtank nearestAirtank = World.Instance.NearestItem(typeof(Airtank), (int)character.transform.position.x, (int)character.transform.position.y, 64) as Airtank;
@@ -50,11 +50,6 @@
                 Actions.Add(new MoveTo(Character, nearestAirtank.PosX, nearestAirtank.PosY));
                 Actions.Add(new PickUpItem(character, nearestAirtank));
             }
-        }
-
-        public override void Cancel()
-        {
-
         }
     }
 }

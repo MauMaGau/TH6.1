@@ -1,9 +1,9 @@
 ﻿namespace Mars.Item.Resource
 {
 
-    public class SolidResource : Resource
+    public class SolidResourceContainer : ResourceContainer
     {
-        public SolidResource() : base()
+        public SolidResourceContainer() : base()
         {
             Value = 2;
             SpriteValue = 1;

@@ -29,5 +29,7 @@
 
         // Logic goes in here
         public abstract bool Run();
+
+        public abstract void Cancel();
     }
 }

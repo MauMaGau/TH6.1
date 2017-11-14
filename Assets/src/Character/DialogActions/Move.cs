@@ -47,6 +47,8 @@
 
         protected void OnWorldClick()
         {
+            Character.ClearBehaviours();
+
             Character.AddBehaviour(new Goto(
                 (int)Camera.main.ScreenToWorldPoint(Input.mousePosition).x,
                 (int)Camera.main.ScreenToWorldPoint(Input.mousePosition).y

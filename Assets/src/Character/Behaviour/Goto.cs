@@ -17,10 +17,5 @@
         {
             Actions.Add(new MoveTo(character, PosX, PosY));
         }
-
-        public override void Cancel()
-        {
-            throw new NotImplementedException();
-        }
     }
 }

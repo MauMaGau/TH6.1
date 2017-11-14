@@ -13,11 +13,12 @@
 
         public override bool Run()
         {
-            SolidResource food = new SolidResource();
+            SolidResourceContainer food = new SolidResourceContainer();
+            food.ResourceCarried = new World.Resource(World.ResourceType.potato, 1);
 
             if (!Character.Inventory.Has(food))
             {
-                Debug.LogError("Character has no food to devour");
+                return true;
             }
 
             // Take from inventory
@@ -29,5 +30,6 @@
             return true;
         }
 
+        public override void Cancel() { }
     }
 }

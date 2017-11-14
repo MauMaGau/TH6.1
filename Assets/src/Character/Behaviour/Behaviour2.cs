@@ -8,14 +8,18 @@
     public abstract class Behaviour2
     {
         public List<Action2> Actions = new List<Action2>();
-        public int Priority = 100;
-
+        
         protected bool Started = false;
 
         protected Character Character;
 
         // Logic goes in here
         public Behaviour2(){}
+
+        public virtual int Priority()
+        {
+            return 100;
+        }
 
         public void AddCharacter(Character character)
         {
@@ -24,7 +28,10 @@
 
         public abstract void Init(Character character);
 
-        public abstract void Cancel();
+        public virtual bool AllowMultiple()
+        {
+            return true;
+        }
 
         public void Update()
         {
@@ -48,6 +55,16 @@
             {
                 Actions.RemoveAt(0);
             }
+        }
+
+        public virtual void Cancel()
+        {
+            foreach (Action2 action in Actions)
+            {
+                action.Cancel();
+            }
+
+            Character.RemoveBehaviour(this);
         }
     }
 }
