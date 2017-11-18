@@ -1,8 +1,6 @@
 ﻿namespace Mars.Character.Action
 {
     using Mars.Item.Resource;
-    using Mars.Character.Stat;
-    using UnityEngine;
 
     public class Devour : Action2
     {

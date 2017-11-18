@@ -34,9 +34,7 @@
         public override void Built()
         {
             World.Storages.Add(this);
-
-            CreateUIOverlay();
-
+            
             base.Built();
         }
 
@@ -369,10 +367,16 @@
                 return;
             }
 
-            float percent = Utility.PercentageOf(HaveResources[0].Amount, 255);
+            if (ProgressBar == null)
+            {
+                CreateUIOverlay();
+            }
+
+            float percent = (float)Utility.PercentageOf(HaveResources[0].Amount, 255, 0);
 
             ProgressBarImage.fillAmount = percent;
-            ProgressBarLabel.text = (string)(HaveResources[0].Type).ToString() + " " + percent + "%";
+            ProgressBarLabel.text = HaveResources[0].Type.ToString();
+            //ProgressBarLabel.text = percent + "%";
 
             ProgressBar.transform.position = new Vector2(PosX + 0.5f, PosY + 0.25f);
         }

@@ -47,6 +47,7 @@
             Stats.Add(typeof(Speed), new Speed());
             Stats.Add(typeof(Respiration), new Respiration());
             Stats.Add(typeof(AirAvailable), new AirAvailable());
+            Stats.Add(typeof(Stat.Tiredness), new Stat.Tiredness());
         }
 
         // Update is called once per frame
@@ -97,6 +98,11 @@
                 Behaviours.Add(behaviour);
             } else
             {
+                for (int j = 0; j <= i; j++)
+                {
+                    Behaviours[j].Interupt();
+                }
+
                 Behaviours.Insert(i, behaviour);
             }
         }
@@ -186,23 +192,6 @@
             return false;
         }
 
-        //public bool Eat()
-        //{
-        //    SolidResource food = new SolidResource();
-
-        //    if (!Inventory.Has(food))
-        //    {
-        //        return false;
-        //    }
-        //    // Take from inventory
-        //    Inventory.RemoveResource(food.ResourceCarried);
-
-        //    // Reduce hunger
-        //    Stats[typeof(Stat.Hunger)].Value = 100;
-
-        //    return true;
-        //}
-
         public virtual Dictionary<string, string> GetInfo()
         {
             Info.Clear();
@@ -260,6 +249,13 @@
             if (World.IsDoor((int)transform.position.x, (int)transform.position.y))
             {
                 Door door = World.GetBuilding((int)transform.position.x, (int)transform.position.y) as Door;
+
+                if (door == null)
+                {
+                    Debug.LogError("Null door");
+
+                    return;
+                }
 
                 door.Open();
             }

@@ -110,7 +110,9 @@
         public virtual void Built()
         {
             IsBuilt = true;
-            
+
+            World.Instance.Buildings.Add(this);
+
             Chunk.AddBuilding(this);
 
             On();
@@ -163,6 +165,8 @@
             }
 
             Chunk.RemoveBuilding(this);
+
+            World.Instance.Buildings.Remove(this);
 
             DrawOnNextTick(true);
         }

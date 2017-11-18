@@ -57,6 +57,18 @@
             }
         }
 
+        public virtual void Interupt()
+        {
+            foreach (Action2 action in Actions)
+            {
+                action.Cancel();
+            }
+
+            Actions.Clear();
+
+            Started = false;
+        }
+
         public virtual void Cancel()
         {
             foreach (Action2 action in Actions)

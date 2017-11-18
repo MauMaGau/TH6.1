@@ -12,9 +12,9 @@
             Layer = layer;
         }
 
-        public override void Assign(Character character)
+        public override void Start()
         {
-            character.AddBehaviour(new Survey(PosX, PosY, Layer));
+            Character.AddBehaviour(new Survey(PosX, PosY, Layer));
         }
 
         public override void Cancel()

@@ -157,6 +157,8 @@
     <Compile Include="Assets\src\Building\Components\Sensor.cs" />
     <Compile Include="Assets\src\Building\Consumer\Consumer.cs" />
     <Compile Include="Assets\src\Building\Food\Hydroponic.cs" />
+    <Compile Include="Assets\src\Building\Furniture\Bed.cs" />
+    <Compile Include="Assets\src\Building\Furniture\Table.cs" />
     <Compile Include="Assets\src\Building\Interfaces\INumberSettable.cs" />
     <Compile Include="Assets\src\Building\Interfaces\IResourceSettable.cs" />
     <Compile Include="Assets\src\Building\Mine\Atmosphere.cs" />
@@ -192,6 +194,7 @@
     <Compile Include="Assets\src\Camera\Build\Control.cs" />
     <Compile Include="Assets\src\Character\Action\Action2.cs" />
     <Compile Include="Assets\src\Character\Action\Construct.cs" />
+    <Compile Include="Assets\src\Character\Action\FallAsleep.cs" />
     <Compile Include="Assets\src\Character\Action\Devour.cs" />
     <Compile Include="Assets\src\Character\Action\MoveTo.cs" />
     <Compile Include="Assets\src\Character\Action\PickUpItem.cs" />
@@ -201,6 +204,7 @@
     <Compile Include="Assets\src\Character\Behaviour\Behaviour2.cs" />
     <Compile Include="Assets\src\Character\Behaviour\Build.cs" />
     <Compile Include="Assets\src\Character\Behaviour\CarryResourceFromStorageToStorage.cs" />
+    <Compile Include="Assets\src\Character\Behaviour\Sleep.cs" />
     <Compile Include="Assets\src\Character\Behaviour\Eat.cs" />
     <Compile Include="Assets\src\Character\Behaviour\Goto.cs" />
     <Compile Include="Assets\src\Character\Behaviour\SeekAir.cs" />
@@ -220,6 +224,7 @@
     <Compile Include="Assets\src\Character\Stat\AStat.cs" />
     <Compile Include="Assets\src\Character\Stat\Hunger.cs" />
     <Compile Include="Assets\src\Character\Stat\Respiration.cs" />
+    <Compile Include="Assets\src\Character\Stat\Tiredness.cs" />
     <Compile Include="Assets\src\Character\Stat\Speed.cs" />
     <Compile Include="Assets\src\Input\Build\CameraControl.cs" />
     <Compile Include="Assets\src\Input\Build\Placement.cs" />

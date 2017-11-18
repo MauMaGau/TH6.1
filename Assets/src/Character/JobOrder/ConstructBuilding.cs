@@ -13,9 +13,9 @@
             Building = building;
         }
 
-        public override void Assign(Character character)
+        public override void Start()
         {
-            character.AddBehaviour(new Build(Building));
+            Character.AddBehaviour(new Build(Building));
         }
 
         public override void Cancel()

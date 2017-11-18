@@ -1,8 +1,7 @@
 ﻿namespace Mars.Building.Test
 {
     using UnityEngine;
-    using System.Collections;
-    using System;
+    using Item.Wearable;
 
     public class Character : Building
     {
@@ -29,6 +28,12 @@
         {
             GameObject prefab = Resources.Load("Prefabs/Character/Character") as GameObject;
             GameObject.Instantiate(prefab, new Vector3(PosX, PosY, 0), Quaternion.identity);
+
+            Airtank airtank = new Airtank();
+            airtank.PosX = PosX;
+            airtank.PosY = PosY;
+
+            airtank.Doff(PosX, PosY);
 
             base.Built();
         }

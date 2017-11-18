@@ -110,6 +110,11 @@
             {
                 UIPath.Destroy();
             }
+
+            if (Path != null)
+            {
+                Path = null;
+            }
         }
     }
 }

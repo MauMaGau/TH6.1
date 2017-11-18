@@ -39,28 +39,51 @@
             }
         }
 
-        public void AddJob(JobOrder action)
+        public void AddJob(JobOrder job)
         {
-            Jobs.Add(action);
+            Jobs.Add(job);
         }
 
-        public void CancelJob(JobOrder action)
+        public void UnassignCharacter(Character character)
         {
-            if (action == null)
+            List<JobOrder> jobsToRemove = new List<JobOrder>();
+
+            foreach (JobOrder job in AssignedJobs)
             {
-                Debug.LogWarning("Action not instantiated");
+                if (job.Character == character)
+                {
+                    job.Character = null;
+
+                    jobsToRemove.Add(job);
+                }
+            }
+
+            foreach (JobOrder job in jobsToRemove)
+            {
+                AssignedJobs.Remove(job);
+
+                Jobs.Add(job);
+            }
+        }
+
+        public void CancelJob(JobOrder job)
+        {
+            if (job == null)
+            {
+                Debug.LogWarning("JobOrder not instantiated");
+
                 return;
             }
 
-            if (Jobs.Contains(action))
+            if (Jobs.Contains(job))
             {
-                Jobs.Remove(action);
-            } else
+                Jobs.Remove(job);
+            } else if (AssignedJobs.Contains(job))
             {
-                AssignedJobs.Remove(action);
-
-                action.Cancel();
+                AssignedJobs.Remove(job);
             }
+
+            job.Cancel();
         }
 
         protected Character FindBestCharacterForJob(int x, int y)

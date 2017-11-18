@@ -19,9 +19,9 @@
             To = to;
         }
 
-        public override void Assign(Character character)
+        public override void Start()
         {
-            character.AddBehaviour(new CarryResourceFromStorageToStorage(Resource, From, To));
+            Character.AddBehaviour(new CarryResourceFromStorageToStorage(Resource, From, To));
         }
 
         public override void Cancel()

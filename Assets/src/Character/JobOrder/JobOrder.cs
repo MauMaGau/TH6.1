@@ -3,6 +3,7 @@
     public abstract class JobOrder
     {
         public int PosX, PosY;
+        public Character Character;
 
         public JobOrder(int posX, int posY)
         {
@@ -10,7 +11,14 @@
             PosY = posY;
         }
 
-        public abstract void Assign(Character character);
+        public void Assign(Character character)
+        {
+            Character = character;
+
+            Start();
+        }
+
+        public abstract void Start();
 
         public abstract void Cancel();
     }

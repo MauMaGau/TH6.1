@@ -1,9 +1,6 @@
 ﻿namespace Mars.World
 {
     using System;
-    using System.Collections.Generic;
-    using System.Linq;
-    using System.Text;
     using UnityEngine;
 
     public class Utility
@@ -40,9 +37,9 @@
             return true;
         }
 
-        public static float PercentageOf(float x, float total)
+        public static double PercentageOf(float x, float total, int rounding)
         {
-            return ((total - x) / total) * 100;
+            return Math.Round((100 / total) * x, rounding);
         }
 
     }

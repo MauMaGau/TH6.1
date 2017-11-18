@@ -10,6 +10,8 @@
     using Mars.Building.Air;
     using Mars.Building.Storage;
     using Mars.Building.Sensor;
+    using Mars.Building.Food;
+    using Mars.Building.Furniture;
 
     public class Startup : MonoBehaviour
     {
@@ -18,12 +20,26 @@
         protected int shipX = 60;
         protected int shipY = 60;
 
+        protected int[,] Map = new int[10, 13] {
+            { 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0},
+            { 0, 1, 1, 1, 7, 10,0, 12,0, 1, 1, 1, 0},
+            { 0, 1, 0, 0, 0, 5, 0, 6, 0, 0, 0, 1, 0},
+            { 1, 1, 0, 0, 0, 8, 0, 9, 0, 0, 0, 1, 1},
+            { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+            { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+            { 1, 1, 0, 0, 0, 0, 0, 0, 14, 1, 2, 1, 1},
+            { 0, 1, 15, 0, 0, 0, 0, 0, 0, 20,0, 1, 0},
+            { 0, 1, 1, 1, 3, 0, 0, 0, 0, 1, 2, 1, 0},
+            { 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0},
+        };
+
         void Start()
         {
             World = GameObject.Find("Mars").GetComponent<World>();
 
             StartCoroutine(LateStart());
             StartCoroutine(StartSpaceship());
+            StartCoroutine(BuildSpaceship());
             StartCoroutine(FinishSpaceship());
         }
 
@@ -48,68 +64,95 @@
         {
             yield return new WaitForSeconds(0.7f);
 
-            CreateSpaceShip();
+            int h = 13;
+            int w = 10;
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    switch (Map[x, y])
+                    {
+                        case (1): CreateWall(x, y); CreatePowerLine(x, y); break;
+                        case (2): CreateDoor(x, y); CreatePowerLine(x, y); break;
+                        case (3): CreatePower(x, y); CreatePowerLine(x, y); break;
+                        case (4): CreatePowerLine(x, y); CreatePowerLine(x, y); break;
+                    }
+                }
+            }
+
+            Field field = new Field(shipX + 3, shipY + 3, World.AirBlockingTypes);
+            field.SetPercentPerSquare(ResourceType.nitrogen, 0.8f);
+            field.SetPercentPerSquare(ResourceType.oxygen, 0.2f);
+        }
+
+        IEnumerator BuildSpaceship()
+        {
+            yield return new WaitForSeconds(0.7f);
+
+            int h = 13;
+            int w = 10;
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    switch (Map[x, y])
+                    {
+                        case (20): CreateWall(x, y); CreatePowerLine(x, y); break; // create last wall to force room detection
+                    }
+                }
+            }
         }
 
         IEnumerator FinishSpaceship()
         {
             yield return new WaitForSeconds(0.9f);
 
-            CreateSpaceShip(false);
+            int h = 13;
+            int w = 10;
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    switch (Map[x, y])
+                    {
+                        case (5): CreateOxygen(x, y); CreatePowerLine(x, y); break;
+                        case (6): CreateNitrogen(x, y); CreatePowerLine(x, y); break;
+                        case (7): CreateScrubber(x, y); CreatePowerLine(x, y); break;
+                        case (8): CreateO2Storage(x, y); CreatePowerLine(x, y); break;
+                        case (9): CreateNStorage(x, y); CreatePowerLine(x, y); break;
+                        case (10): CreateO2Switch(x, y); CreatePowerLine(x, y); break;
+                        case (11): CreateNSwitch(x, y); CreatePowerLine(x, y); break;
+                        case (12): CreatePSwitch(x, y); CreatePowerLine(x, y); break;
+                        case (14): CreateHydroponics(x, y); CreatePowerLine(x, y); break;
+                        case (15): CreateBed(x, y); CreatePowerLine(x, y); break;
+                    }
+                }
+            }
         }
 
         protected void CreateSpaceShip(bool start = true)
         {
-            int[,] map = new int[10, 13] {
-                { 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0},
-                { 0, 1, 1, 1, 7, 10,0, 12,0, 1, 1, 1, 0},
-                { 0, 1, 0, 0, 0, 5, 0, 6, 0, 0, 0, 1, 0},
-                { 1, 1, 0, 0, 0, 8, 0, 9, 0, 0, 0, 1, 1},
-                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                { 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
-                { 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 2, 1, 1},
-                { 0, 1, 0, 0, 0, 0, 0, 0, 0, 13,0, 1, 0},
-                { 0, 1, 1, 1, 3, 0, 0, 0, 0, 1, 2, 1, 0},
-                { 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0},
-            };
             int h = 13;
             int w = 10;
-            for (int x = 0; x < w; x++)
+            for (int y = 0; y < h; y++)
             {
-                for (int y = 0; y < h; y++)
+                for (int x = 0; x < w; x++)
                 {
-                    if (start)
+                    switch (Map[x, y])
                     {
-                        switch (map[x, y])
-                        {
-                            case (1): CreateWall(x, y); CreatePowerLine(x, y); break;
-                            case (2): CreateDoor(x, y); CreatePowerLine(x, y); break;
-                            case (3): CreatePower(x, y); CreatePowerLine(x, y); break;
-                            case (4): CreatePowerLine(x, y); CreatePowerLine(x, y); break;
-                        }
-                    } else
-                    {
-                        switch (map[x, y])
-                        {
-                            case (5): CreateOxygen(x, y); CreatePowerLine(x, y); break;
-                            case (6): CreateNitrogen(x, y); CreatePowerLine(x, y); break;
-                            case (7): CreateScrubber(x, y); CreatePowerLine(x, y); break;
-                            case (8): CreateO2Storage(x, y); CreatePowerLine(x, y); break;
-                            case (9): CreateNStorage(x, y); CreatePowerLine(x, y); break;
-                            case (10): CreateO2Switch(x, y); CreatePowerLine(x, y); break;
-                            case (11): CreateNSwitch(x, y); CreatePowerLine(x, y); break;
-                            case (12): CreatePSwitch(x, y); CreatePowerLine(x, y); break;
-                            case (13): CreateWall(x, y); CreatePowerLine(x, y); break; // create last wall to force room detection
-                        }
+                        case (5): CreateOxygen(x, y); CreatePowerLine(x, y); break;
+                        case (6): CreateNitrogen(x, y); CreatePowerLine(x, y); break;
+                        case (7): CreateScrubber(x, y); CreatePowerLine(x, y); break;
+                        case (8): CreateO2Storage(x, y); CreatePowerLine(x, y); break;
+                        case (9): CreateNStorage(x, y); CreatePowerLine(x, y); break;
+                        case (10): CreateO2Switch(x, y); CreatePowerLine(x, y); break;
+                        case (11): CreateNSwitch(x, y); CreatePowerLine(x, y); break;
+                        case (12): CreatePSwitch(x, y); CreatePowerLine(x, y); break;
+                        case (14): CreateHydroponics(x, y); CreatePowerLine(x, y); break;
+                        case (15): CreateBed(x, y); CreatePowerLine(x, y); break;
+                        case (20): CreateWall(x, y); CreatePowerLine(x, y); break; // create last wall to force room detection
                     }
                 }
-            }
-
-            if (start)
-            {
-                Field field = new Field(shipX + 3, shipY + 3, World.AirBlockingTypes);
-                field.SetPercentPerSquare(ResourceType.nitrogen, 0.8f);
-                field.SetPercentPerSquare(ResourceType.oxygen, 0.2f);
             }
         }
 
@@ -175,7 +218,7 @@
             wall.Chunk = World.GetChunk((shipX + x) / Chunk.Size, (shipY + y) / Chunk.Size);
             wall.RequireBuilding = false;
             wall.Placed();
-            Resource resource = new Resource((ResourceType)110, 255);
+            Resource resource = new Resource(ResourceType.oxygen, 255);
             wall.AddResource(resource);
         }
 
@@ -185,7 +228,7 @@
             wall.Chunk = World.GetChunk((shipX + x) / Chunk.Size, (shipY + y) / Chunk.Size);
             wall.RequireBuilding = false;
             wall.Placed();
-            Resource resource = new Resource((ResourceType)112, 255);
+            Resource resource = new Resource(ResourceType.nitrogen, 255);
             wall.AddResource(resource);
         }
 
@@ -220,6 +263,22 @@
             wall.SetResourceType(ResourceType.pressure);
             wall.SetNumber("Off_Value", 1f);
             wall.SetNumber("On_value", 0);
+        }
+
+        protected void CreateHydroponics(int x, int y)
+        {
+            Building wall = new Hydroponic(shipX + x, shipY + y);
+            wall.Chunk = World.GetChunk((shipX + x) / Chunk.Size, (shipY + y) / Chunk.Size);
+            wall.RequireBuilding = false;
+            wall.Placed();
+        }
+
+        protected void CreateBed(int x, int y)
+        {
+            Building wall = new Bed(shipX + x, shipY + y);
+            wall.Chunk = World.GetChunk((shipX + x) / Chunk.Size, (shipY + y) / Chunk.Size);
+            wall.RequireBuilding = false;
+            wall.Placed();
         }
     }
 

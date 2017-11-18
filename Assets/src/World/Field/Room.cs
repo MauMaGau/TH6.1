@@ -57,7 +57,7 @@
             partiallyChecked.Add(new Vector2(startX, startY), new List<int>());
 
             int safety = 0;
-            int max = 500;
+            int max = 300;
             while (partiallyChecked.Count > 0 && safety < max)
             {
                 CheckTile((int)partiallyChecked.First().Key.x, (int)partiallyChecked.First().Key.y, currentTile, partiallyChecked, boundary, checkedTiles, bounds, members, membersCount);

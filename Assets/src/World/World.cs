@@ -52,6 +52,7 @@
         public int CircuitCount;
 
         public List<Mars.Building.Storage.Storage> Storages;
+        public List<Building> Buildings = new List<Building>();
 
         public byte[] MovementBlockingTypes;
         public byte[] AirBlockingTypes;
@@ -63,7 +64,7 @@
 
         public byte BuildingPlaceholderValue;
         public byte BuildingPlaceholderSpriteValue;
-        protected string[] buildingSpriteSheets = new string[128];
+        protected string[] buildingSpriteSheets = new string[256];
         protected string[] secondarySpriteSheets;
         protected string[] itemSpriteSheets;
         protected string[] resourceSpriteSheets;
@@ -352,12 +353,28 @@
             return nearestItem;
         }
 
+        public Building NearestBuilding(int x, int y, Type type)
+        {
+            if (type == null)
+            {
+                Debug.LogError("Null type");
+
+                return null;
+            }
+
+            return Buildings
+                .Where(s => (s.GetType() ==  type))
+                .OrderBy(s => Utility.CheapDistance(x, y, s.PosX, s.PosY))
+                .FirstOrDefault();
+        }
+
         public Mars.Building.Storage.Storage NearestStorage(int x, int y, bool includeStockpiles = false)
         {
             return Storages
                 .Where(s => !(s.PosX == x && s.PosY == y))
                 .Where(s => includeStockpiles || !s.IsStockpiling())
-                .OrderBy(s => Utility.CheapDistance(x, y, s.PosX, s.PosY)).FirstOrDefault();
+                .OrderBy(s => Utility.CheapDistance(x, y, s.PosX, s.PosY))
+                .FirstOrDefault();
         }
 
         public Mars.Building.Storage.Storage NearestStorageHaving(int x, int y, ResourceType type, byte amount = 1, bool includeStockpiles = false)
@@ -1287,6 +1304,8 @@
             BuildingSpriteSheets[80] = "Sprites/Processor/SoilOven";
             BuildingSpriteSheets[90] = "Sprites/Switch/ManualSwitch";
             BuildingSpriteSheets[100] = "Sprites/Food/Hydroponic";
+            BuildingSpriteSheets[150] = "Sprites/Furniture/Table";
+            BuildingSpriteSheets[155] = "Sprites/Furniture/Bed";
         }
 
         protected void SetSecondarySpriteSheets()
