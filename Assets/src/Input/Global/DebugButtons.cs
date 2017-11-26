@@ -7,6 +7,7 @@
     {
         protected bool FieldEnabled = false;
         protected bool RoomEnabled = false;
+        protected bool StorageEnabled = false;
 
         public void toggleField()
         {
@@ -37,6 +38,19 @@
                 World.Instance.Reference.HighlightRoom.On();
                 FieldEnabled = false;
                 RoomEnabled = true;
+            }
+        }
+
+        public void toggleStorage()
+        {
+            if (StorageEnabled)
+            {
+                World.Instance.Reference.HighlighStorage.Off();
+                StorageEnabled = false;
+            } else
+            {
+                World.Instance.Reference.HighlighStorage.On();
+                StorageEnabled = true;
             }
         }
     }

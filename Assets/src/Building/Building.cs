@@ -1,6 +1,7 @@
 ﻿namespace Mars.Building
 {
     using Mars.World;
+    using UI;
     using UnityEngine;
     using System;
     using System.Collections.Generic;
@@ -9,7 +10,7 @@
     using Mars.Character.JobOrder;
     using Power;
 
-    public abstract class Building
+    public abstract class Building : Selectable
     {
         public string ID;
         public int PosX; // Global space
@@ -94,6 +95,8 @@
 
         public virtual void Placed()
         {
+            AddToSelectables();
+
             if (!RequireBuilding || World.DebugMode)
             {
                 Built();
@@ -251,6 +254,12 @@
 
         protected void PopulateRooms()
         {
+            // Wall on two or more sides?
+            if (Room.AdjoiningWalls(PosX, PosY) < 2)
+            {
+                return;
+            }
+
             if (Horizontal())
             {
                 Room.Create(PosX, PosY + 1);
@@ -473,6 +482,22 @@
             }
 
             return false;
+        }
+
+        // Selectable
+        public void AddToSelectables()
+        {
+            World.Instance.Reference.AddSelectable(new Vector2(PosX, PosY), this);
+        }
+
+        public Building GetBuilding()
+        {
+            return this;
+        }
+
+        public void Select()
+        {
+            World.Instance.Reference.SelectItem.SelectBuilding(this);
         }
     }
 }

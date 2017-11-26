@@ -20,16 +20,21 @@
             return (bx - ax) * (bx - ax) + (by - ay) * (by - ay);
         }
 
-        public static GameObject BuildFromPrefab(string prefab, Transform parent)
+        public static GameObject BuildFromPrefab(string prefab, Transform parent, Vector3 pos)
         {
             GameObject p = Resources.Load(prefab) as GameObject;
             GameObject go = GameObject.Instantiate(p);
 
             go.transform.SetParent(parent);
             go.transform.localScale = new Vector3(1, 1, 1);
-            go.transform.localPosition = new Vector2(0, 0);
+            go.transform.position = pos;
 
             return go;
+        }
+
+        public static GameObject BuildFromPrefab(string prefab, Transform parent)
+        {
+            return BuildFromPrefab(prefab, parent, new Vector3(0, 0, 0));
         }
 
         public static bool IsOnScreen()

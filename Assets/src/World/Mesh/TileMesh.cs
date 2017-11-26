@@ -22,7 +22,7 @@
         private Tile[,] TileMap;
         private string ValueType;
 
-        public void Build(Tile[,] tileMap, TextureMap textureMap, string valueType = "terrain", string sprite = "Sprites/dirt", string shader = "Sprites/Default")
+        public void Build(Tile[,] tileMap, TextureMap textureMap, string valueType = "terrain", string sprite = "Sprites/dirt", string shader = "Sprites/Diffuse")
         {
             TextureMap = textureMap;
             TileMap = tileMap;

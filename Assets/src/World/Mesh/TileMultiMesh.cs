@@ -34,7 +34,7 @@
         protected List<int> SpriteTriangles = new List<int>();
 
 
-        public void Build(Tile[,] tileMap, TextureMap textureMap, string[] spriteSheets, string shader = "Sprites/Default", string layer = "building", bool clear = false)
+        public void Build(Tile[,] tileMap, TextureMap textureMap, string[] spriteSheets, string shader = "Sprites/Diffuse", string layer = "building", bool clear = false)
         {
             if (FirstRun)
             {
@@ -99,6 +99,8 @@
                 }
                 j++;
             }
+
+            Mesh.RecalculateNormals();
         }
 
         /* Create a submesh for each spritesheet
@@ -285,7 +287,6 @@
             Mesh.subMeshCount = MaterialsLength;
 
             Mesh.RecalculateBounds();
-            //Mesh.RecalculateNormals();
 
             return tris;
         }

@@ -20,7 +20,7 @@
         protected bool ShouldStockpile;
         protected float LastAskedTime;
         protected int AskSpeed = 5;
-        protected GameObject ProgressBar;
+        public GameObject ProgressBar;
         protected Image ProgressBarImage;
         protected Text ProgressBarLabel;
 
@@ -41,8 +41,6 @@
         public override void Update()
         {
             base.Update();
-
-            UpdateUIOverlay();
 
             if (ShouldStockpile && Time.time > LastAskedTime + AskSpeed)
             {
@@ -350,12 +348,20 @@
 
         protected void CreateUIOverlay()
         {
-            ProgressBar = Utility.BuildFromPrefab("Prefabs/UI/Elements/ProgressBar", World.Instance.Reference.Canvas.transform);
+            ProgressBar = Utility.BuildFromPrefab("Prefabs/UI/Elements/ProgressBar", World.Instance.Reference.WorldSpaceCanvas.transform);
+            ProgressBar.transform.localScale = new Vector2(0.5f, 0.5f);
+            ProgressBar.transform.position = new Vector2(PosX + 0.5f, PosY);
+            ProgressBar.GetComponent<RectTransform>().sizeDelta = new Vector2(2, 0.5f);
             ProgressBarImage = ProgressBar.transform.Find("Bar").GetComponent<Image>();
             ProgressBarLabel = ProgressBar.transform.Find("Label").GetComponent<Text>();
         }
 
-        protected void UpdateUIOverlay()
+        public void DestroyUIOVerlay()
+        {
+            GameObject.Destroy(ProgressBar);
+        }
+
+        public void UpdateUIOverlay()
         {
             if (!Utility.IsOnScreen())
             {
@@ -378,7 +384,7 @@
             ProgressBarLabel.text = HaveResources[0].Type.ToString();
             //ProgressBarLabel.text = percent + "%";
 
-            ProgressBar.transform.position = new Vector2(PosX + 0.5f, PosY + 0.25f);
+            //ProgressBar.transform.position = new Vector2(PosX + 0.5f, PosY + 0.25f);
         }
     }
 }

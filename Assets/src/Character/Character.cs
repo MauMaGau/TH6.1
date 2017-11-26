@@ -12,7 +12,7 @@
     using Item.Wearable;
     using Item;
 
-    public class Character : MonoBehaviour
+    public class Character : MonoBehaviour, Mars.UI.Notifiable, UI.Selectable
     {
         public Dictionary<Type, AStat> Stats = new Dictionary<Type, AStat>();
         public Component.CharacterController CharacterController;
@@ -20,6 +20,7 @@
         public Inventory Inventory = new Inventory();
         public List<Behaviour2> Behaviours = new List<Behaviour2>();
         public int PosX, PosY;
+        public string Name = "Character";
 
 
         protected World World;
@@ -259,6 +260,33 @@
 
                 door.Open();
             }
+        }
+
+        // notifiable
+        public Vector2 GetPos()
+        {
+            return new Vector2(PosX, PosY);
+        }
+
+        public string GetName()
+        {
+            return Name;
+        }
+
+        // Selectable
+        public void AddToSelectables()
+        {
+
+        }
+
+        public Mars.Building.Building GetBuilding()
+        {
+            return null;
+        }
+
+        public void Select()
+        {
+            World.Instance.Reference.SelectItem.SelectCharacter(this);
         }
     }
 }

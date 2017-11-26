@@ -33,7 +33,7 @@
                 Actions.Add(new TakeResourceFromStorage(Character, Food, NearestStorage));
             } else
             {
-                Debug.Log("Cannot find food!");
+                new UI.Notification(character, ":name: cannot find a food source");
             }
         }
     }

@@ -1,13 +1,18 @@
-﻿namespace Mars.Building.Power
+﻿namespace Mars.Building.Furniture
 {
+    using Power;
     using Action;
     using System;
+    using UnityEngine;
     using System.Collections.Generic;
 
     public class Light : Building
     {
         public static new string DisplayText = "Light";
         public static new bool IsMultiPlaceable { get { return false; } }
+
+        protected GameObject LightSource;
+        protected UnityEngine.Light LightSourceLight;
 
         public Light(int x, int y) : base(x, y)
         {
@@ -36,10 +41,21 @@
             base.Start();
         }
 
+        public override void Placed()
+        {
+            LightSource = Mars.World.Utility.BuildFromPrefab("Prefabs/Light/PointLight", Chunk.transform, new Vector3(PosX + 0.5f, PosY + 0.5f, -1));
+            LightSourceLight = LightSource.GetComponent<UnityEngine.Light>();
+            LightSourceLight.intensity = 0;
+
+            base.Placed();
+        }
+
         public override void On()
         {
             SpriteValueMap[0, 0] = 1;
             DrawOnNextTick(false);
+
+            LightSourceLight.intensity = 1;
 
             base.On();
         }
@@ -48,6 +64,8 @@
         {
             SpriteValueMap[0, 0] = 2;
             DrawOnNextTick(false);
+            
+            LightSourceLight.intensity = 0;
 
             base.Off();
         }

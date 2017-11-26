@@ -1,12 +1,13 @@
-﻿namespace Mars.Input
+﻿namespace Mars.Input.Global
 {
     using Mars.World;
     using Mars.Building;
     using Mars.Character;
     using UnityEngine;
-    using System.Collections.Generic;
+    using Mars.UI;
     using UI.Build;
     using UI.Character;
+    using System.Collections.Generic;
 
     public class SelectItem : MonoBehaviour
     {
@@ -18,8 +19,7 @@
         protected CharacterPanel CharacterPanel;
 
         protected World World;
-        protected Building Building;
-        protected Character Character;
+        protected Selectable Selected;
         protected bool DialogOpen;
         protected bool FieldInfoOpen;
 
@@ -67,53 +67,78 @@
 
                 if (hit.collider != null)
                 {
-                    if (hit.collider.transform.gameObject.layer == TerrainLayer)
-                    {
-                        Building = World.GetBuilding((int)hit.point.x, (int)hit.point.y);
-
-                        if (Building != null)
-                        {
-                            BuildingPanel.SetBuilding(Building);
-
-                            BuildingPanel.Show();
-
-                            DialogOpen = true;
-
-                            return;
-                        }
-                    }
+                    List<Selectable> selectables = new List<Selectable>();
 
                     if (hit.collider.transform.gameObject.layer == CharacterLayer)
                     {
-                        Character = hit.transform.gameObject.GetComponent<Character>();
-
-                        if (Character != null && Character.CharacterActionTypes.Count > 0)
-                        {
-                            CharacterPanel.SetCharacter(Character);
-
-                            CharacterPanel.Show();
-
-                            DialogOpen = true;
-
-                            return;
-                        }
+                        selectables.Add(hit.transform.gameObject.GetComponent<Character>());
+                        
+                        
                     }
-                    
+
+                    if (hit.collider.transform.gameObject.layer == TerrainLayer)
+                    {
+                        selectables.AddRange(World.Instance.Reference.GetSelectables(hit.point));
+                    }
+
+                    if (selectables.Count < 1)
+                    {
+                        return;
+                    }
+
+                    // Select next selectable in list
+                    int i = 1;
+                    foreach (Selectable selectable in selectables)
+                    {
+                        if (selectable == Selected)
+                        {
+                            break;
+                        }
+
+                        i++;
+                    }
+
+                    if (i >= selectables.Count)
+                    {
+                        i = 0;
+                    }
+
+                    if (Selected != selectables[i])
+                    {
+                        selectables[i].Select();
+
+                        Selected = selectables[i];
+                    } else
+                    {
+                        Selected = null;
+                    }
                 }
             }
         }
 
+        public void SelectCharacter(Character character)
+        {
+            CharacterPanel.SetCharacter(character);
+
+            CharacterPanel.Show();
+
+            DialogOpen = true;
+        }
+
+        public void SelectBuilding(Building building)
+        {
+            BuildingPanel.SetBuilding(building);
+
+            BuildingPanel.Show();
+
+            DialogOpen = true;
+        }
+
         protected void CloseDialog()
         {
-            if (Building != null)
-            {
-                BuildingPanel.Hide();
-            }
+            BuildingPanel.Hide();
 
-            if (Character != null)
-            {
-                CharacterPanel.Hide();
-            }
+            CharacterPanel.Hide();
 
             DialogOpen = false;
         }

@@ -165,7 +165,7 @@
     <Compile Include="Assets\src\Building\Mine\Mine.cs" />
     <Compile Include="Assets\src\Building\Mine\Regolith.cs" />
     <Compile Include="Assets\src\Building\MultiBuildingPlacement.cs" />
-    <Compile Include="Assets\src\Building\Power\Light.cs" />
+    <Compile Include="Assets\src\Building\Furniture\Light.cs" />
     <Compile Include="Assets\src\Building\Power\PowerGenerator.cs" />
     <Compile Include="Assets\src\Building\Power\PowerLine.cs" />
     <Compile Include="Assets\src\Building\Processor\electrolyser.cs" />
@@ -233,6 +233,7 @@
     <Compile Include="Assets\src\Input\Global\Escape.cs" />
     <Compile Include="Assets\src\Input\Global\HighlightField.cs" />
     <Compile Include="Assets\src\Input\Global\HighlightRoom.cs" />
+    <Compile Include="Assets\src\Input\Global\HighlightStorage.cs" />
     <Compile Include="Assets\src\Input\Global\SelectItem.cs" />
     <Compile Include="Assets\src\Items\AItem.cs" />
     <Compile Include="Assets\src\Items\Resource\GaseousResource.cs" />
@@ -248,6 +249,7 @@
     <Compile Include="Assets\src\Subscriber\IWallObserver.cs" />
     <Compile Include="Assets\src\Subscriber\IWallPublisher.cs" />
     <Compile Include="Assets\src\Subscriber\Observer.cs" />
+    <Compile Include="Assets\src\Time\Day.cs" />
     <Compile Include="Assets\src\Time\Tick.cs" />
     <Compile Include="Assets\src\UI\AbstractPanel.cs" />
     <Compile Include="Assets\src\UI\Build\BuildFolderButton.cs" />
@@ -264,7 +266,10 @@
     <Compile Include="Assets\src\UI\Field\FieldPanel.cs" />
     <Compile Include="Assets\src\UI\Helpers\HighlightArea.cs" />
     <Compile Include="Assets\src\UI\Helpers\Path.cs" />
+    <Compile Include="Assets\src\UI\Notifications\Notifiable.cs" />
+    <Compile Include="Assets\src\UI\Notifications\Notification.cs" />
     <Compile Include="Assets\src\UI\Placeholder.cs" />
+    <Compile Include="Assets\src\UI\Selectable.cs" />
     <Compile Include="Assets\src\UI\Survey\SurveyPanel.cs" />
     <Compile Include="Assets\src\UI\UICanvas.cs" />
     <Compile Include="Assets\src\Utility\DictionaryExtensionMethods.cs" />
@@ -284,6 +289,7 @@
     <Compile Include="Assets\src\World\Resource\ResourceGenerator.cs" />
     <Compile Include="Assets\src\World\Resource\ResourceType.cs" />
     <Compile Include="Assets\src\World\Startup.cs" />
+    <Compile Include="Assets\src\World\SunLight.cs" />
     <Compile Include="Assets\src\World\Tile.cs" />
     <Compile Include="Assets\src\World\Utility.cs" />
     <Compile Include="Assets\src\World\World.cs" />

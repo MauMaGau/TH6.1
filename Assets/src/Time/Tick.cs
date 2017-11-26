@@ -6,7 +6,6 @@
 
     public class Tick : MonoBehaviour
     {
-
         public bool BuildingUpdate;
         protected float LastBuildingUpdate;
         protected float PreviousBuildingUpdate;

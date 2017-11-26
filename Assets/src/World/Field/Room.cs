@@ -36,7 +36,6 @@
                 return null;
             }
 
-
             // Already a room here?
             if (World.Instance.GetRoom(startX, startY) != null)
             {
@@ -154,6 +153,24 @@
 
                 partiallyChecked.Remove(currentTile);
             }
+        }
+
+        public static int AdjoiningWalls(int x, int y)
+        {
+            int numberOfWalls = 0;
+
+            for (int dir = 0; dir < 8; dir++)
+            {
+                // Get tile to check
+                Vector2 vector = World.Instance.DirectionToCoords(dir);
+
+                if (World.Instance.AirBlockingTypes.Contains(World.Instance.GetTileBuildingValue((int)(x + vector.x), (int)(y + vector.y))))
+                {
+                    numberOfWalls++;
+                }
+            }
+            
+            return numberOfWalls;
         }
 
         /*   1

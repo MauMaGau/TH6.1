@@ -2,10 +2,8 @@
 {
     using Mars.World;
     using UnityEngine;
-    using System.Collections;
-    using Input.Build;
-    using Building;
-    using Input;
+    using Input.Global;
+
     public class FieldPanel : AbstractPanel
     {
         protected World World;
@@ -16,7 +14,7 @@
         void Start()
         {
             World = GameObject.Find("Mars").GetComponent<World>();
-            Input = GameObject.Find("Manager").transform.Find("Input").transform.Find("Build").GetComponent<SelectItem>();
+            Input = World.Instance.Reference.SelectItem;
 
             UIOn = false;
 
