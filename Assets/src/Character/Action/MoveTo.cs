@@ -37,6 +37,8 @@
 
             EndX = (int)end.x;
             EndY = (int)end.y;
+
+            World.Instance.SetReserved(EndX, EndY, true);
         }
 
         public override bool Run()
@@ -81,6 +83,8 @@
                     UIPath.Destroy();
                 }
 
+                World.Instance.SetReserved(EndX, EndY, false);
+
                 return true;
             }
 
@@ -115,6 +119,8 @@
             {
                 Path = null;
             }
+
+            World.Instance.SetReserved(EndX, EndY, false);
         }
     }
 }

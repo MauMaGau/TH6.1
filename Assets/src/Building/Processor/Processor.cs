@@ -14,7 +14,7 @@
         protected List<Resource> ResourcesRequiredPerProcess = new List<Resource>();
         protected List<Resource> ResourcesCreatedPerProcess = new List<Resource>();
 
-        public Processor(int x, int y) : base(x, y)
+        public Processor(int x, int y, string name) : base(x, y, name)
         {
             foreach (Resource required in ResourcesRequiredPerProcess)
             {

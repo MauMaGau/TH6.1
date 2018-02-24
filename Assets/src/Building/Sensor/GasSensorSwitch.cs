@@ -29,7 +29,7 @@
             ResourceType.pressure,
         };
 
-        public GasSensorSwitch(int x, int y) : base(x, y)
+        public GasSensorSwitch(int x, int y) : base(x, y, DisplayText)
         {
             BuildingActionTypes = new Dictionary<String, Type>()
             {
@@ -44,8 +44,6 @@
         public override Dictionary<string, string> GetInfo()
         {
             base.GetInfo();
-
-            Info.Add("Type", DisplayText);
 
             if (ResourceType > 0 && Field != null)
             {

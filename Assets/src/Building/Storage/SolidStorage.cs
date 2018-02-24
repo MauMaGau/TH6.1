@@ -10,7 +10,7 @@
         public static new string DisplayText = "Solid Storage";
         public static new bool IsMultiPlaceable { get { return false; } }
 
-        public SolidStorage(int x, int y) : base(x, y)
+        public SolidStorage(int x, int y) : base(x, y, DisplayText)
         {
             MaxStoredAmount = 255;
 
@@ -50,8 +50,6 @@
         {
             base.GetInfo();
 
-            Info.Add("Type", DisplayText);
-            
             return Info;
         }
 

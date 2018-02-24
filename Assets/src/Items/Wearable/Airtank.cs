@@ -6,7 +6,7 @@
     using System.Collections.Generic;
     using System.Linq;
     using System.Text;
-    using UI.Character;
+    using UI.Panels;
     using UnityEngine;
     public class Airtank : AWearable
     {

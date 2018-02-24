@@ -1,7 +1,7 @@
 ﻿
 namespace Mars.UI
 {
-    using Character;
+    using Panels;
     using UnityEngine;
 
     public class UICanvas : MonoBehaviour

@@ -13,6 +13,7 @@
         protected Dictionary<float, int> PowerTickGeneration = new Dictionary<float, int>();
         protected List<PowerLine> PowerLines = new List<PowerLine>();
         public bool Broken;
+        public int ID = World.Instance.Reference.Random.Next();
 
         public Circuit()
         {

@@ -10,7 +10,7 @@
         public static new bool IsMultiPlaceable { get { return false; } }
 
         // Use this for initialization
-        public Cube(int x, int y) : base(x, y){}
+        public Cube(int x, int y) : base(x, y, DisplayText) {}
 
         public override void SetTileValues()
         {

@@ -14,13 +14,15 @@
         public static new bool IsMultiPlaceable { get { return false; } }
 
         protected Field Field;
+        protected Room Room;
         protected bool CheckForFieldInNextTick;
         protected bool Alarm;
 
-        protected float GrowSpeed = 1f;
+        protected float MaxGrowSpeed = 1f;
         protected float GrowPercent = 0f;
+        protected float LightPercent = 0f;
 
-        public Hydroponic(int x, int y) : base(x, y)
+        public Hydroponic(int x, int y) : base(x, y, DisplayText)
         {
             //ResourcesConsumedPerProcess.Add(new Resource(ResourceType.fertiliser, 1));
 
@@ -46,12 +48,13 @@
         {
             base.GetInfo();
 
-            Info.Add("Type", DisplayText);
             Info.Add("Growth", Math.Floor(GrowPercent).ToString() + "%");
+
+            Info.Add("Light", LightPercent.ToString() + "%");
 
             if (Field != null)
             {
-                Info.Add("Field", Field.ID.ToString());
+                Info.Add("debug-Field", Field.ID.ToString());
             }
 
             return Info;
@@ -91,6 +94,11 @@
                 Field.RegisterObserver(this);
             }
 
+            if (Room == null)
+            {
+                Room = World.GetRoom(PosX, PosY);
+            }
+
             if (!HasResource || !Enabled)
             {
                 return;
@@ -98,7 +106,18 @@
 
             if (World.Instance.Reference.Tick.PlantUpdate)
             {
-                GrowPercent += GrowSpeed;
+                LightPercent = Room.LightPercentAtPoint(PosX, PosY);
+                GrowPercent += (MaxGrowSpeed * (LightPercent / 100));
+
+                if (LightPercent < 1)
+                {
+                    new UI.Notification(this, ":name: has no light");
+
+                    AddState("alert");
+                } else
+                {
+                    RemoveState("alert");
+                }
             }
 
             if (GrowPercent >= 100)
@@ -139,8 +158,8 @@
                 return;
             }
 
-            //Field.AddValue(ResourceType.oxygen, Field.TakeValue(ResourceType.carbondioxide, 1));
-            //Field.TakeValue(ResourceType.nitrogen, 1);
+            Field.AddValue(ResourceType.oxygen, Field.TakeValue(ResourceType.carbondioxide, 1));
+            Field.TakeValue(ResourceType.nitrogen, 1);
         }
     }
 }

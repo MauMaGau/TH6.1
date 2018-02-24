@@ -1,4 +1,4 @@
-﻿namespace Mars.UI.Character
+﻿namespace Mars.UI.Panels
 {
     using Mars.World;
     using Mars.Character.Stat;

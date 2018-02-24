@@ -20,7 +20,7 @@
         protected bool Alarm;
         protected byte MaxOxygen = 255;
 
-        public OxygenDisperser(int x, int y) : base(x, y)
+        public OxygenDisperser(int x, int y) : base(x, y, DisplayText)
         {
             PowerConsumedPerTick = 1;
 
@@ -44,11 +44,9 @@
         {
             base.GetInfo();
 
-            Info.Add("Type", DisplayText);
-
             if (Field != null)
             {
-                Info.Add("Field", Field.ID.ToString());
+                Info.Add("debug-Field", Field.ID.ToString());
             }
 
             return Info;

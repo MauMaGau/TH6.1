@@ -19,8 +19,6 @@
         {
             base.GetInfo();
 
-            Info.Add("Type", DisplayText);
-
             return Info;
         }
 

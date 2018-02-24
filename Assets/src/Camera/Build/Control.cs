@@ -26,37 +26,37 @@
             );
         }
 
-        public void Right()
+        public void Right(float amount = 1f)
         {
-            transform.Translate(Vector3.right * Time.deltaTime * Sensitivity, Space.World);
+            transform.Translate(Vector3.right * Time.deltaTime * Sensitivity * amount, Space.World);
 
             MakeCameraCenterChunkActive();
         }
 
-        public void Left()
+        public void Left(float amount = 1f)
         {
-            transform.Translate(Vector3.left * Time.deltaTime * Sensitivity, Space.World);
+            transform.Translate(Vector3.left * Time.deltaTime * Sensitivity * amount, Space.World);
 
             MakeCameraCenterChunkActive();
         }
 
-        public void Forward()
+        public void Forward(float amount = 1f)
         {
-            transform.Translate(Vector3.up * Time.deltaTime * Sensitivity, Space.World);
+            transform.Translate(Vector3.up * Time.deltaTime * Sensitivity * amount, Space.World);
 
             MakeCameraCenterChunkActive();
         }
 
-        public void Backward()
+        public void Backward(float amount = 1f)
         {
-            transform.Translate(Vector3.down * Time.deltaTime * Sensitivity, Space.World);
+            transform.Translate(Vector3.down * Time.deltaTime * Sensitivity * amount, Space.World);
 
             MakeCameraCenterChunkActive();
         }
 
         public void ZoomIn()
         {
-            if (Camera.main.orthographicSize > 5)
+            if (Camera.main.orthographicSize > 4)
             {
                 Camera.main.orthographicSize -= 1;
             }
@@ -64,7 +64,7 @@
 
         public void ZoomOut()
         {
-            if (Camera.main.orthographicSize < 20)
+            if (Camera.main.orthographicSize < 30)
             {
                 Camera.main.orthographicSize += 1;
             }
@@ -82,9 +82,9 @@
                 {
                     return;
                 }
-            }
 
-            World.MakeCenterChunk(hit.transform.gameObject);
+                World.MakeCenterChunk(hit.transform.gameObject);
+            }
         }
     }
 }

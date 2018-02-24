@@ -53,9 +53,11 @@
 
         public List<Mars.Building.Storage.Storage> Storages;
         public List<Building> Buildings = new List<Building>();
+        protected List<Vector2> ReservedBuildings = new List<Vector2>();
 
         public byte[] MovementBlockingTypes;
         public byte[] AirBlockingTypes;
+        public byte[] LightEmittingTypes;
         public byte[] WallConnectingTypes;
         public byte[] DoorTypes;
 
@@ -68,6 +70,8 @@
         protected string[] secondarySpriteSheets;
         protected string[] itemSpriteSheets;
         protected string[] resourceSpriteSheets;
+        protected int MaxHorChunks = 5;
+        protected int MaxVertChunks = 5;
 
         public string[] BuildingSpriteSheets
         {
@@ -104,7 +108,7 @@
         // Use this for initialization
         public void Awake()
         {
-            Reference = new Reference();
+            Reference = ScriptableObject.CreateInstance(typeof(Reference)) as Reference;
             Reference.Init();
 
             SetBuildingSpriteSheets();
@@ -117,17 +121,17 @@
             Rooms = new Dictionary<Vector2[], Room>();
             Circuits = new List<Circuit>();
             Storages = new List<Mars.Building.Storage.Storage>();
-            ActiveChunks = new Chunk[3, 3];
+            ActiveChunks = new Chunk[MaxHorChunks, MaxVertChunks];
 
-            for (int x = 0; x < 3; x++)
+            for (int x = 0; x < MaxHorChunks; x++)
             {
-                for (int y = 0; y < 3; y++)
+                for (int y = 0; y < MaxVertChunks; y++)
                 {
                     Chunk chunk = CreateChunk(new Vector3(x * Chunk.Size, y * Chunk.Size));
 
                     ActiveChunks[x, y] = chunk;
 
-                    if (x == 1 && y == 1)
+                    if (x == 2 && y == 2)
                     {
                         CenterChunk = chunk;
                         CenterChunkGo = chunk.transform.gameObject;
@@ -272,6 +276,7 @@
                 for (int chunkY = 0; chunkY < numChunks; chunkY++)
                 {
                     Chunk chunk = GetChunk(chunkPosX + chunkX, chunkPosY + chunkY);
+
                     foreach (KeyValuePair<Vector2, AItem> item in chunk.Items)
                     {
                         if (item.Value.GetType() == itemType)
@@ -364,6 +369,7 @@
 
             return Buildings
                 .Where(s => (s.GetType() ==  type))
+                .Where(s => (s.Chunk.IsReserved(s.PosX, s.PosY) != true))
                 .OrderBy(s => Utility.CheapDistance(x, y, s.PosX, s.PosY))
                 .FirstOrDefault();
         }
@@ -433,10 +439,15 @@
                 .FirstOrDefault();
         }
 
-        public Vector2? NearestWalkableNeighbour(int x, int y, int currentX, int currentY)
+        public Vector2? NearestWalkableNeighbour(int x, int y, int currentX, int currentY, bool onlyNeighbours = false)
         {
             Vector2? nearest = null;
             float minDistance = 10000;
+
+            if(!onlyNeighbours && CanWalk(x, y))
+            {
+                return new Vector2(x, y);
+            }
 
             foreach (Vector2 neighbour in NeighbourTiles(x, y))
             {
@@ -459,6 +470,27 @@
             }
 
             return nearest;
+        }
+
+        public Vector2? NearestUnsurveyedTile(int x, int y, int layer = 0)
+        {
+            int distanceFromCenter = 1;
+
+            while (distanceFromCenter < 50)
+            {
+                foreach (Vector2 neighbour in NeighbourTiles(x, y, distanceFromCenter))
+                {
+                    if (GetTileResource((int)neighbour.x, (int)neighbour.y, layer) == null && !IsReserved((int)neighbour.x, (int)neighbour.y))
+                    {
+                        return new Vector2((int)neighbour.x, (int)neighbour.y);
+                    }
+                }
+
+                distanceFromCenter++;
+            }
+            //Debug.Log("No unsurveyed tile found " + distanceFromCenter);
+
+            return null;
         }
 
         public bool CanBuild(int x, int y, bool secondary = false)
@@ -484,6 +516,37 @@
             }
 
             return false;
+        }
+
+        public void SetReserved(int x, int y, bool reserve)
+        {
+            Chunk chunk = GetChunkFromWorldPos(x, y);
+
+            chunk.SetReserved(x, y, reserve);
+        }
+
+        public bool IsReserved(int x, int y)
+        {
+            Chunk chunk = GetChunkFromWorldPos(x, y);
+
+            return chunk.IsReserved(x, y);
+        }
+
+        public void SetBuildingReserved(int x, int y, bool reserve)
+        {
+            if (reserve)
+            {
+                ReservedBuildings.Add(new Vector2(x, y));
+            }
+            else
+            {
+                ReservedBuildings.Remove(new Vector2(x, y));
+            }
+        }
+
+        public bool IsBuildingReserved(int x, int y)
+        {
+            return ReservedBuildings.Contains(new Vector2(x, y));
         }
 
         public bool IsBlockingAir(int x, int y)
@@ -763,9 +826,9 @@
             CenterChunkGo = goChunk;
             CenterChunk = goChunk.GetComponent<Chunk>();
 
-            PopulateChunksAroundCenter();
+            StartCoroutine(PopulateChunksAroundCenter());
 
-            OffloadChunks();
+            //StartCoroutine(OffloadChunks());
         }
 
         public Chunk CreateChunk(Vector2 position)
@@ -867,63 +930,80 @@
             return new Vector2(0, 0);
         }
 
-        protected void OffloadChunks()
+        IEnumerator OffloadChunks()
         {
-            List<Vector2> chunksToOffload = new List<Vector2>();
+            
+            Dictionary<Vector2, Chunk> chunksToOffload = new Dictionary<Vector2, Chunk>();
+
             foreach (KeyValuePair<Vector2, Chunk> chunk in LoadedChunks)
             {
                 Vector2 centerPos = CenterChunk.Pos;
                 Vector2 chunkPos = chunk.Value.Pos;
                 if (
-                    chunkPos.x > centerPos.x + 1 ||
-                    chunkPos.x < centerPos.x - 1 ||
-                    chunkPos.y > centerPos.y + 1 ||
-                    chunkPos.y < centerPos.y - 1
+                    chunkPos.x > centerPos.x + 2 ||
+                    chunkPos.x < centerPos.x - 2 ||
+                    chunkPos.y > centerPos.y + 2 ||
+                    chunkPos.y < centerPos.y - 2
                 )
                 {
                     chunk.Value.Save();
 
-                    Destroy(chunk.Value.gameObject);
-
-                    chunksToOffload.Add(chunk.Key);
+                    chunksToOffload.Add(chunk.Key, chunk.Value);
                 }
             }
 
-            foreach (Vector2 key in chunksToOffload)
+            foreach (KeyValuePair<Vector2, Chunk> chunk in chunksToOffload)
             {
-                LoadedChunks.Remove(key);
+                yield return null;
+                Destroy(chunk.Value.gameObject);
+                LoadedChunks.Remove(chunk.Key);
             }
         }
 
-        protected void PopulateChunksAroundCenter()
+        IEnumerator PopulateChunksAroundCenter()
         {
-            Vector2 centerPos = CenterChunk.Pos;
-            // bottom left
-            ActiveChunks[0, 0] = GetChunk((int)centerPos.x - 1, (int)centerPos.y - 1);
+            int minX = (int)CenterChunk.Pos.x - 2;
+            int minY = (int)CenterChunk.Pos.y - 2;
 
-            // bottom middle
-            ActiveChunks[1, 0] = GetChunk((int)centerPos.x, (int)centerPos.y - 1);
+            for (int x = 0; x < MaxHorChunks; x++)
+            {
+                for (int y = 0; y < MaxVertChunks; y++)
+                {
+                    ActiveChunks[x, y] = GetChunk(minX + x, minY + y);
 
-            // bottom right
-            ActiveChunks[2, 0] = GetChunk((int)centerPos.x + 1, (int)centerPos.y - 1);
+                    yield return null;
+                }
+            }
 
-            // center left
-            ActiveChunks[0, 1] = GetChunk((int)centerPos.x - 1, (int)centerPos.y);
-
-            // center middle
-            ActiveChunks[1, 1] = GetChunk((int)centerPos.x, (int)centerPos.y);
-
-            // center right
-            ActiveChunks[2, 1] = GetChunk((int)centerPos.x + 1, (int)centerPos.y);
-
-            // top left
-            ActiveChunks[0, 2] = GetChunk((int)centerPos.x - 1, (int)centerPos.y + 1);
-
-            // top middle
-            ActiveChunks[1, 2] = GetChunk((int)centerPos.x, (int)centerPos.y + 1);
-
-            // top right
-            ActiveChunks[2, 2] = GetChunk((int)centerPos.x + 1, (int)centerPos.y + 1);
+            ////
+            //yield return new WaitForSeconds(0.1f);
+            //Vector2 centerPos = CenterChunk.Pos;
+            //// bottom left
+            //ActiveChunks[0, 0] = GetChunk((int)centerPos.x - 1, (int)centerPos.y - 1);
+            //yield return new WaitForSeconds(0.1f);
+            //// bottom middle
+            //ActiveChunks[1, 0] = GetChunk((int)centerPos.x, (int)centerPos.y - 1);
+            //yield return new WaitForSeconds(0.1f);
+            //// bottom right
+            //ActiveChunks[2, 0] = GetChunk((int)centerPos.x + 1, (int)centerPos.y - 1);
+            //yield return new WaitForSeconds(0.1f);
+            //// center left
+            //ActiveChunks[0, 1] = GetChunk((int)centerPos.x - 1, (int)centerPos.y);
+            //yield return new WaitForSeconds(0.1f);
+            //// center middle
+            //ActiveChunks[1, 1] = GetChunk((int)centerPos.x, (int)centerPos.y);
+            //yield return new WaitForSeconds(0.1f);
+            //// center right
+            //ActiveChunks[2, 1] = GetChunk((int)centerPos.x + 1, (int)centerPos.y);
+            //yield return new WaitForSeconds(0.1f);
+            //// top left
+            //ActiveChunks[0, 2] = GetChunk((int)centerPos.x - 1, (int)centerPos.y + 1);
+            //yield return new WaitForSeconds(0.1f);
+            //// top middle
+            //ActiveChunks[1, 2] = GetChunk((int)centerPos.x, (int)centerPos.y + 1);
+            //yield return new WaitForSeconds(0.1f);
+            //// top right
+            //ActiveChunks[2, 2] = GetChunk((int)centerPos.x + 1, (int)centerPos.y + 1);
         }
 
         public void FieldCreated(Field field)
@@ -1283,6 +1363,7 @@
         {
             MovementBlockingTypes = new byte[3] {10, 11, 13};
             AirBlockingTypes = new byte[5] {10, 11, 12, 13, 14};
+            LightEmittingTypes = new byte[1] {50};
             WallConnectingTypes = new byte[5] {10, 11, 12, 13, 14};
             DoorTypes = new byte[2] {12, 14};
             BuildingPlaceholderValue = 1;
@@ -1306,6 +1387,7 @@
             BuildingSpriteSheets[100] = "Sprites/Food/Hydroponic";
             BuildingSpriteSheets[150] = "Sprites/Furniture/Table";
             BuildingSpriteSheets[155] = "Sprites/Furniture/Bed";
+            BuildingSpriteSheets[160] = "Sprites/Furniture/Toilet";
         }
 
         protected void SetSecondarySpriteSheets()
@@ -1334,19 +1416,44 @@
          * 7   3
          * 0 1 2
          */
-        public Vector2[] NeighbourTiles(int x, int y)
+        public List<Vector2> NeighbourTiles(int x, int y, int distanceFromCenter = 1)
         {
-            return new Vector2[8]
+            //return new Vector2[8]
+            //{
+            //    new Vector2(x - (1 * distanceFromCenter), y - (1 * distanceFromCenter)),
+            //    new Vector2(x, y - (1 * distanceFromCenter)),
+            //    new Vector2(x + (1 * distanceFromCenter), y - (1 * distanceFromCenter)),
+            //    new Vector2(x + (1 * distanceFromCenter), y),
+            //    new Vector2(x + (1 * distanceFromCenter), y + (1 * distanceFromCenter)),
+            //    new Vector2(x, y + (1 * distanceFromCenter)),
+            //    new Vector2(x - (1 * distanceFromCenter), y + (1 * distanceFromCenter)),
+            //    new Vector2(x - (1 * distanceFromCenter), y),
+            //};
+
+            List<Vector2> neighbours = new List<Vector2>();
+
+            int sx = x - distanceFromCenter;
+            int sy = y - distanceFromCenter;
+            int ix = x + distanceFromCenter;
+            int iy = y + distanceFromCenter;
+            
+            while (sx <= ix)
             {
-                new Vector2(x - 1, y - 1),
-                new Vector2(x , y - 1),
-                new Vector2(x + 1, y - 1),
-                new Vector2(x + 1, y),
-                new Vector2(x + 1, y + 1),
-                new Vector2(x, y + 1),
-                new Vector2(x - 1, y + 1),
-                new Vector2(x - 1, y),
-            };
+                while (sy <= iy)
+                {
+                    neighbours.Add(new Vector2(ix, iy));
+
+                    iy--;
+                }
+
+                iy = y + distanceFromCenter;
+
+                ix--;
+            }
+
+            Utility.ShuffleList<Vector2>(neighbours);
+            
+            return neighbours;
         }
 
         /*   3 

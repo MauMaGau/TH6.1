@@ -1,10 +1,10 @@
 ﻿namespace Mars.Building.Power
 {
-    using Mars.Character.Action;
     using Mars.World;
     using Mars.Character.JobOrder;
     using UnityEngine;
     using World.Power;
+    using System.Collections.Generic;
 
     public class PowerLine : Building
     {
@@ -13,9 +13,23 @@
 
         public Circuit Circuit;
 
-        public PowerLine(int x, int y) : base(x, y)
-        {
+        public PowerLine(int x, int y) : base(x, y, DisplayText) {}
 
+        public override Dictionary<string, string> GetInfo()
+        {
+            base.GetInfo();
+
+            if (Circuit != null)
+            {
+                Info.Add("debug-Circuit", Circuit.ID.ToString());
+                Info.Add("Power Level", Circuit.PowerAmount().ToString());
+            }
+            else
+            {
+                Info.Add("debug-Circuit", "No Circuit");
+            }
+
+            return Info;
         }
 
         public override void Update()

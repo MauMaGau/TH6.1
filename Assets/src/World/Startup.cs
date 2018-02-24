@@ -47,11 +47,17 @@
         {
             yield return new WaitForSeconds(0.5f);
 
-            GameObject characterPrefab = Resources.Load("Prefabs/Character/Character") as GameObject;
+            for (int i = 0; i < 5; i++)
+            {
+                GameObject characterPrefab = Resources.Load("Prefabs/Character/Character") as GameObject;
 
-            GameObject characterGO = GameObject.Instantiate(characterPrefab, new Vector3(shipX + 6, shipY + 6), Quaternion.identity) as GameObject;
+                GameObject characterGO = GameObject.Instantiate(characterPrefab, new Vector3(shipX + 6, shipY + 6), Quaternion.identity, World.Instance.Reference.Characters.transform) as GameObject;
+                characterGO.transform.position = new Vector3(shipX + 6 + i, shipY + 6 + i);
 
-            Character character = characterGO.GetComponent<Character>();
+                Character character = characterGO.GetComponent<Character>();
+
+                character.Name = World.Instance.Reference.CharacterNames[i];
+            }
 
             Airtank airtank = new Airtank();
             airtank.PosX = shipX + 7;

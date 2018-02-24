@@ -18,7 +18,7 @@
         protected bool CanMine = false;
         protected bool MineFromTile = true;
 
-        public AMine(int x, int y) : base(x, y)
+        public AMine(int x, int y) : base(x, y, DisplayText)
         {
             MaxStoredAmount = 1;
         }

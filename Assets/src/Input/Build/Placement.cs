@@ -22,7 +22,7 @@
 
             if (PlacingBuildingType != null)
             {
-                if (Input.GetButtonDown("Cancel"))
+                if (Input.GetButtonDown("Cancel") || Input.GetButtonDown("Mouse2"))
                 {
                     SetBuildingType(null);
                     JustCancelled = true;

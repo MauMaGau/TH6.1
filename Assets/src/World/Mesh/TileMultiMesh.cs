@@ -159,15 +159,39 @@
                             break;
                         case "resourceTop":
                             spriteSheetIndex = 1;
-                            value = (byte)TileMap[x, y].Resources[0].Type;
+
+                            if ((TileMap[x, y].Resources[0] != null)) {
+                                value = (byte)TileMap[x, y].Resources[0].Type;
+                            }
+                            else
+                            {
+                                value = 0;
+                            }
+
                             break;
                         case "resourceMiddle":
                             spriteSheetIndex = 1;
-                            value = (byte)TileMap[x, y].Resources[1].Type;
+
+                            if ((TileMap[x, y].Resources[1] != null)) {
+                                value = (byte)TileMap[x, y].Resources[1].Type;
+                            }
+                            else
+                            {
+                                value = 0;
+                            }
+
                             break;
                         case "resourceBottom":
                             spriteSheetIndex = 1;
-                            value = (byte)TileMap[x, y].Resources[2].Type;
+
+                            if ((TileMap[x, y].Resources[2] != null)) {
+                                value = (byte)TileMap[x, y].Resources[2].Type;
+                            }
+                            else
+                            {
+                                value = 0;
+                            }
+
                             break;
                         default:
                             Debug.LogError("Incorrect layer name");

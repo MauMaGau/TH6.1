@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio 2015
+# Visual Studio 2017
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TH6", "TH6.csproj", "{70AC7709-FC67-F96E-37DE-D3CB2D6E2CDB}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TH6.Plugins", "TH6.Plugins.csproj", "{1DA3248A-D886-7210-24B0-A38427E4503A}"

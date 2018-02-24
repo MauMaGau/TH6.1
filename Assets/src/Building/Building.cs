@@ -10,15 +10,14 @@
     using Mars.Character.JobOrder;
     using Power;
 
-    public abstract class Building : Selectable
+    public abstract class Building : Selectable, Infoable, Notifiable
     {
         public string ID;
         public int PosX; // Global space
         public int PosY; // Global space
         public bool Vertical;
         public SerializableBuilding SerializableBuilding;
-        //public BuildingPlacement Placement;
-        public static string displayText = "Unnamed";
+        private string displayText = "Unnamed";
         public string DisplayText
         {
             get
@@ -55,20 +54,19 @@
         protected int PowerGeneratedPerTick;
         protected int PowerConsumedPerTick;
 
-        public Building(string id) : base()
-        {
-            ID = id;
+        protected Dictionary<string, GameObject> StateGOs = new Dictionary<string, GameObject>();
 
-            Start();
-        }
-
-        public Building(int x, int y)
+        public Building(int x, int y, string name)
         {
             Awake();
 
             PosX = x;
             PosY = y;
             World = GameObject.Find("Mars").GetComponent<World>();
+
+            DisplayText = name;
+
+            PopulateStateGOs();
 
             SetTileValues();
 
@@ -80,6 +78,8 @@
         public virtual Dictionary<string, string> GetInfo()
         {
             Info.Clear();
+
+            Info.Add("Type", DisplayText);
 
             return Info;
         }
@@ -136,7 +136,7 @@
             {
                 ConsumePower();
 
-                if (IsOff() && HasPower)
+                if (IsOff() && HasPower && !UserDisabled)
                 {
                     RemoveState("no-power");
 
@@ -411,10 +411,25 @@
 
             if (States.Contains("no-power"))
             {
-                SpriteValueMap[0, 0] = 3;
+                StateGOs["power"].SetActive(true);
                 DrawOnNextTick(false);
 
                 return;
+            } else
+            {
+                StateGOs["power"].SetActive(false);
+            }
+
+            if (States.Contains("alert"))
+            {
+                StateGOs["alert"].SetActive(true);
+                DrawOnNextTick(false);
+
+                return;
+            }
+            else
+            {
+                StateGOs["alert"].SetActive(false);
             }
 
             if (States.Contains("user-disabled"))
@@ -430,6 +445,12 @@
                 SpriteValueMap[0, 0] = 1;
                 DrawOnNextTick(false);
             }
+        }
+
+        protected void PopulateStateGOs()
+        {
+            StateGOs.Add("power", GameObject.Instantiate(World.Instance.Reference.BuildingAlertNoPower, new Vector3(PosX + 0.5f, PosY + 0.5f, -0.03f), new Quaternion(), World.Instance.Reference.BuildingPowerStatesGO.transform));
+            StateGOs.Add("alert", GameObject.Instantiate(World.Instance.Reference.BuildingAlert, new Vector3(PosX + 0.5f, PosY + 0.5f, -0.03f), new Quaternion(), World.Instance.Reference.BuildingPowerStatesGO.transform));
         }
 
         public void Offload()
@@ -498,6 +519,16 @@
         public void Select()
         {
             World.Instance.Reference.SelectItem.SelectBuilding(this);
+        }
+
+        public Vector2 GetPos()
+        {
+            return new Vector2(PosX, PosY);
+        }
+
+        public string GetName()
+        {
+            return DisplayText;
         }
     }
 }

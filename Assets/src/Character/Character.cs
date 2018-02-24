@@ -1,18 +1,20 @@
 ﻿namespace Mars.Character
 {
-    using Mars.World;
-    using Mars.Building.Structure;
-    using Mars.Character.Stat;
-    using Mars.Character.Behaviour;
+    using World;
+    using Building.Structure;
+    using Stat;
+    using Behaviour;
+    using UI;
+    using DialogActions;
+    using Item;
+    using Items;
+    using Item.Wearable;
     using UnityEngine;
     using System.Collections.Generic;
     using System.Linq;
     using System;
-    using DialogActions;
-    using Item.Wearable;
-    using Item;
 
-    public class Character : MonoBehaviour, Mars.UI.Notifiable, UI.Selectable
+    public class Character : MonoBehaviour, Mars.UI.Notifiable, UI.Selectable, Items.Holder, Infoable
     {
         public Dictionary<Type, AStat> Stats = new Dictionary<Type, AStat>();
         public Component.CharacterController CharacterController;
@@ -27,7 +29,10 @@
         protected List<AWearable> Wearables = new List<AWearable>();
         protected AItem CarriedItem;
         protected GameObject CarriedItemGO;
+        protected GameObject NameGO;
+        protected Item HeldItem;
         protected Dictionary<string, string> Info = new Dictionary<string, string>();
+        protected int LastPosX, LastPosY;
 
         // Use this for initialization
         void Start()
@@ -37,6 +42,11 @@
             CharacterController = new Component.CharacterController(this);
 
             CarriedItemGO = transform.Find("CarriedItem").gameObject;
+            NameGO = transform.Find("Name").gameObject;
+
+            NameGO.GetComponent<TextMesh>().text = Name;
+
+            GetComponent<SpriteRenderer>().color = UnityEngine.Random.ColorHSV();
 
             CharacterActionTypes = new List<Type>()
             {
@@ -48,23 +58,32 @@
             Stats.Add(typeof(Speed), new Speed());
             Stats.Add(typeof(Respiration), new Respiration());
             Stats.Add(typeof(AirAvailable), new AirAvailable());
-            Stats.Add(typeof(Stat.Tiredness), new Stat.Tiredness());
+            Stats.Add(typeof(Tiredness), new Tiredness());
+            Stats.Add(typeof(Bowels), new Bowels());
         }
 
         // Update is called once per frame
         void Update()
         {
+            LastPosX = PosX;
+            LastPosY = PosY;
             PosX = (int)transform.position.x;
             PosY = (int)transform.position.y;
 
             if (Behaviours.Count() > 0)
             {
                 Behaviours.First().Update();
+            } else
+            {
+                AddBehaviour(new Explore());
             }
 
             UpdateStats();
 
-            AutoOpenDoor();
+            if (PosX != LastPosX || PosY != LastPosY)
+            {
+                AutoOpenDoor();
+            }
 
             UpdateWearables();
         }
@@ -199,9 +218,9 @@
 
             foreach (AItem item in Inventory.GetItems())
             {
-                if (item.GetType().IsSubclassOf(typeof(Item.Resource.ResourceContainer)))
+                if (item.GetType().IsSubclassOf(typeof(Mars.Item.Resource.ResourceContainer)))
                 {
-                    Item.Resource.ResourceContainer resource = item as Item.Resource.ResourceContainer;
+                    Mars.Item.Resource.ResourceContainer resource = item as Mars.Item.Resource.ResourceContainer;
 
                     if (Info.ContainsKey(resource.ResourceCarried.Type.ToString()))
                     {
@@ -279,7 +298,7 @@
 
         }
 
-        public Mars.Building.Building GetBuilding()
+        public Building.Building GetBuilding()
         {
             return null;
         }
@@ -287,6 +306,25 @@
         public void Select()
         {
             World.Instance.Reference.SelectItem.SelectCharacter(this);
+        }
+
+        public void Hold(Item item)
+        {
+            if (HeldItem != null)
+            {
+                Drop(HeldItem);
+            }
+
+            HeldItem = item;
+
+            HeldItem.GO.transform.SetParent(gameObject.transform);
+        }
+
+        public void Drop(Item item)
+        {
+            HeldItem.Dropped();
+
+            HeldItem = null;
         }
     }
 }

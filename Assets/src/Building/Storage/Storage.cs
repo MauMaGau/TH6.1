@@ -24,7 +24,7 @@
         protected Image ProgressBarImage;
         protected Text ProgressBarLabel;
 
-        public Storage(int x, int y) : base(x, y) { }
+        public Storage(int x, int y, string name) : base(x, y, name) { }
 
         public override void Start()
         {
@@ -281,12 +281,18 @@
         {
             base.GetInfo();
 
-            foreach (Resource have in HaveResources)
+            if (HaveResources.Count > 0)
             {
-                if (have.Amount > 0)
+                foreach (Resource have in HaveResources)
                 {
-                    Info.Add(have.Type.ToString(), have.Amount.ToString());
+                    if (have.Amount > 0)
+                    {
+                        Info.Add(have.Type.ToString(), have.Amount.ToString());
+                    }
                 }
+            } else
+            {
+                Info.Add("", "Empty");
             }
 
             return Info;

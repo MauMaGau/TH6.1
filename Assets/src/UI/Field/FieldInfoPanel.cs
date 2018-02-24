@@ -1,4 +1,4 @@
-﻿namespace Mars.UI.Build
+﻿namespace Mars.UI.Panels
 {
     using Mars.World;
     using UnityEngine;

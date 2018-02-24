@@ -19,7 +19,7 @@
         protected bool Consuming;
         protected List<Resource> ResourcesConsumedPerProcess = new List<Resource>();
 
-        public Consumer(int x, int y) : base(x, y)
+        public Consumer(int x, int y, string name) : base(x, y, name)
         {
             foreach (Resource required in ResourcesConsumedPerProcess)
             {
@@ -32,8 +32,8 @@
             base.GetInfo();
 
             Info.Add("Enabled", Enabled.ToString());
-            Info.Add("States", String.Join(", ", States.ToArray()));
-            Info.Add("Has resource", HasResource.ToString());
+            Info.Add("debug-States", String.Join(", ", States.ToArray()));
+            Info.Add("debug-Has resource", HasResource.ToString());
             Info.Add("User Disabled", UserDisabled.ToString());
             Info.Add("Power", HasPower.ToString());
             PowerLine powerLine = World.GetPowerLine(PosX, PosY);
@@ -41,17 +41,17 @@
             {
                 if (powerLine.Circuit != null)
                 {
-                    Info.Add("Circuit", powerLine.Circuit.ToString());
+                    Info.Add("debug-Circuit", powerLine.Circuit.ID.ToString());
                     Info.Add("Power Level", powerLine.Circuit.PowerAmount().ToString());
                 }
                 else
                 {
-                    Info.Add("Circuit", "No Circuit");
+                    Info.Add("debug-Circuit", "No Circuit");
                 }
             }
             else
             {
-                Info.Add("Circuit", "No powerline");
+                Info.Add("debug-Circuit", "No powerline");
             }
 
             return Info;

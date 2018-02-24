@@ -1,6 +1,7 @@
 ﻿namespace Mars.World
 {
     using System;
+    using System.Collections.Generic;
     using UnityEngine;
 
     public class Utility
@@ -45,6 +46,20 @@
         public static double PercentageOf(float x, float total, int rounding)
         {
             return Math.Round((100 / total) * x, rounding);
+        }
+
+        public static void ShuffleList<T>(List<T> list)
+        {
+            int n = list.Count;
+            UnityEngine.Random rnd = new UnityEngine.Random();
+            while (n > 1)
+            {
+                int k = (UnityEngine.Random.Range(0, n) % n);
+                n--;
+                T value = list[k];
+                list[k] = list[n];
+                list[n] = value;
+            }
         }
 
     }

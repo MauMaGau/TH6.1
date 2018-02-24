@@ -19,7 +19,7 @@
         protected Field Field;
         protected ResourceType ResourceType;
 
-        public ManualSwitch(int x, int y) : base(x, y)
+        public ManualSwitch(int x, int y) : base(x, y, DisplayText)
         {
             BuildingActionTypes = new Dictionary<String, Type>()
             {

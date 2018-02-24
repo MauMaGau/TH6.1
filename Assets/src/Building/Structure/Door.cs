@@ -14,7 +14,7 @@
         protected List<IWallObserver> Observers = new List<IWallObserver>();
 
         // Use this for initialization
-        public Door(int x, int y) : base(x, y){}
+        public Door(int x, int y) : base(x, y, DisplayText) {}
 
         public override void SetTileValues()
         {
@@ -25,6 +25,13 @@
             SpriteValueMap = new byte[1, 1] {
                 {1}
             };
+        }
+
+        public override Dictionary<string, string> GetInfo()
+        {
+            base.GetInfo();
+
+            return Info;
         }
 
         public override void Built()

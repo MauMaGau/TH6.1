@@ -45,6 +45,8 @@
         public string[] ItemSpriteSheets;
         public string[] ResourceSpriteSheets;
 
+        protected List<Vector2> ReservedTiles = new List<Vector2>();
+
         void Awake()
         {
             SetPos();
@@ -73,11 +75,22 @@
             TerrainTextureMap = new TextureMap(16, 16, 64);
             TerrainTileMesh = GetComponent<TileMesh>();
             TerrainTileMesh.TileSize = TileSize;
+
+            StartCoroutine(CreateLayers());
+        }
+
+        System.Collections.IEnumerator CreateLayers()
+        {
             DrawTerrain();
+            yield return null;
             CreateBuildingLayer();
+            yield return null;
             CreateSecondaryLayer();
+            yield return null;
             CreateItemLayer();
+            yield return null;
             CreateResourceLayer();
+            yield return null;
             DrawBuilding();
         }
 
@@ -273,7 +286,7 @@
                 {
                     Tiles[x, y].Value = (byte)UnityEngine.Random.Range(0, 200);
                     Tiles[x, y].Resources = new Resource[3];
-                    Tiles[x, y].Resources[0] = new Resource(ResourceGenerator.TopLayer(x, y), 255);
+                    //Tiles[x, y].Resources[0] = new Resource(ResourceGenerator.TopLayer(x, y), 255);
                 }
             }
         }
@@ -435,6 +448,27 @@
             return Tiles[x, y].Resources[layer];
         }
 
+        public void SetReserved(int x, int y, bool reserve)
+        {
+            if (reserve)
+            {
+                //Debug.Log("Reserving " + x + "," + y);
+
+                ReservedTiles.Add(new Vector2(x, y));
+            }
+            else
+            {
+                //Debug.Log("Releasing " + x + "," + y);
+
+                ReservedTiles.Remove(new Vector2(x, y));
+            }
+        }
+
+        public bool IsReserved(int x, int y)
+        {
+            return ReservedTiles.Contains(new Vector2(x, y));
+        }
+
         public void SetTileValue(int x, int y, byte value)
         {
             Tiles[x, y].Value = value;
@@ -444,6 +478,12 @@
 
         public void SetTileResource(int x, int y, int layer, Resource resource)
         {
+            // Don't re-survey the tile
+            if (Tiles[x, y].Resources[layer] != null)
+            {
+                return;
+            }
+
             if (resource == null)
             {
                 resource = new Resource(0);
@@ -599,7 +639,7 @@
         protected bool Load()
         {
             string id = MakeId();
-
+            
             if (File.Exists(Application.persistentDataPath + "/" + id + ".dat"))
             {
                 BinaryFormatter bf = new BinaryFormatter();
@@ -609,6 +649,11 @@
 
                 Tiles = serializableChunk.Tiles;
                 Pos = IDToPos(serializableChunk.Pos);
+
+                if (Tiles == null)
+                {
+                    return false;
+                }
 
                 foreach (SerializableBuilding serializableBuilding in serializableChunk.Buildings)
                 {

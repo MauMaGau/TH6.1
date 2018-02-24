@@ -1,4 +1,4 @@
-﻿namespace Mars.UI.Build
+﻿namespace Mars.UI.Panels
 {
     using Mars.World;
     using UnityEngine;
@@ -7,7 +7,7 @@
     public class FieldPanel : AbstractPanel
     {
         protected World World;
-        protected SelectItem Input;
+        protected Select Input;
         protected bool UIOn;
 
         // Use this for initialization

@@ -1,4 +1,4 @@
-﻿namespace Mars.UI.Build
+﻿namespace Mars.UI.Panels
 {
 
     using Mars.Building;
@@ -18,7 +18,8 @@
         public List<Type> Disabled = new List<Type>();
 
         protected GameObject BuildItemPanels;
-        protected Dictionary<string, GameObject> Folders = new Dictionary<string, GameObject>(); 
+        protected Dictionary<string, GameObject> Folders = new Dictionary<string, GameObject>();
+        protected GameObject CurrentActiveFolder;
 
         // Use this for initialization
         void Start()
@@ -36,8 +37,16 @@
                 otherFolder.Value.GetComponent<BuildFolderButton>().MakeChildrenInactive();
             }
 
-            //folder.SetActive(true);
+            if (CurrentActiveFolder == folder)
+            {
+                CurrentActiveFolder = null;
+
+                return;
+            }
+
             folder.GetComponent<BuildFolderButton>().MakeChildrenActive();
+
+            CurrentActiveFolder = folder;
         }
 
         public void AddDisabled(Type type)

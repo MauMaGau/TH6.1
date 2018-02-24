@@ -10,13 +10,15 @@
         public List<Vector2> Members;
         public int MembersCount;
         public Vector2[] Bounds;
+        public List<Building.Furniture.Light> Lights = new List<Building.Furniture.Light>();
 
-        public Room(int startX, int startY, List<Vector2> boundary, List<Vector2> members, int membersCount, Vector2[] bounds)
+        public Room(int startX, int startY, List<Vector2> boundary, List<Vector2> members, int membersCount, Vector2[] bounds, List<Building.Furniture.Light> lights)
         {
             Boundary = boundary;
             Members = members;
             membersCount = MembersCount;
             Bounds = bounds;
+            Lights = lights;
 
             World.Instance.Rooms.Add(Bounds, this);
 
@@ -26,6 +28,47 @@
         public bool IsIn(int x, int y)
         {
             return Members.Contains(new Vector2(x, y));
+        }
+
+        public void AddLight(Mars.Building.Furniture.Light light)
+        {
+            if (Lights.Contains(light))
+            {
+                return;
+            }
+
+            Lights.Add(light);
+        }
+
+        public int TotalLight()
+        {
+            return Lights.Count; // TODO: Have a light value for each type of light
+        }
+
+        public float LightPercentAtPoint(int x, int y)
+        {
+            float score = 0f;
+            float maxDistanceFromLight = 50f; // cheapDistance doesn't return a tile distance
+            int maxLights = 2; // The maximum efficiency - eg two lights next to the plant
+
+            foreach (Building.Furniture.Light light in Lights)
+            {
+                if (!light.Enabled)
+                {
+                    continue;
+                }
+
+                float distance = Utility.CheapDistance(x, y, light.PosX, light.PosY);
+
+                if (distance <= maxDistanceFromLight)
+                {
+                    score += (maxDistanceFromLight - distance);
+                }
+            }
+
+            float lightPercent = (float)Utility.PercentageOf(score, maxLights * maxDistanceFromLight, 2);
+
+            return lightPercent > 100f ? 100f : lightPercent;
         }
 
         public static Room Create(int startX, int startY)
@@ -48,6 +91,7 @@
             Dictionary<Vector2, List<int>> partiallyChecked = new Dictionary<Vector2, List<int>>();
             List<Vector2> boundary = new List<Vector2>();
             List<Vector2> members = new List<Vector2>();
+            List<Building.Furniture.Light> lights = new List<Building.Furniture.Light>();
             int membersCount = 0;
             Vector2[] bounds = new Vector2[2] { new Vector2(startX, startY), new Vector2(startX, startY) };
             List<Vector2> checkedTiles = new List<Vector2>();
@@ -59,7 +103,7 @@
             int max = 300;
             while (partiallyChecked.Count > 0 && safety < max)
             {
-                CheckTile((int)partiallyChecked.First().Key.x, (int)partiallyChecked.First().Key.y, currentTile, partiallyChecked, boundary, checkedTiles, bounds, members, membersCount);
+                CheckTile((int)partiallyChecked.First().Key.x, (int)partiallyChecked.First().Key.y, currentTile, partiallyChecked, boundary, checkedTiles, bounds, members, membersCount, lights);
 
                 safety++;
             }
@@ -71,7 +115,7 @@
             }
 
             // A room has been found
-            return new Room(startX, startY, boundary, members, membersCount, bounds);
+            return new Room(startX, startY, boundary, members, membersCount, bounds, lights);
         }
 
         public void Delete()
@@ -79,7 +123,7 @@
             World.Instance.Rooms.Remove(Bounds);
         }
 
-        protected static void CheckTile(int x, int y, Vector2 currentTile, Dictionary<Vector2, List<int>> partiallyChecked, List<Vector2> boundary, List<Vector2> checkedTiles, Vector2[] bounds, List<Vector2> members, int membersCount)
+        protected static void CheckTile(int x, int y, Vector2 currentTile, Dictionary<Vector2, List<int>> partiallyChecked, List<Vector2> boundary, List<Vector2> checkedTiles, Vector2[] bounds, List<Vector2> members, int membersCount, List<Building.Furniture.Light> lights)
         {
             currentTile.x = x;
             currentTile.y = y;
@@ -88,6 +132,13 @@
 
             // Is a wall
             byte value = World.Instance.GetTileBuildingValue(x, y);
+
+            if (World.Instance.LightEmittingTypes.Contains(value))
+            {
+                checkedTiles.Add(currentTile);
+
+                lights.Add(World.Instance.GetBuilding(x, y) as Building.Furniture.Light);
+            }
 
             if (World.Instance.AirBlockingTypes.Contains(value))
             {

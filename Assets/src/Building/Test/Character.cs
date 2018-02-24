@@ -9,7 +9,8 @@
         public static new bool IsMultiPlaceable { get { return false; } }
 
         // Use this for initialization
-        public Character(int x, int y) : base(x, y){
+        public Character(int x, int y) : base(x, y, DisplayText)
+        {
             RequireBuilding = false;
         }
 

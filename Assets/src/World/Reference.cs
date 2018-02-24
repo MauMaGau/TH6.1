@@ -8,30 +8,48 @@
 
     public class Reference : ScriptableObject
     {
+        public bool DebugMode;
         public HighlightRoom HighlightRoom;
         public HighlightField HighlightField;
         public HighlightStorage HighlighStorage;
         public Tick Tick;
         public Day Day;
-        public System.Random Random = new System.Random();
-        public float BuildingUpdateInterval = 0.5f;
-        public float PlantUpdateInterval = 1f;
-        public List<Notification> Notifications = new List<Notification>();
-        public Dictionary<Vector2, List<Selectable>> Selectables = new Dictionary<Vector2, List<Selectable>>();
-
+        public System.Random Random;
+        public float BuildingUpdateInterval;
+        public float PlantUpdateInterval;
+        public List<Notification> Notifications;
+        public Dictionary<Vector2, List<Selectable>> Selectables;
         public GameObject Canvas;
         public GameObject WorldSpaceCanvas;
         public GameObject NotificationsGO;
         public GameObject Manager;
-        public SelectItem SelectItem;
+        public GameObject Items;
+        public GameObject Characters;
+        public Select SelectItem;
+        public string[] CharacterNames;
+        public GameObject BuildingPowerStatesGO;
+        public GameObject BuildingAlert;
+        public GameObject BuildingAlertNoPower;
 
         public void Init()
         {
+            DebugMode = World.Instance.DebugMode;
+            BuildingUpdateInterval = 0.5f;
+            PlantUpdateInterval = 1f;
+            Random = new System.Random();
+            Notifications = new List<Notification>();
+            Selectables = new Dictionary<Vector2, List<Selectable>>();
             Canvas = GameObject.Find("Canvas");
             WorldSpaceCanvas = GameObject.Find("WorldSpaceCanvas");
             NotificationsGO = Canvas.transform.Find("Notifications").gameObject;
             Manager = GameObject.Find("Manager");
-            SelectItem = Manager.transform.Find("Input").transform.Find("Global").GetComponent<SelectItem>();
+            Items = GameObject.Find("Items");
+            Characters = GameObject.Find("Characters");
+            SelectItem = Manager.transform.Find("Input").transform.Find("Global").GetComponent<Select>();
+            CharacterNames = new string[5] { "John", "Jane", "Julie", "James", "Judy" };
+            BuildingPowerStatesGO = GameObject.Find("BuildingPowerStates");
+            BuildingAlertNoPower = Resources.Load("Prefabs/World/BuildingStates/NoPower") as GameObject;
+            BuildingAlert = Resources.Load("Prefabs/World/BuildingStates/Alert") as GameObject;
         }
 
         public void AddSelectable(Vector2 pos, Selectable selectable)

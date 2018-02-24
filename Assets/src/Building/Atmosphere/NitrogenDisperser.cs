@@ -20,7 +20,7 @@
         protected bool Alarm;
         protected byte MaxNitrogen = 255;
 
-        public NitrogenDisperser(int x, int y) : base(x, y)
+        public NitrogenDisperser(int x, int y) : base(x, y, DisplayText)
         {
             ResourcesConsumedPerProcess.Add(new Resource(ResourceType.nitrogen, 1));
 
@@ -44,11 +44,9 @@
         {
             base.GetInfo();
 
-            Info.Add("Type", DisplayText);
-
             if (Field != null)
             {
-                Info.Add("Field", Field.ID.ToString());
+                Info.Add("debug-Field", Field.ID.ToString());
             }
 
             return Info;

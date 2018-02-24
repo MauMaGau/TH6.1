@@ -11,7 +11,7 @@
         public static new string DisplayText = "Electrolyser";
         public static new bool IsMultiPlaceable { get { return false; } }
 
-        public Electolyser(int x, int y) : base(x, y)
+        public Electolyser(int x, int y) : base(x, y, DisplayText)
         {
             ResourcesRequiredPerProcess.Add(new Resource(ResourceType.water, 1));
 
@@ -49,8 +49,6 @@
         public override Dictionary<string, string> GetInfo()
         {
             base.GetInfo();
-
-            Info.Add("Type", DisplayText);
 
             return Info;
         }

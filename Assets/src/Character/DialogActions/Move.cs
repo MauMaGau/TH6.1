@@ -1,6 +1,6 @@
 ﻿namespace Mars.Character.DialogActions
 {
-    using UI.Character;
+    using UI.Panels;
     using Mars.Character.Behaviour;
     using UnityEngine;
     using UnityEngine.UI;

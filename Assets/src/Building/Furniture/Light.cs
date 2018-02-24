@@ -1,5 +1,6 @@
 ﻿namespace Mars.Building.Furniture
 {
+    using Mars.World;
     using Power;
     using Action;
     using System;
@@ -14,7 +15,7 @@
         protected GameObject LightSource;
         protected UnityEngine.Light LightSourceLight;
 
-        public Light(int x, int y) : base(x, y)
+        public Light(int x, int y) : base(x, y, DisplayText)
         {
             PowerConsumedPerTick = 1;
         }
@@ -57,6 +58,14 @@
 
             LightSourceLight.intensity = 1;
 
+            Room room = World.Instance.GetRoom(PosX, PosY);
+
+            if (room != null)
+            {
+                room.AddLight(this);
+            }
+            
+
             base.On();
         }
 
@@ -65,7 +74,7 @@
             SpriteValueMap[0, 0] = 2;
             DrawOnNextTick(false);
             
-            LightSourceLight.intensity = 0;
+            LightSourceLight.intensity = 0.0f;
 
             base.Off();
         }
@@ -75,25 +84,25 @@
             base.GetInfo();
 
             Info.Add("Enabled", Enabled.ToString());
-            Info.Add("States", String.Join(", ", States.ToArray()));
-            Info.Add("User Disabled", UserDisabled.ToString());
+            Info.Add("debug-States", String.Join(", ", States.ToArray()));
+            Info.Add("debug-User Disabled", UserDisabled.ToString());
             Info.Add("Power", HasPower.ToString());
             PowerLine powerLine = World.GetPowerLine(PosX, PosY);
             if (powerLine != null)
             {
                 if (powerLine.Circuit != null)
                 {
-                    Info.Add("Circuit", powerLine.Circuit.ToString());
+                    Info.Add("debug-Circuit", powerLine.Circuit.ToString());
                     Info.Add("Power Level", powerLine.Circuit.PowerAmount().ToString());
                 }
                 else
                 {
-                    Info.Add("Circuit", "No Circuit");
+                    Info.Add("debug-Circuit", "No Circuit");
                 }
             }
             else
             {
-                Info.Add("Circuit", "No powerline");
+                Info.Add("debug-Circuit", "No powerline");
             }
 
             return Info;

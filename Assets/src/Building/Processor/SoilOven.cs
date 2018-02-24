@@ -11,7 +11,7 @@
         public static new string DisplayText = "Soil Oven";
         public static new bool IsMultiPlaceable { get { return false; } }
 
-        public SoilOven(int x, int y) : base(x, y)
+        public SoilOven(int x, int y) : base(x, y, DisplayText)
         {
             Resource regolith = new Resource(ResourceType.regolith, 1);
 
@@ -52,8 +52,6 @@
         public override Dictionary<string, string> GetInfo()
         {
             base.GetInfo();
-
-            Info.Add("Type", DisplayText);
 
             return Info;
         }

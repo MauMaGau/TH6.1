@@ -8,7 +8,7 @@
     using Action;
     public class AirAlarm : Building, IFieldObserver
     {
-        public static new string DisplayText = "Air Alarm";
+        public static new string DisplayText = "Air Alaram";
         public static new bool IsMultiPlaceable { get { return false; } }
         protected Field Field;
         protected bool Alarm;
@@ -16,7 +16,7 @@
         protected bool GetFieldOnNextTick;
 
         // Use this for initialization
-        public AirAlarm(int x, int y) : base(x, y){}
+        public AirAlarm(int x, int y) : base(x, y, DisplayText) {}
 
         public override void SetTileValues()
         {

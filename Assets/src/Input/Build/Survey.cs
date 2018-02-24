@@ -167,11 +167,19 @@
         {
             Resource resource = World.GetTileResource((int)pos.x, (int)pos.y, Layer);
 
-            InfoPanelTextType.text = (resource.Type).ToString();
+            if (resource == null)
+            {
+                InfoPanelTextType.text = "Unsurveyed";
+
+                InfoPanelTextAmount.text = "?";
+            } else
+            {
+                InfoPanelTextType.text = (resource.Type).ToString();
+
+                InfoPanelTextAmount.text = resource.Amount.ToString();
+            }
 
             InfoPanelTextLayer.text = LayerIntToString(Layer) + " Layer";
-
-            InfoPanelTextAmount.text = resource.Amount.ToString();
 
             InfoPanel.transform.position = new Vector2(pos.x, pos.y - 3);
 
